@@ -301,11 +301,12 @@
         </div>
       </div>
 
+     
       <!-- Pack Switcher + Controls Toolbar -->
-      <div class="bg-white border-b-2 border-black px-3 py-2 space-y-2 shrink-0">
-        <div id="studioPackTabs" class="flex flex-wrap items-center gap-1.5"></div>
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div id="studioAutofillBar" class="flex flex-wrap items-center gap-1.5"></div>
+      <div class="bg-white border-b-2 border-black px-3 py-2 space-y-1.5 shrink-0">
+        <div id="studioPackTabs" class="flex flex-nowrap overflow-x-auto md:flex-wrap md:overflow-visible items-center gap-1.5 pb-1"></div>
+        <div class="flex flex-col md:flex-row md:flex-wrap md:items-center justify-between gap-1.5">
+          <div id="studioAutofillBar" class="flex flex-nowrap overflow-x-auto md:flex-wrap md:overflow-visible items-center gap-1.5 pb-1"></div>
           <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
             <div class="flex items-center gap-1 bg-zinc-100 border-2 border-black rounded-full px-2 py-0.5">
               <span>WALL:</span>
@@ -327,17 +328,16 @@
       </div>
 
       <!-- Modal Workspace Body (Wall Canvas + Fixed Non-Clipping Picker Sidebar) -->
-      <div class="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
+      <div class="flex-1 min-h-0 flex flex-col md:flex-row overflow-y-auto md:overflow-hidden">
 
         <!-- Left: Interactive Wall Canvas -->
-        <div id="studioCanvasWrap" class="flex-1 min-w-0 min-h-[260px] wall-plaster bg-[#cfc6b9] p-4 flex items-center justify-center overflow-auto">
+        <div id="studioCanvasWrap" class="w-full md:flex-1 min-w-0 min-h-[220px] md:min-h-[260px] wall-plaster bg-[#cfc6b9] p-3 md:p-4 flex items-center justify-center shrink-0 md:shrink overflow-auto">
           <div id="studioCanvas" class="relative w-full max-w-[720px] max-h-full"></div>
         </div>
 
         <!-- Right: Non-Clipping Expandable Poster Picker -->
         <aside id="studioPickerSidebar"
-          class="w-full md:w-[360px] lg:w-[400px] h-[45%] md:h-auto shrink-0 flex flex-col min-h-0 border-t-[3px] md:border-t-0 md:border-l-[3px] border-black bg-white transition-all duration-150">
-
+          class="w-full md:w-[360px] lg:w-[400px] min-h-[380px] md:min-h-0 md:h-auto shrink-0 flex flex-col border-t-[3px] md:border-t-0 md:border-l-[3px] border-black bg-white transition-all duration-150">
           <!-- Active Slot Banner -->
           <div class="bg-black text-white px-3 py-2 shrink-0">
             <p class="text-[10px] font-mono uppercase text-[#FACC15] font-bold">Tap a poster to place</p>
