@@ -295,7 +295,8 @@
       let activeFilter = FILTERS[0];
       let activeFont = FONTS[0];
       let captionText = "";
-      let isApplying = false;
+      let observer = null;
+      let rafId = null;
 
       const filterRow = document.getElementById("pnpFilterRow");
       const fontRow = document.getElementById("pnpFontRow");
@@ -306,7 +307,7 @@
       const sampleCaption = document.getElementById("pnpSampleCaption");
       const previewContainer = document.getElementById("visualPreviewContainer");
 
-      if (sampleImg) sampleImg.src = PLACEHOLDER_SVG;
+      if (sampleImg) sampleImg.setAttribute("src", PLACEHOLDER_SVG);
 
       function renderControls() {
         if (filterRow) {
@@ -323,7 +324,7 @@
             btn.addEventListener("click", () => {
               activeFilter = FILTERS.find((x) => x.id === btn.dataset.fid) || FILTERS[0];
               renderControls();
-              applyStyleEverywhere();
+              scheduleApply();
             });
           });
         }
@@ -342,7 +343,7 @@
             btn.addEventListener("click", () => {
               activeFont = FONTS.find((x) => x.id === btn.dataset.font) || FONTS[0];
               renderControls();
-              applyStyleEverywhere();
+              scheduleApply();
             });
           });
         }
@@ -355,24 +356,35 @@
         return parts.length ? `[Polaroid Style: ${parts.join(" | ")}]` : "";
       }
 
+      function scheduleApply() {
+        if (rafId) return;
+        rafId = requestAnimationFrame(() => {
+          rafId = null;
+          applyStyleEverywhere();
+        });
+      }
+
       function applyStyleEverywhere() {
-        if (isApplying) return;
-        isApplying = true;
+        // Disconnect observer before mutating DOM to prevent infinite loops
+        if (observer) observer.disconnect();
 
         try {
-          // 1. Update status badge & mini sample Polaroid
           if (statusPill) {
-            statusPill.textContent = `Filter: ${activeFilter.label} • ${captionText ? `"${captionText}"` : "No Text"}`;
-          }
-          if (sampleImg) {
-            sampleImg.style.filter = activeFilter.css;
-          }
-          if (sampleCaption) {
-            sampleCaption.className = `pnp-pol-caption ${activeFont.cls} min-h-[26px] ${captionText ? "text-black" : "text-zinc-400"}`;
-            sampleCaption.textContent = captionText || "Your text here";
+            const nextStatus = `Filter: ${activeFilter.label} • ${captionText ? `"${captionText}"` : "No Text"}`;
+            if (statusPill.textContent !== nextStatus) statusPill.textContent = nextStatus;
           }
 
-          // 2. Apply filter & bottom text to every uploaded Polaroid inside visualPreviewContainer
+          if (sampleImg && sampleImg.style.filter !== activeFilter.css) {
+            sampleImg.style.filter = activeFilter.css;
+          }
+
+          if (sampleCaption) {
+            const nextSampleClass = `pnp-pol-caption ${activeFont.cls} min-h-[26px] ${captionText ? "text-black" : "text-zinc-400"}`;
+            const nextSampleText = captionText || "Your text here";
+            if (sampleCaption.className !== nextSampleClass) sampleCaption.className = nextSampleClass;
+            if (sampleCaption.textContent !== nextSampleText) sampleCaption.textContent = nextSampleText;
+          }
+
           let firstUploadedSrc = "";
           if (previewContainer) {
             const imgs = previewContainer.querySelectorAll("img");
@@ -381,9 +393,10 @@
               if (!src.startsWith("data:image") && !src.startsWith("blob:")) return;
               if (!firstUploadedSrc) firstUploadedSrc = src;
 
-              img.style.filter = activeFilter.css;
+              if (img.style.filter !== activeFilter.css) {
+                img.style.filter = activeFilter.css;
+              }
 
-              // Place caption neatly inside the Polaroid white bottom frame
               let anchor = img;
               const parent = img.parentElement;
               const grandParent = parent?.parentElement;
@@ -404,19 +417,22 @@
                 capEl = document.createElement("div");
                 anchor.insertAdjacentElement("afterend", capEl);
               }
-              capEl.className = `pnp-pol-caption ${activeFont.cls}`;
-              capEl.textContent = captionText;
-              capEl.style.display = captionText ? "block" : "none";
+
+              const nextClass = `pnp-pol-caption ${activeFont.cls}`;
+              const nextDisplay = captionText ? "block" : "none";
+              if (capEl.className !== nextClass) capEl.className = nextClass;
+              if (capEl.textContent !== captionText) capEl.textContent = captionText;
+              if (capEl.style.display !== nextDisplay) capEl.style.display = nextDisplay;
             });
           }
 
-          // Mirror first uploaded photo into live sample preview card
           if (sampleImg) {
             const targetSrc = firstUploadedSrc || PLACEHOLDER_SVG;
-            if (sampleImg.src !== targetSrc) sampleImg.src = targetSrc;
+            if (sampleImg.getAttribute("src") !== targetSrc) {
+              sampleImg.setAttribute("src", targetSrc);
+            }
           }
 
-          // Expose globally
           window.PNP_POLAROID_STYLE = {
             filterId: activeFilter.id,
             filterName: activeFilter.label,
@@ -425,11 +441,13 @@
             fontName: activeFont.label,
           };
         } finally {
-          isApplying = false;
+          // Reconnect only after all DOM writes are complete
+          if (observer && previewContainer) {
+            observer.observe(previewContainer, { childList: true, subtree: true });
+          }
         }
       }
 
-      // Sync chosen filter & bottom text cleanly into Checkout Modal + #orderNotes
       function syncStyleIntoCheckout() {
         const styleTag = getStyleTagString();
         const badge = document.getElementById("checkoutStyleSummary");
@@ -447,34 +465,32 @@
           const cleaned = notesEl.value
             .replace(/\[Polaroid Style:[^\]]*\]\s*/g, "")
             .trim();
-          if (styleTag) {
-            notesEl.value = cleaned ? `${styleTag}\n${cleaned}` : styleTag;
-          } else {
-            notesEl.value = cleaned;
-          }
+          notesEl.value = styleTag ? (cleaned ? `${styleTag}\n${cleaned}` : styleTag) : cleaned;
         }
       }
 
       captionInput?.addEventListener("input", (e) => {
         captionText = e.target.value.trim();
-        applyStyleEverywhere();
+        scheduleApply();
       });
 
       clearCaptionBtn?.addEventListener("click", () => {
         captionText = "";
         if (captionInput) captionInput.value = "";
-        applyStyleEverywhere();
+        scheduleApply();
       });
 
       document.getElementById("openCheckoutModalBtn")?.addEventListener("click", syncStyleIntoCheckout);
-      // Capture phase ensures #orderNotes is updated before custom-studio.js reads it
       document.getElementById("submitCustomOrderBtn")?.addEventListener("click", syncStyleIntoCheckout, true);
 
       if (previewContainer) {
-        new MutationObserver(() => applyStyleEverywhere()).observe(previewContainer, {
-          childList: true,
-          subtree: true,
+        observer = new MutationObserver((mutations) => {
+          const hasExternalChange = mutations.some(
+            (m) => !m.target?.classList?.contains("pnp-pol-caption")
+          );
+          if (hasExternalChange) scheduleApply();
         });
+        observer.observe(previewContainer, { childList: true, subtree: true });
       }
 
       renderControls();
