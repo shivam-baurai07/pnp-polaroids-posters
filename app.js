@@ -1075,6 +1075,13 @@ function checkoutOnWhatsApp() {
 
   lines.push(`━━━━━━━━━━━━━━━━━━━━`);
   lines.push(`*GRAND TOTAL: ₹${totalPrice}*`);
+  if (totalPrice > 149) {
+    lines.push(`*FREEBIE:* 3 FREE A6 Prints (In-Stock Collection)`);
+    itemsSummary.push(`+ FREEBIE: 3x A6 (In-Stock)`);
+  } else if (totalPrice > 99) {
+    lines.push(`*FREEBIE:* 2 FREE A6 Prints (In-Stock Collection)`);
+    itemsSummary.push(`+ FREEBIE: 2x A6 (In-Stock)`);
+  }
   lines.push(`_Campus Delivery • 300 GSM Prints_`);
 
   // Send order silently to Google Sheets Orders tab
