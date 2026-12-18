@@ -12,7 +12,7 @@ const CONFIG = {
 
   // Deployed Google Apps Script Web App URL from PnP_Polaroids_Photostrips_Database
   // Used here to load live Wall_Packs_Pricing & discounts
-  CUSTOM_API_URL: "PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE",
+  CUSTOM_API_URL: "https://script.google.com/macros/s/AKfycbzzXm9HRYo-6UBZBW0IfXBoiHzP6eEheCMrh6YlSqHLMeU_mhsHIPLa3B6j2HvXd_o6sA/exec",
 };
 
 // ============================================================
