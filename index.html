@@ -48,13 +48,60 @@
     .poster-scroll-box::-webkit-scrollbar-thumb:hover {
       background: #EA580C;
     }
+
+    /* Poster Card Wall-Preview Cursor */
+    #posterGrid article img,
+    #posterGrid article h3 {
+      cursor: zoom-in;
+    }
+
+    /* Cart Add Transition Animations */
+    @keyframes pnpCartPop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.16) rotate(-3deg); }
+      70% { transform: scale(0.96) rotate(1deg); }
+      100% { transform: scale(1); }
+    }
+    .pnp-cart-pop {
+      animation: pnpCartPop 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      background-color: #FACC15 !important;
+      color: #000000 !important;
+    }
+
+    @keyframes pnpPlusOne {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.85); }
+      100% { opacity: 0; transform: translate(-50%, -28px) scale(1.15); }
+    }
+    .pnp-plus-one {
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      pointer-events: none;
+      animation: pnpPlusOne 0.65s ease-out forwards;
+    }
+
+    @keyframes pnpToastIn {
+      from { opacity: 0; transform: translate(-50%, 16px) scale(0.95); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .pnp-toast-show {
+      animation: pnpToastIn 0.24s ease-out forwards;
+    }
+
+    /* Realistic Wall Lighting for Single-Poster Preview */
+    .pnp-wall-stage {
+      background-image:
+        radial-gradient(circle at 50% 18%, rgba(255, 255, 255, 0.34), rgba(0, 0, 0, 0.14)),
+        radial-gradient(rgba(0, 0, 0, 0.04) 1px, transparent 0);
+      background-size: 100% 100%, 16px 16px;
+    }
   </style>
 </head>
 <body class="text-black min-h-screen flex flex-col">
 
   <!-- Top Announcement Bar -->
   <div class="bg-[#3B1605] text-[#F7CFA0] border-b-2 border-black text-[11px] sm:text-xs font-extrabold tracking-wider uppercase py-1.5 px-4 text-center">
-    ⚡ HOSTEL ROOM DELIVERIES • POSTERS (A6 / A4 / A3) • CUSTOM POLAROIDS &amp; PHOTO STRIPS • ZERO SHIPPING FEE ⚡
+    ⚡ HOSTEL ROOM DELIVERIES • ORDERS ABOVE ₹99: 2 FREE A6 • ABOVE ₹149: 3 FREE A6 (IN-STOCK) ⚡
   </div>
 
   <!-- Sticky Header -->
@@ -107,7 +154,7 @@
               class="w-full bg-white border-2 border-black rounded-xl px-3 py-1.5 text-xs sm:text-sm font-semibold shadow-brutal-sm focus:outline-none focus:ring-2 focus:ring-[#EA580C]" />
           </div>
           <button id="openCartBtn" type="button"
-            class="brutal-btn inline-flex items-center gap-2 bg-[#A3E635] border-2 border-black rounded-xl px-3.5 py-1.5 text-xs sm:text-sm font-extrabold shadow-brutal-sm shrink-0">
+            class="relative brutal-btn inline-flex items-center gap-2 bg-[#A3E635] border-2 border-black rounded-xl px-3.5 py-1.5 text-xs sm:text-sm font-extrabold shadow-brutal-sm shrink-0">
             <span>🛍 BAG</span>
             <span id="cartCountBadge" class="bg-black text-white px-2 py-0.5 rounded-full text-[11px] font-mono">0</span>
           </button>
@@ -153,7 +200,7 @@
           </span>
           <h1 class="text-2xl sm:text-3xl font-extrabold mt-1">Browse Posters</h1>
           <p class="text-xs sm:text-sm font-semibold text-zinc-700">
-            Tap A6 (₹15), A4 (₹39), or A3 (₹69) to add to bag. Scroll inside the box below to view all designs.
+            Tap any poster to preview it full-size on a wall, or tap A6 (₹15), A4 (₹39), or A3 (₹69) to add directly.
           </p>
         </div>
 
@@ -175,31 +222,32 @@
           class="poster-scroll-box max-h-[68vh] sm:max-h-[74vh] overflow-y-auto p-3 sm:p-4">
           <div id="posterGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
             <!-- Neo-Brutalist Skeleton Cards (auto-replaced when app.js loads) -->
-          <div class="animate-pulse bg-white border-2 border-black rounded-xl p-2 shadow-brutal-sm space-y-2">
-            <div class="aspect-[2/3] bg-zinc-200 border-2 border-black rounded-lg"></div>
-            <div class="h-3 bg-zinc-200 rounded w-3/4"></div>
-            <div class="h-6 bg-zinc-200 border border-black rounded-md w-full"></div>
-          </div>
-          <div class="animate-pulse bg-white border-2 border-black rounded-xl p-2 shadow-brutal-sm space-y-2">
-            <div class="aspect-[2/3] bg-zinc-200 border-2 border-black rounded-lg"></div>
-            <div class="h-3 bg-zinc-200 rounded w-2/3"></div>
-            <div class="h-6 bg-zinc-200 border border-black rounded-md w-full"></div>
-          </div>
-          <div class="animate-pulse bg-white border-2 border-black rounded-xl p-2 shadow-brutal-sm space-y-2">
-            <div class="aspect-[2/3] bg-zinc-200 border-2 border-black rounded-lg"></div>
-            <div class="h-3 bg-zinc-200 rounded w-4/5"></div>
-            <div class="h-6 bg-zinc-200 border border-black rounded-md w-full"></div>
-          </div>
-          <div class="animate-pulse bg-white border-2 border-black rounded-xl p-2 shadow-brutal-sm space-y-2">
-            <div class="aspect-[2/3] bg-zinc-200 border-2 border-black rounded-lg"></div>
-            <div class="h-3 bg-zinc-200 rounded w-1/2"></div>
-            <div class="h-6 bg-zinc-200 border border-black rounded-md w-full"></div>
+            <div class="animate-pulse bg-white border-2 border-black rounded-xl p-2 shadow-brutal-sm space-y-2">
+              <div class="aspect-[2/3] bg-zinc-200 border-2 border-black rounded-lg"></div>
+              <div class="h-3 bg-zinc-200 rounded w-3/4"></div>
+              <div class="h-6 bg-zinc-200 border border-black rounded-md w-full"></div>
+            </div>
+            <div class="animate-pulse bg-white border-2 border-black rounded-xl p-2 shadow-brutal-sm space-y-2">
+              <div class="aspect-[2/3] bg-zinc-200 border-2 border-black rounded-lg"></div>
+              <div class="h-3 bg-zinc-200 rounded w-2/3"></div>
+              <div class="h-6 bg-zinc-200 border border-black rounded-md w-full"></div>
+            </div>
+            <div class="animate-pulse bg-white border-2 border-black rounded-xl p-2 shadow-brutal-sm space-y-2">
+              <div class="aspect-[2/3] bg-zinc-200 border-2 border-black rounded-lg"></div>
+              <div class="h-3 bg-zinc-200 rounded w-4/5"></div>
+              <div class="h-6 bg-zinc-200 border border-black rounded-md w-full"></div>
+            </div>
+            <div class="animate-pulse bg-white border-2 border-black rounded-xl p-2 shadow-brutal-sm space-y-2">
+              <div class="aspect-[2/3] bg-zinc-200 border-2 border-black rounded-lg"></div>
+              <div class="h-3 bg-zinc-200 rounded w-1/2"></div>
+              <div class="h-6 bg-zinc-200 border border-black rounded-md w-full"></div>
+            </div>
           </div>
         </div>
 
         <!-- Bottom Hint Strip -->
         <div class="bg-[#F5EFE6] border-t-2 border-black px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold">
-          <span class="text-zinc-700">↕ Scroll inside the box above to see all posters</span>
+          <span class="text-zinc-700">↕ Scroll inside the box above • Tap any poster to preview on wall</span>
           <a href="#wallPacksSection" class="text-[#3B1605] hover:text-[#EA580C] underline uppercase font-extrabold">
             Skip to 7 Curated Wall Packs ↓
           </a>
@@ -300,6 +348,62 @@
     </div>
   </footer>
 
+  <!-- ================= INDIVIDUAL POSTER WALL PREVIEW MODAL (UNCROPPED FIT) ================= -->
+  <div id="posterWallModal" class="hidden fixed inset-0 z-[70] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-[#fffdf5] border-[3px] border-black rounded-2xl w-full max-w-2xl max-h-[94vh] overflow-y-auto shadow-[6px_6px_0px_#000] flex flex-col">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between gap-2 px-4 py-3 border-b-[3px] border-black bg-[#FACC15]">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span id="pwCode" class="bg-black text-white px-2 py-0.5 rounded text-[10px] font-mono font-bold"></span>
+            <span id="pwCategory" class="text-[10px] font-extrabold uppercase text-black/80"></span>
+          </div>
+          <h3 id="pwTitle" class="text-base sm:text-lg font-extrabold leading-tight truncate mt-0.5"></h3>
+        </div>
+        <button id="pwCloseBtn" type="button"
+          class="brutal-btn w-8 h-8 rounded-lg bg-white border-2 border-black font-extrabold text-sm shrink-0">
+          ✕
+        </button>
+      </div>
+
+      <!-- Wall Preview Stage (Zero Cropping — Full Natural Fit) -->
+      <div id="pwWallStage"
+        class="pnp-wall-stage relative w-full min-h-[300px] sm:min-h-[390px] flex flex-col items-center justify-center px-5 pt-12 pb-6 sm:p-8 border-b-[3px] border-black transition-colors duration-200"
+        style="background-color: #d8cfc2;">
+
+        <!-- Wall Color Swatches -->
+        <div class="absolute top-3 right-3 flex items-center gap-1.5 bg-white/95 border-2 border-black rounded-full px-2.5 py-1 shadow-brutal-sm">
+          <span class="text-[9px] font-extrabold uppercase mr-0.5">Wall:</span>
+          <button type="button" data-wall="#d8cfc2" class="w-4 h-4 rounded-full border border-black" style="background:#d8cfc2;" title="Hostel Beige"></button>
+          <button type="button" data-wall="#f4f4f0" class="w-4 h-4 rounded-full border border-black" style="background:#f4f4f0;" title="Off-White"></button>
+          <button type="button" data-wall="#cbd5c0" class="w-4 h-4 rounded-full border border-black" style="background:#cbd5c0;" title="Soft Sage"></button>
+          <button type="button" data-wall="#27272a" class="w-4 h-4 rounded-full border border-black" style="background:#27272a;" title="Dark Wall"></button>
+        </div>
+
+        <!-- Uncropped Poster Frame on Wall -->
+        <div class="inline-flex items-center justify-center bg-white p-1.5 sm:p-2 border-[2.5px] border-black shadow-[0_18px_36px_rgba(0,0,0,0.38)] max-w-full transition-all duration-300">
+          <img id="pwImg" src="" alt=""
+            class="block w-auto h-auto max-w-full object-contain transition-all duration-300"
+            style="max-height: 35vh;" />
+        </div>
+
+        <span id="pwDimBadge"
+          class="mt-4 bg-black/85 text-white px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wide text-center">
+          A4 Preview • 21 × 29.7 cm (Full Uncropped Fit)
+        </span>
+      </div>
+
+      <!-- Size Switcher & Quick Add -->
+      <div class="p-4 space-y-3 bg-white">
+        <div class="grid grid-cols-3 gap-2" id="pwSizeBtns"></div>
+        <button id="pwAddBtn" type="button"
+          class="brutal-btn w-full bg-black text-white hover:bg-[#EA580C] border-2 border-black rounded-xl py-2.5 text-xs sm:text-sm font-extrabold uppercase tracking-wide shadow-brutal-sm transition-colors">
+          Add Selected Size to Bag
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= WALL STUDIO MODAL ================= -->
   <div id="wallStudioModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm p-2 sm:p-4 flex items-center justify-center">
     <div class="bg-[#fffdf5] border-[3px] border-black rounded-2xl shadow-brutal w-full max-w-[1380px] h-[94vh] flex flex-col overflow-hidden">
@@ -320,7 +424,6 @@
         </div>
       </div>
 
-     
       <!-- Pack Switcher + Controls Toolbar -->
       <div class="bg-white border-b-2 border-black px-3 py-2 space-y-1.5 shrink-0">
         <div id="studioPackTabs" class="flex flex-nowrap overflow-x-auto md:flex-wrap md:overflow-visible items-center gap-1.5 pb-1"></div>
@@ -411,15 +514,35 @@
   <!-- ================= SLIDE-OUT CART DRAWER ================= -->
   <div id="cartDrawerBackdrop" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex justify-end">
     <div class="bg-[#fffdf5] w-full max-w-md h-full border-l-[3px] border-black flex flex-col">
-      <div class="bg-[#3B1605] text-[#F7CFA0] px-4 py-3.5 border-b-[3px] border-black flex items-center justify-between">
+      <div class="bg-[#3B1605] text-[#F7CFA0] px-4 py-3.5 border-b-[3px] border-black flex items-center justify-between shrink-0">
         <h3 class="text-base font-extrabold uppercase tracking-wide">Your pnp Bag</h3>
         <button id="closeCartBtn" type="button" class="bg-[#F7CFA0] text-[#3B1605] px-2.5 py-1 rounded-lg text-xs font-extrabold">✕</button>
+      </div>
+
+      <!-- Two-Tier In-Stock Freebie Progress Bar (>₹99 = 2 A6, >₹149 = 3 A6) -->
+      <div id="freebieBarWrap" class="bg-[#FFFBEB] border-b-[3px] border-black px-4 py-2.5 space-y-1.5 shrink-0">
+        <div class="flex items-center justify-between gap-2 text-[11px] font-extrabold uppercase tracking-wide">
+          <span id="freebieStatusText" class="text-black">Add ₹100 more (above ₹99) for 2 FREE A6 prints</span>
+          <span id="freebiePercentText" class="font-mono text-[#3B1605] shrink-0">0%</span>
+        </div>
+        <div class="w-full h-3 bg-white border-2 border-black rounded-full overflow-hidden">
+          <div id="freebieProgressFill"
+            class="h-full bg-[#FB923C] border-r-2 border-black transition-all duration-300"
+            style="width: 0%;"></div>
+        </div>
+        <div class="flex items-center justify-between text-[10px] font-mono font-bold text-zinc-700">
+          <span id="tier1Pill" class="px-1.5 py-0.5 rounded border border-black bg-white">&gt;₹99: 2 A6 FREE</span>
+          <span id="tier2Pill" class="px-1.5 py-0.5 rounded border border-black bg-white">&gt;₹149: 3 A6 FREE</span>
+        </div>
+        <p class="text-[10px] font-semibold text-zinc-600 leading-tight">
+          *Free A6 prints are selected from our ready in-stock collection (not from the website catalog).
+        </p>
       </div>
 
       <div id="cartItemsList" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
 
       <!-- Customer Checkout Details -->
-      <div class="border-t-[3px] border-black bg-white p-4 space-y-2.5">
+      <div class="border-t-[3px] border-black bg-white p-4 space-y-2.5 shrink-0">
         <div class="grid grid-cols-2 gap-2">
           <input id="custName" type="text" placeholder="Your Name *"
             class="border-2 border-black rounded-lg px-2.5 py-1.5 text-xs font-semibold" />
@@ -446,6 +569,17 @@
     </div>
   </div>
 
+  <!-- ================= ADD-TO-CART TOAST POPUP ================= -->
+  <div id="pnpCartToast"
+    class="hidden fixed bottom-5 left-1/2 z-[90] -translate-x-1/2 bg-black text-white border-[2.5px] border-black rounded-full px-4 py-2.5 shadow-[4px_4px_0px_#FACC15] flex items-center gap-3 max-w-[92vw]">
+    <span class="w-5 h-5 rounded-full bg-[#A3E635] text-black flex items-center justify-center text-xs font-extrabold shrink-0">✓</span>
+    <span id="pnpToastMsg" class="text-xs font-extrabold truncate">Added to bag</span>
+    <button id="pnpToastBagBtn" type="button"
+      class="text-[11px] font-extrabold uppercase bg-[#FACC15] text-black px-2.5 py-0.5 rounded-full shrink-0">
+      Bag →
+    </button>
+  </div>
+
   <script>
     function togglePosterScrollBox() {
       const box = document.getElementById("posterScrollContainer");
@@ -457,6 +591,236 @@
       btn.textContent = isExpanded ? "⤡ Compact Scroll Box" : "⤢ Expand Full Grid";
     }
   </script>
+
   <script src="./app.js"></script>
+
+  <!-- ================= PNP UPGRADES: CART ANIMATION + WALL PREVIEW + FREEBIE TIERS ================= -->
+  <script>
+    (function initPnpUpgrades() {
+      // ------------------------------------------------------------
+      // 1. ADD-TO-CART TRANSITION (BAG PULSE + FLOATING +1 + TOAST)
+      // ------------------------------------------------------------
+      let toastTimer = null;
+      const toast = document.getElementById("pnpCartToast");
+      const toastMsg = document.getElementById("pnpToastMsg");
+
+      document.getElementById("pnpToastBagBtn")?.addEventListener("click", () => {
+        toast.classList.add("hidden");
+        document.getElementById("cartDrawerBackdrop")?.classList.remove("hidden");
+      });
+
+      function triggerCartTransition(label) {
+        const cartBtn = document.getElementById("openCartBtn");
+        if (cartBtn) {
+          cartBtn.classList.remove("pnp-cart-pop");
+          void cartBtn.offsetWidth;
+          cartBtn.classList.add("pnp-cart-pop");
+          setTimeout(() => cartBtn.classList.remove("pnp-cart-pop"), 450);
+
+          const plus = document.createElement("span");
+          plus.className = "pnp-plus-one bg-black text-[#A3E635] border border-black px-1.5 py-0.5 rounded-full text-[10px] font-mono font-extrabold";
+          plus.textContent = "+1";
+          cartBtn.appendChild(plus);
+          setTimeout(() => plus.remove(), 680);
+        }
+
+        if (toast && toastMsg) {
+          toastMsg.textContent = `Added: ${label}`;
+          toast.classList.remove("hidden", "pnp-toast-show");
+          void toast.offsetWidth;
+          toast.classList.add("pnp-toast-show");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => toast.classList.add("hidden"), 2300);
+        }
+      }
+
+      if (typeof window.addPosterToCart === "function") {
+        const origAddPoster = window.addPosterToCart;
+        window.addPosterToCart = function (code, size, unitPrice) {
+          origAddPoster(code, size, unitPrice);
+          const list = typeof allPosters !== "undefined" ? allPosters : [];
+          const p = list.find((x) => x.Code === code);
+          triggerCartTransition(p ? `${p.Title} (${size})` : `${code} (${size})`);
+        };
+      }
+
+      if (typeof window.addActiveWallPackToBag === "function") {
+        const origAddWallPack = window.addActiveWallPackToBag;
+        window.addActiveWallPackToBag = function () {
+          const before = typeof wallPackCart !== "undefined" ? wallPackCart.length : 0;
+          origAddWallPack();
+          const after = typeof wallPackCart !== "undefined" ? wallPackCart.length : 0;
+          if (after > before) triggerCartTransition("Custom Wall Pack");
+        };
+      }
+
+      // ------------------------------------------------------------
+      // 2. INDIVIDUAL POSTER WALL PREVIEW MODAL (ZERO CROPPING)
+      // ------------------------------------------------------------
+      const modal = document.getElementById("posterWallModal");
+      const pwImg = document.getElementById("pwImg");
+      const pwDimBadge = document.getElementById("pwDimBadge");
+      const pwSizeBtns = document.getElementById("pwSizeBtns");
+      const pwAddBtn = document.getElementById("pwAddBtn");
+      const pwWallStage = document.getElementById("pwWallStage");
+
+      let activePreviewPoster = null;
+      let activePreviewSize = "A4";
+
+      const SIZE_SPECS = {
+        A6: { maxH: "22vh", label: "A6 Preview • 10.5 × 14.8 cm (Desk / Mini — Full Fit)" },
+        A4: { maxH: "35vh", label: "A4 Preview • 21 × 29.7 cm (Standard Wall — Full Fit)" },
+        A3: { maxH: "46vh", label: "A3 Preview • 29.7 × 42 cm (Large Hero — Full Fit)" },
+      };
+
+      function renderPreviewSizes() {
+        if (!activePreviewPoster) return;
+        const p = activePreviewPoster;
+        const calc = typeof getDiscountedPrice === "function" ? getDiscountedPrice : (b) => b;
+        const prices = {
+          A6: calc(p.A6_Price, p.Discount),
+          A4: calc(p.A4_Price, p.Discount),
+          A3: calc(p.A3_Price, p.Discount),
+        };
+
+        pwImg.style.maxHeight = SIZE_SPECS[activePreviewSize].maxH;
+        pwDimBadge.textContent = SIZE_SPECS[activePreviewSize].label;
+
+        pwSizeBtns.innerHTML = ["A6", "A4", "A3"].map((sz) => {
+          const selected = sz === activePreviewSize;
+          return `
+            <button type="button" data-sz="${sz}"
+              class="brutal-btn border-2 border-black rounded-xl py-2 px-2 text-center font-extrabold transition-colors ${selected ? "bg-[#FACC15] shadow-brutal-sm" : "bg-[#fffdf5] hover:bg-zinc-100"}">
+              <div class="text-xs">${sz}</div>
+              <div class="text-xs font-mono">₹${prices[sz]}</div>
+            </button>`;
+        }).join("");
+
+        pwSizeBtns.querySelectorAll("button[data-sz]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activePreviewSize = btn.dataset.sz;
+            renderPreviewSizes();
+          });
+        });
+
+        pwAddBtn.textContent = `Add ${activePreviewSize} to Bag — ₹${prices[activePreviewSize]}`;
+        pwAddBtn.onclick = () => {
+          if (typeof window.addPosterToCart === "function") {
+            window.addPosterToCart(p.Code, activePreviewSize, prices[activePreviewSize]);
+          }
+        };
+      }
+
+      function openPosterWallPreview(code) {
+        const list = typeof allPosters !== "undefined" ? allPosters : [];
+        const p = list.find((x) => x.Code === code);
+        if (!p || !modal) return;
+
+        activePreviewPoster = p;
+        activePreviewSize = "A4";
+
+        document.getElementById("pwCode").textContent = p.Code;
+        document.getElementById("pwCategory").textContent = p.Category;
+        document.getElementById("pwTitle").textContent = p.Title;
+        pwImg.src = p.Image_URL;
+        pwImg.alt = p.Title;
+
+        renderPreviewSizes();
+        modal.classList.remove("hidden");
+        document.body.classList.add("overflow-hidden");
+      }
+
+      function closePosterWallPreview() {
+        if (!modal) return;
+        modal.classList.add("hidden");
+        document.body.classList.remove("overflow-hidden");
+      }
+
+      document.getElementById("pwCloseBtn")?.addEventListener("click", closePosterWallPreview);
+      modal?.addEventListener("click", (e) => {
+        if (e.target === modal) closePosterWallPreview();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modal && !modal.classList.contains("hidden")) {
+          closePosterWallPreview();
+        }
+      });
+
+      modal?.querySelectorAll("button[data-wall]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (pwWallStage) pwWallStage.style.backgroundColor = btn.dataset.wall;
+        });
+      });
+
+      // Open wall preview when tapping any poster card (excluding A6/A4/A3 size buttons)
+      document.getElementById("posterGrid")?.addEventListener("click", (e) => {
+        if (e.target.closest("button")) return;
+        const card = e.target.closest("article");
+        if (!card) return;
+
+        let code = card.querySelector("span.bg-black")?.textContent.trim();
+        if (!code) {
+          const btn = card.querySelector("button[onclick*='addPosterToCart']");
+          const m = btn?.getAttribute("onclick")?.match(/addPosterToCart\('([^']+)'/);
+          if (m) code = m[1];
+        }
+        if (code) openPosterWallPreview(code);
+      });
+
+      // ------------------------------------------------------------
+      // 3. TWO-TIER IN-STOCK FREEBIE BAR (>₹99 = 2 A6, >₹149 = 3 A6)
+      // ------------------------------------------------------------
+      const TIER1_TARGET = 100; // More than ₹99
+      const TIER2_TARGET = 150; // Above ₹149
+
+      function updateFreebieBar() {
+        const totalEl = document.getElementById("cartTotalText");
+        const statusEl = document.getElementById("freebieStatusText");
+        const pctEl = document.getElementById("freebiePercentText");
+        const fillEl = document.getElementById("freebieProgressFill");
+        const wrapEl = document.getElementById("freebieBarWrap");
+        const tier1Pill = document.getElementById("tier1Pill");
+        const tier2Pill = document.getElementById("tier2Pill");
+        if (!totalEl || !statusEl || !pctEl || !fillEl || !wrapEl) return;
+
+        const total = parseFloat((totalEl.textContent || "0").replace(/[^0-9.]/g, "")) || 0;
+        const pct = Math.min(100, Math.round((total / TIER2_TARGET) * 100));
+        fillEl.style.width = pct + "%";
+        pctEl.textContent = pct + "%";
+
+        if (total > 149) {
+          statusEl.textContent = "MAX UNLOCKED: 3 FREE A6 PRINTS (IN-STOCK)";
+          fillEl.className = "h-full bg-[#A3E635] border-r-2 border-black transition-all duration-300";
+          wrapEl.className = "bg-[#F4FCE3] border-b-[3px] border-black px-4 py-2.5 space-y-1.5 shrink-0";
+          if (tier1Pill) tier1Pill.className = "px-1.5 py-0.5 rounded border border-black bg-[#A3E635] text-black";
+          if (tier2Pill) tier2Pill.className = "px-1.5 py-0.5 rounded border border-black bg-[#A3E635] text-black";
+        } else if (total > 99) {
+          const toTier2 = Math.ceil(TIER2_TARGET - total);
+          statusEl.textContent = `2 FREE A6 UNLOCKED! Add ₹${toTier2} more for 3 FREE A6`;
+          fillEl.className = "h-full bg-[#FACC15] border-r-2 border-black transition-all duration-300";
+          wrapEl.className = "bg-[#FEFCE8] border-b-[3px] border-black px-4 py-2.5 space-y-1.5 shrink-0";
+          if (tier1Pill) tier1Pill.className = "px-1.5 py-0.5 rounded border border-black bg-[#A3E635] text-black";
+          if (tier2Pill) tier2Pill.className = "px-1.5 py-0.5 rounded border border-black bg-white text-zinc-700";
+        } else {
+          const toTier1 = Math.ceil(TIER1_TARGET - total);
+          statusEl.textContent = `Add ₹${toTier1} more (above ₹99) for 2 FREE A6 prints`;
+          fillEl.className = "h-full bg-[#FB923C] border-r-2 border-black transition-all duration-300";
+          wrapEl.className = "bg-[#FFFBEB] border-b-[3px] border-black px-4 py-2.5 space-y-1.5 shrink-0";
+          if (tier1Pill) tier1Pill.className = "px-1.5 py-0.5 rounded border border-black bg-white text-zinc-700";
+          if (tier2Pill) tier2Pill.className = "px-1.5 py-0.5 rounded border border-black bg-white text-zinc-700";
+        }
+      }
+
+      const totalTarget = document.getElementById("cartTotalText");
+      if (totalTarget) {
+        new MutationObserver(updateFreebieBar).observe(totalTarget, {
+          childList: true,
+          characterData: true,
+          subtree: true,
+        });
+      }
+      updateFreebieBar();
+    })();
+  </script>
 </body>
 </html>
