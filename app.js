@@ -12,7 +12,7 @@ const CONFIG = {
 
   // Deployed Google Apps Script Web App URL from PnP_Polaroids_Photostrips_Database
   // Used here to load live Wall_Packs_Pricing & discounts
-  CUSTOM_API_URL: "https://script.google.com/macros/s/AKfycbyebAbXXpMYhPzo-juTI3SN22uEuVQyfI-q2SdyuLCSYPMjI_SxENbelNYVIU5-fasyFA/exec",
+  CUSTOM_API_URL: "https://script.google.com/macros/s/AKfycbyUB1d9H78w7dM2CGQymtGh-NVkQN1XWZXZE_IWVnWEuASnDe5jY_Wojd9BXdSBGjC2tA/exec",
 };
 
 // ============================================================
@@ -1088,7 +1088,7 @@ function checkoutOnWhatsApp() {
   if (
     CONFIG.CUSTOM_API_URL &&
     CONFIG.CUSTOM_API_URL.startsWith("http") &&
-    !CONFIG.CUSTOM_API_URL.includes("https://script.google.com/macros/s/AKfycbyebAbXXpMYhPzo-juTI3SN22uEuVQyfI-q2SdyuLCSYPMjI_SxENbelNYVIU5-fasyFA/exec")
+    !CONFIG.CUSTOM_API_URL.includes("https://script.google.com/macros/s/AKfycbyUB1d9H78w7dM2CGQymtGh-NVkQN1XWZXZE_IWVnWEuASnDe5jY_Wojd9BXdSBGjC2tA/exec")
   ) {
     fetch(CONFIG.CUSTOM_API_URL, {
       method: "POST",
