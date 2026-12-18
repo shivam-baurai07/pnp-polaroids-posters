@@ -1014,7 +1014,7 @@ function syncCartUI() {
 
 function checkoutOnWhatsApp() {
   if (!cart.length && !wallPackCart.length) {
-    alert("Your bag is empty!");
+    alert("Your bag is empty.");
     return;
   }
   const name = document.getElementById("custName").value.trim();
@@ -1031,37 +1031,76 @@ function checkoutOnWhatsApp() {
     cart.reduce((sum, i) => sum + i.qty * i.unitPrice, 0) +
     wallPackCart.reduce((sum, w) => sum + w.price, 0);
 
+  // Build clean, premium, emoji-free WhatsApp message
   let lines = [
-    `🛍️ *NEW ORDER — ${CONFIG.BRAND_NAME}*`,
-    `👤 Name: ${name}`,
-    `🏠 Hostel/Room: ${hostel}`,
-    `📞 Phone: ${phone}`,
+    `*ORDER REQUEST — ${CONFIG.BRAND_NAME.toUpperCase()}*`,
+    `━━━━━━━━━━━━━━━━━━━━`,
+    `*Customer:* ${name}`,
+    `*Location:* ${hostel}`,
+    `*Contact:* ${phone}`,
   ];
-  if (notes) lines.push(`📝 Notes: ${notes}`);
-  lines.push("");
+  if (notes) lines.push(`*Notes:* ${notes}`);
+  lines.push(`━━━━━━━━━━━━━━━━━━━━`, ``);
+
+  // Prepare counts & summary for Google Sheets logging
+  let a6Qty = 0, a4Qty = 0, a3Qty = 0;
+  const itemsSummary = [];
 
   if (cart.length) {
-    lines.push("*INDIVIDUAL POSTERS:*");
+    lines.push(`*INDIVIDUAL PRINTS*`);
     cart.forEach((i, idx) => {
-      lines.push(`${idx + 1}. ${i.code} (${i.title}) — ${i.size} × ${i.qty} = ₹${i.unitPrice * i.qty}`);
+      if (i.size === "A6") a6Qty += i.qty;
+      if (i.size === "A4") a4Qty += i.qty;
+      if (i.size === "A3") a3Qty += i.qty;
+      itemsSummary.push(`${i.code} (${i.title}) - ${i.size} x${i.qty}`);
+      lines.push(`${idx + 1}. ${i.title} (${i.code})`);
+      lines.push(`    Size: ${i.size}  |  Qty: ${i.qty}  |  ₹${i.unitPrice * i.qty}`);
     });
-    lines.push("");
+    lines.push(``);
   }
 
   if (wallPackCart.length) {
-    lines.push("*CUSTOM WALL PACKS:*");
+    lines.push(`*CURATED WALL PACKS*`);
     wallPackCart.forEach((w, idx) => {
-      lines.push(`${idx + 1}. ${w.name} (${w.packId}) — ₹${w.price}`);
       const slotList = w.placements
         .filter((s) => s.code !== "EMPTY")
-        .map((s) => `#${s.slotId}(${s.size}):${s.code}`)
+        .map((s) => `#${s.slotId}(${s.size}): ${s.code}`)
         .join(", ");
-      lines.push(`   Slots: ${slotList}`);
+      itemsSummary.push(`${w.name} [${w.packId}]: ${slotList}`);
+      lines.push(`${idx + 1}. ${w.name} [${w.packId}] — ₹${w.price}`);
+      if (slotList) lines.push(`    Layout: ${slotList}`);
     });
-    lines.push("");
+    lines.push(``);
   }
 
-  lines.push(`💰 *GRAND TOTAL: ₹${totalPrice}*`);
+  lines.push(`━━━━━━━━━━━━━━━━━━━━`);
+  lines.push(`*GRAND TOTAL: ₹${totalPrice}*`);
+  lines.push(`_Campus Delivery • 300 GSM Prints_`);
+
+  // Send order silently to Google Sheets Orders tab
+  if (
+    CONFIG.CUSTOM_API_URL &&
+    CONFIG.CUSTOM_API_URL.startsWith("http") &&
+    !CONFIG.CUSTOM_API_URL.includes("PASTE_YOUR")
+  ) {
+    fetch(CONFIG.CUSTOM_API_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        type: "poster_order",
+        buyerName: name,
+        hostelRoom: hostel,
+        phone: phone,
+        note: notes,
+        itemsList: itemsSummary.join("\n"),
+        a6Qty,
+        a4Qty,
+        a3Qty,
+        totalInr: totalPrice,
+      }),
+    }).catch((err) => console.warn("Order sheet log failed:", err));
+  }
 
   const url = `https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
   window.open(url, "_blank");
