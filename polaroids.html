@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Merriweather:wght@700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
   <style>
     body {
       font-family: "Plus Jakarta Sans", system-ui, sans-serif;
@@ -19,10 +19,25 @@
     }
     .font-serif-brand { font-family: "Merriweather", Georgia, serif; }
     .font-mono { font-family: "JetBrains Mono", monospace; }
+    .font-handwritten { font-family: "Caveat", cursive, sans-serif; }
     .shadow-brutal { box-shadow: 4px 4px 0px #000000; }
     .shadow-brutal-sm { box-shadow: 2.5px 2.5px 0px #000000; }
     .brutal-btn { transition: transform 0.12s ease, box-shadow 0.12s ease; }
     .brutal-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0px #000000; }
+
+    /* Live Bottom Caption Styling on Polaroids */
+    .pnp-pol-caption {
+      width: 100%;
+      text-align: center;
+      color: #18181b;
+      padding: 5px 4px 1px;
+      line-height: 1.15;
+      word-break: break-word;
+      pointer-events: none;
+    }
+    .pnp-pol-caption.font-handwritten { font-size: 1.05rem; font-weight: 700; }
+    .pnp-pol-caption.font-mono { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+    .pnp-pol-caption.font-clean { font-family: "Plus Jakarta Sans", sans-serif; font-size: 0.72rem; font-weight: 800; }
   </style>
 </head>
 <body data-product="Polaroid" class="text-black min-h-screen flex flex-col pb-28">
@@ -83,13 +98,13 @@
       <div id="packCardsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
     </section>
 
-    <!-- STEP 2: Upload Local Photos + Visual Wall Preview -->
+    <!-- STEP 2: Upload Local Photos + Filters & Bottom Text + Visual Wall Preview -->
     <section class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
           <span class="w-7 h-7 rounded-full bg-black text-white font-mono text-xs font-bold flex items-center justify-center">2</span>
           <div>
-            <h2 class="text-lg sm:text-xl font-extrabold">Add your photos</h2>
+            <h2 class="text-lg sm:text-xl font-extrabold">Add your photos &amp; customize style</h2>
             <p id="uploadSubtitle" class="text-xs font-semibold text-zinc-600">Select many at once from your phone or PC — we fit every photo to its Polaroid frame.</p>
           </div>
         </div>
@@ -115,6 +130,59 @@
         </div>
         <span class="hidden sm:inline-block bg-[#FACC15] text-black px-3 py-1.5 rounded-lg text-xs font-extrabold uppercase shrink-0">Choose Files</span>
       </button>
+
+      <!-- Polaroid Filters & Bottom Text Studio -->
+      <div class="bg-white border-[3px] border-black rounded-2xl p-4 shadow-brutal flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+        <div class="flex-1 space-y-3.5 min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="inline-block bg-[#FACC15] border-2 border-black px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase">
+              FILTERS &amp; BOTTOM TEXT (OPTIONAL)
+            </span>
+            <span id="pnpStyleStatusPill" class="text-[11px] font-mono font-bold text-zinc-600">
+              Filter: Original • No Text
+            </span>
+          </div>
+
+          <!-- Filter Buttons -->
+          <div class="space-y-1.5">
+            <p class="text-[11px] font-extrabold uppercase text-zinc-700">Photo Filter</p>
+            <div id="pnpFilterRow" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Bottom Caption Input + Font Style -->
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label for="pnpCaptionInput" class="text-[11px] font-extrabold uppercase text-zinc-700">Text at Bottom of Polaroid</label>
+              <div id="pnpFontRow" class="flex items-center gap-1.5"></div>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="pnpCaptionInput" type="text" maxlength="36"
+                placeholder="e.g., Hostel Nights '26, Goa Trip, Besties..."
+                class="flex-1 min-w-0 bg-[#fffdf5] border-2 border-black rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold focus:outline-none focus:bg-[#FEFCE8]" />
+              <button id="pnpClearCaptionBtn" type="button"
+                class="brutal-btn bg-white hover:bg-zinc-100 border-2 border-black rounded-xl px-3 py-2 text-xs font-extrabold uppercase shrink-0">
+                Clear
+              </button>
+            </div>
+            <p class="text-[11px] font-semibold text-zinc-500">
+              Previews live on your photos below and gets attached automatically to your WhatsApp order.
+            </p>
+          </div>
+        </div>
+
+        <!-- Live Polaroid Mini Sample Card -->
+        <div class="flex flex-col items-center justify-center shrink-0 pt-2 sm:pt-0 sm:pl-4 sm:border-l-2 sm:border-black/15">
+          <div class="w-36 bg-white border-2 border-black p-2 pb-3 shadow-brutal-sm -rotate-1">
+            <div class="aspect-square w-full overflow-hidden border border-black/20 bg-zinc-100">
+              <img id="pnpSampleImg" src="" alt="Polaroid Style Preview" class="w-full h-full object-cover transition-all duration-200" />
+            </div>
+            <div id="pnpSampleCaption" class="pnp-pol-caption font-handwritten min-h-[26px] text-zinc-400">
+              Your text here
+            </div>
+          </div>
+          <span class="mt-2 text-[10px] font-mono font-bold uppercase text-zinc-500">Live Frame Preview</span>
+        </div>
+      </div>
 
       <!-- Progress Bar -->
       <div class="flex items-center gap-3">
@@ -159,6 +227,8 @@
 
       <div id="checkoutFormView" class="p-4 space-y-3">
         <div id="checkoutPackSummary" class="bg-[#FEFCE8] border-2 border-black rounded-xl p-3 text-xs font-bold"></div>
+        <div id="checkoutStyleSummary" class="hidden bg-[#FFF0F6] border-2 border-black rounded-xl px-3 py-2 text-[11px] font-mono font-bold text-[#3B1605]"></div>
+
         <input id="orderName" type="text" placeholder="Your Full Name *" class="w-full bg-white border-2 border-black rounded-xl px-3 py-2 text-sm font-semibold" />
         <input id="orderHostel" type="text" placeholder="Hostel & Room No. *" class="w-full bg-white border-2 border-black rounded-xl px-3 py-2 text-sm font-semibold" />
         <input id="orderPhone" type="tel" placeholder="WhatsApp / Phone Number *" class="w-full bg-white border-2 border-black rounded-xl px-3 py-2 text-sm font-semibold" />
@@ -188,5 +258,228 @@
   </div>
 
   <script src="./custom-studio.js"></script>
+
+  <!-- ================= POLAROID FILTERS & BOTTOM TEXT ENGINE ================= -->
+  <script>
+    (function initPolaroidStyleStudio() {
+      const FILTERS = [
+        { id: "none", label: "Original", css: "none" },
+        { id: "vintage", label: "Vintage Warm", css: "sepia(0.32) contrast(1.08) saturate(1.18)" },
+        { id: "bw", label: "B&W Film", css: "grayscale(1) contrast(1.22) brightness(1.02)" },
+        { id: "fade", label: "Retro Fade", css: "contrast(0.88) brightness(1.08) sepia(0.18) saturate(0.85)" },
+      ];
+
+      const FONTS = [
+        { id: "handwritten", label: "Handwritten", cls: "font-handwritten" },
+        { id: "mono", label: "Typewriter", cls: "font-mono" },
+        { id: "clean", label: "Clean Bold", cls: "font-clean" },
+      ];
+
+      const PLACEHOLDER_SVG =
+        "data:image/svg+xml;utf8," +
+        encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+            <defs>
+              <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FF9A8B"/>
+                <stop offset="50%" stop-color="#FF6A88"/>
+                <stop offset="100%" stop-color="#3B1605"/>
+              </linearGradient>
+            </defs>
+            <rect width="300" height="300" fill="url(#g)"/>
+            <circle cx="220" cy="82" r="34" fill="#FACC15" opacity="0.92"/>
+            <path d="M0 225 L95 140 L175 205 L235 160 L300 225 L300 300 L0 300 Z" fill="#18181b" opacity="0.72"/>
+          </svg>`
+        );
+
+      let activeFilter = FILTERS[0];
+      let activeFont = FONTS[0];
+      let captionText = "";
+      let isApplying = false;
+
+      const filterRow = document.getElementById("pnpFilterRow");
+      const fontRow = document.getElementById("pnpFontRow");
+      const captionInput = document.getElementById("pnpCaptionInput");
+      const clearCaptionBtn = document.getElementById("pnpClearCaptionBtn");
+      const statusPill = document.getElementById("pnpStyleStatusPill");
+      const sampleImg = document.getElementById("pnpSampleImg");
+      const sampleCaption = document.getElementById("pnpSampleCaption");
+      const previewContainer = document.getElementById("visualPreviewContainer");
+
+      if (sampleImg) sampleImg.src = PLACEHOLDER_SVG;
+
+      function renderControls() {
+        if (filterRow) {
+          filterRow.innerHTML = FILTERS.map((f) => {
+            const active = f.id === activeFilter.id;
+            return `
+              <button type="button" data-fid="${f.id}"
+                class="brutal-btn px-3 py-1.5 rounded-full border-2 border-black text-xs font-extrabold uppercase ${active ? "bg-[#FF4DA6] text-white shadow-brutal-sm" : "bg-[#fffdf5] hover:bg-[#FEFCE8]"}">
+                ${f.label}
+              </button>`;
+          }).join("");
+
+          filterRow.querySelectorAll("button[data-fid]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              activeFilter = FILTERS.find((x) => x.id === btn.dataset.fid) || FILTERS[0];
+              renderControls();
+              applyStyleEverywhere();
+            });
+          });
+        }
+
+        if (fontRow) {
+          fontRow.innerHTML = FONTS.map((fn) => {
+            const active = fn.id === activeFont.id;
+            return `
+              <button type="button" data-font="${fn.id}"
+                class="px-2 py-0.5 rounded-md border border-black text-[10px] font-bold uppercase ${active ? "bg-black text-[#FACC15]" : "bg-white hover:bg-zinc-100"}">
+                ${fn.label}
+              </button>`;
+          }).join("");
+
+          fontRow.querySelectorAll("button[data-font]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              activeFont = FONTS.find((x) => x.id === btn.dataset.font) || FONTS[0];
+              renderControls();
+              applyStyleEverywhere();
+            });
+          });
+        }
+      }
+
+      function getStyleTagString() {
+        const parts = [];
+        if (activeFilter.id !== "none") parts.push(`Filter: ${activeFilter.label}`);
+        if (captionText) parts.push(`Bottom Text: "${captionText}" (${activeFont.label})`);
+        return parts.length ? `[Polaroid Style: ${parts.join(" | ")}]` : "";
+      }
+
+      function applyStyleEverywhere() {
+        if (isApplying) return;
+        isApplying = true;
+
+        try {
+          // 1. Update status badge & mini sample Polaroid
+          if (statusPill) {
+            statusPill.textContent = `Filter: ${activeFilter.label} • ${captionText ? `"${captionText}"` : "No Text"}`;
+          }
+          if (sampleImg) {
+            sampleImg.style.filter = activeFilter.css;
+          }
+          if (sampleCaption) {
+            sampleCaption.className = `pnp-pol-caption ${activeFont.cls} min-h-[26px] ${captionText ? "text-black" : "text-zinc-400"}`;
+            sampleCaption.textContent = captionText || "Your text here";
+          }
+
+          // 2. Apply filter & bottom text to every uploaded Polaroid inside visualPreviewContainer
+          let firstUploadedSrc = "";
+          if (previewContainer) {
+            const imgs = previewContainer.querySelectorAll("img");
+            imgs.forEach((img) => {
+              const src = img.getAttribute("src") || "";
+              if (!src.startsWith("data:image") && !src.startsWith("blob:")) return;
+              if (!firstUploadedSrc) firstUploadedSrc = src;
+
+              img.style.filter = activeFilter.css;
+
+              // Place caption neatly inside the Polaroid white bottom frame
+              let anchor = img;
+              const parent = img.parentElement;
+              const grandParent = parent?.parentElement;
+              if (
+                parent &&
+                grandParent &&
+                grandParent !== previewContainer &&
+                /\b(aspect-|overflow-hidden)\b/.test(parent.className || "")
+              ) {
+                anchor = parent;
+              }
+
+              const holder = anchor.parentElement;
+              if (!holder) return;
+
+              let capEl = holder.querySelector(":scope > .pnp-pol-caption");
+              if (!capEl) {
+                capEl = document.createElement("div");
+                anchor.insertAdjacentElement("afterend", capEl);
+              }
+              capEl.className = `pnp-pol-caption ${activeFont.cls}`;
+              capEl.textContent = captionText;
+              capEl.style.display = captionText ? "block" : "none";
+            });
+          }
+
+          // Mirror first uploaded photo into live sample preview card
+          if (sampleImg) {
+            const targetSrc = firstUploadedSrc || PLACEHOLDER_SVG;
+            if (sampleImg.src !== targetSrc) sampleImg.src = targetSrc;
+          }
+
+          // Expose globally
+          window.PNP_POLAROID_STYLE = {
+            filterId: activeFilter.id,
+            filterName: activeFilter.label,
+            filterCss: activeFilter.css,
+            captionText,
+            fontName: activeFont.label,
+          };
+        } finally {
+          isApplying = false;
+        }
+      }
+
+      // Sync chosen filter & bottom text cleanly into Checkout Modal + #orderNotes
+      function syncStyleIntoCheckout() {
+        const styleTag = getStyleTagString();
+        const badge = document.getElementById("checkoutStyleSummary");
+        if (badge) {
+          if (styleTag) {
+            badge.textContent = styleTag.replace(/^\[|\]$/g, "");
+            badge.classList.remove("hidden");
+          } else {
+            badge.classList.add("hidden");
+          }
+        }
+
+        const notesEl = document.getElementById("orderNotes");
+        if (notesEl) {
+          const cleaned = notesEl.value
+            .replace(/\[Polaroid Style:[^\]]*\]\s*/g, "")
+            .trim();
+          if (styleTag) {
+            notesEl.value = cleaned ? `${styleTag}\n${cleaned}` : styleTag;
+          } else {
+            notesEl.value = cleaned;
+          }
+        }
+      }
+
+      captionInput?.addEventListener("input", (e) => {
+        captionText = e.target.value.trim();
+        applyStyleEverywhere();
+      });
+
+      clearCaptionBtn?.addEventListener("click", () => {
+        captionText = "";
+        if (captionInput) captionInput.value = "";
+        applyStyleEverywhere();
+      });
+
+      document.getElementById("openCheckoutModalBtn")?.addEventListener("click", syncStyleIntoCheckout);
+      // Capture phase ensures #orderNotes is updated before custom-studio.js reads it
+      document.getElementById("submitCustomOrderBtn")?.addEventListener("click", syncStyleIntoCheckout, true);
+
+      if (previewContainer) {
+        new MutationObserver(() => applyStyleEverywhere()).observe(previewContainer, {
+          childList: true,
+          subtree: true,
+        });
+      }
+
+      renderControls();
+      applyStyleEverywhere();
+    })();
+  </script>
 </body>
 </html>
