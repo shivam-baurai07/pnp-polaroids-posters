@@ -1091,7 +1091,7 @@ function checkoutOnWhatsApp() {
       CONFIG.ORDER_API_URL.startsWith("http") &&
       !CONFIG.ORDER_API_URL.includes("PASTE_YOUR"))
       ? CONFIG.ORDER_API_URL
-      : "https://script.google.com/macros/s/AKfycbyebAbXXpMYhPzo-juTI3SN22uEuVQyfI-q2SdyuLCSYPMjI_SxENbelNYVIU5-fasyFA/exec";
+      : "https://script.google.com/macros/s/AKfycbxh59TnS69lZU-ywAUHdT_qOpF99TVwxFMkimwcWuoQy4R1nMIOZfRzROQutnjbJEImFw/exec";
 
   const sheetPayload = {
     type: "poster_order",
