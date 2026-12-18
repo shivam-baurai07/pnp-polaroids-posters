@@ -1085,29 +1085,36 @@ function checkoutOnWhatsApp() {
   lines.push(`_Campus Delivery • 300 GSM Prints_`);
 
   // Send order silently to Google Sheets Orders tab
-  if (
-    CONFIG.CUSTOM_API_URL &&
-    CONFIG.CUSTOM_API_URL.startsWith("http") &&
-    !CONFIG.CUSTOM_API_URL.includes("https://script.google.com/macros/s/AKfycbxh59TnS69lZU-ywAUHdT_qOpF99TVwxFMkimwcWuoQy4R1nMIOZfRzROQutnjbJEImFw/exec")
-  ) {
-    fetch(CONFIG.CUSTOM_API_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({
-        type: "poster_order",
-        buyerName: name,
-        hostelRoom: hostel,
-        phone: phone,
-        note: notes,
-        itemsList: itemsSummary.join("\n"),
-        a6Qty,
-        a4Qty,
-        a3Qty,
-        totalInr: totalPrice,
-      }),
-    }).catch((err) => console.warn("Order sheet log failed:", err));
-  }
+  const orderApiUrl =
+    (typeof CONFIG !== "undefined" &&
+      CONFIG.ORDER_API_URL &&
+      CONFIG.ORDER_API_URL.startsWith("http") &&
+      !CONFIG.ORDER_API_URL.includes("PASTE_YOUR"))
+      ? CONFIG.ORDER_API_URL
+      : "https://script.google.com/macros/s/AKfycbyebAbXXpMYhPzo-juTI3SN22uEuVQyfI-q2SdyuLCSYPMjI_SxENbelNYVIU5-fasyFA/exec";
+
+  const sheetPayload = {
+    type: "poster_order",
+    buyerName: (document.getElementById("custName")?.value.trim() || name || ""),
+    hostelRoom: (document.getElementById("custHostel")?.value.trim() || hostel || ""),
+    phone: (document.getElementById("custPhone")?.value.trim() || phone || ""),
+    note: (document.getElementById("custNotes")?.value.trim() || notes || ""),
+    itemsList: Array.isArray(itemsSummary) ? itemsSummary.join("\n") : String(itemsSummary || ""),
+    a6Qty: Number(a6Qty) || 0,
+    a4Qty: Number(a4Qty) || 0,
+    a3Qty: Number(a3Qty) || 0,
+    totalInr: Number(totalPrice) || 0,
+  };
+
+  console.log("SENDING ORDER TO SHEET:", sheetPayload);
+
+  fetch(orderApiUrl, {
+    method: "POST",
+    mode: "no-cors",
+    keepalive: true,
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(sheetPayload),
+  }).catch((err) => console.warn("Order sheet log failed:", err));
 
   const url = `https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
   window.open(url, "_blank");
