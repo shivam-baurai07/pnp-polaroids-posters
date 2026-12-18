@@ -1088,7 +1088,7 @@ function checkoutOnWhatsApp() {
   if (
     CONFIG.CUSTOM_API_URL &&
     CONFIG.CUSTOM_API_URL.startsWith("http") &&
-    !CONFIG.CUSTOM_API_URL.includes("PASTE_YOUR")
+    !CONFIG.CUSTOM_API_URL.includes("https://script.google.com/macros/s/AKfycbyebAbXXpMYhPzo-juTI3SN22uEuVQyfI-q2SdyuLCSYPMjI_SxENbelNYVIU5-fasyFA/exec")
   ) {
     fetch(CONFIG.CUSTOM_API_URL, {
       method: "POST",
