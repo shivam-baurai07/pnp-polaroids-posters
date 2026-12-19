@@ -455,6 +455,7 @@ function getCategoryStyle(cat, idx) {
     "Bollywood & Movies": { icon: "🎬", color: "bg-[#FB923C]" },
     "Memes & Hostel": { icon: "🔥", color: "bg-[#2DD4BF]" },
     "Series & Sitcoms": { icon: "📺", color: "bg-[#FDE047]" },
+    Gaming: { icon: "🎮", color: "bg-[#818CF8]" }, // <-- Optional custom icon & color
   };
   if (map[cat]) return map[cat];
   const palette = ["bg-[#38BDF8]", "bg-[#FF4DA6]", "bg-[#C084FC]", "bg-[#FB923C]", "bg-[#2DD4BF]"];
