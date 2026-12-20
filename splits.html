@@ -137,14 +137,14 @@
         <button type="button" data-view="split3" class="view-btn brutal-btn border-[2.5px] border-black rounded-xl p-3 text-left bg-[#fffdf5] hover:bg-[#FEFCE8]">
           <div class="flex items-center justify-between gap-1">
             <span class="text-xs font-extrabold uppercase">Custom 3-Split</span>
-            <span id="pillPriceSplit3" class="text-[10px] font-mono font-extrabold bg-black text-white px-2 py-0.5 rounded">FROM ₹105</span>
+            <span id="pillPriceSplit3" class="text-[10px] font-mono font-extrabold bg-black text-white px-2 py-0.5 rounded">FROM ₹109</span>
           </div>
           <p class="text-[11px] font-semibold text-zinc-600 mt-0.5">Upload pic • No-cut fit &amp; rotate</p>
         </button>
         <button type="button" data-view="split5" class="view-btn brutal-btn border-[2.5px] border-black rounded-xl p-3 text-left bg-[#fffdf5] hover:bg-[#E0F2FE]">
           <div class="flex items-center justify-between gap-1">
             <span class="text-xs font-extrabold uppercase">Custom 5-Split</span>
-            <span id="pillPriceSplit5" class="text-[10px] font-mono font-extrabold bg-black text-white px-2 py-0.5 rounded">FROM ₹159</span>
+            <span id="pillPriceSplit5" class="text-[10px] font-mono font-extrabold bg-black text-white px-2 py-0.5 rounded">FROM ₹189</span>
           </div>
           <p class="text-[11px] font-semibold text-zinc-600 mt-0.5">Diamond step or straight wall set</p>
         </button>
@@ -344,7 +344,7 @@
             <div class="text-right">
               <span id="splitDiscountBadge" class="hidden inline-block bg-[#FF4DA6] text-white border border-black px-1.5 py-0.5 rounded text-[10px] font-mono font-extrabold uppercase mr-1"></span>
               <span id="splitMrpText" class="text-xs font-mono line-through text-zinc-400"></span>
-              <span id="splitFinalPriceText" class="text-2xl font-mono font-extrabold">₹105</span>
+              <span id="splitFinalPriceText" class="text-2xl font-mono font-extrabold">₹109</span>
             </div>
           </div>
           <button id="addSplitToBagBtn" type="button" class="brutal-btn w-full bg-[#22C55E] text-black border-2 border-black rounded-xl py-3 text-sm font-extrabold uppercase shadow-brutal-sm">
@@ -391,7 +391,7 @@
           <div class="flex items-center gap-2">
             <button type="button" data-pm-size="A4" class="pm-size-btn brutal-btn border-2 border-black rounded-xl px-4 py-2 text-left bg-[#FACC15] shadow-brutal-sm">
               <div class="text-xs font-extrabold">3× A4 Set</div>
-              <div id="pmPriceA4" class="text-xs font-mono font-bold">₹105</div>
+              <div id="pmPriceA4" class="text-xs font-mono font-bold">₹109</div>
             </button>
             <button type="button" data-pm-size="A3" class="pm-size-btn brutal-btn border-2 border-black rounded-xl px-4 py-2 text-left bg-white hover:bg-zinc-100">
               <div class="text-xs font-extrabold">3× A3 Set</div>
@@ -399,7 +399,7 @@
             </button>
           </div>
           <div class="flex items-center gap-3 ml-auto">
-            <span id="pmSelectedPrice" class="text-2xl font-mono font-extrabold">₹105</span>
+            <span id="pmSelectedPrice" class="text-2xl font-mono font-extrabold">₹109</span>
             <button id="pmAddToBagBtn" type="button" class="brutal-btn bg-[#22C55E] text-black border-2 border-black rounded-xl px-5 py-3 text-xs sm:text-sm font-extrabold uppercase shadow-brutal-sm">+ Add 3-Split to Bag</button>
           </div>
         </div>
@@ -449,8 +449,9 @@
     <button id="pnpToastBagBtn" type="button" class="text-[11px] font-extrabold uppercase bg-[#FACC15] text-black px-2.5 py-0.5 rounded-full shrink-0">Bag →</button>
   </div>
 
+  <script src="./pnp-bag.js"></script>
   <script>
-   const HUB_CONFIG = {
+    const HUB_CONFIG = {
       ORDER_API_URL: "https://script.google.com/macros/s/AKfycbymYRFI05U8uD4cMwTqpTj8NnmqJVHPhvjLUAoy5YW60cFZ5b0A04w7nNfCzd5j5cQn/exec",
       WHATSAPP_NUMBER: "918384835221",
       SPLITS_CATALOG_CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTgb2sWQLvimf7AiYrVNu0ibLbvaSwwtnJaXzNaOcK4exsG5s0Qus-iw-6rrD8TRJLGu93sxeMT8jHV/pub?gid=5&single=true&output=csv",
@@ -460,7 +461,7 @@
       INDIVIDUAL_MRP: { A4: 39, A3: 69 },
     };
 
-    const BAG_KEY = "pnp_splits_hub_bag_v1";
+    const BAG_KEY = "pnp_master_bag_v1";
     const FILTERS = [
       { id: "none", label: "Original", css: "none" },
       { id: "vintage", label: "Vintage Warm", css: "sepia(0.32) contrast(1.08) saturate(1.2)" },
@@ -502,8 +503,32 @@
       split5: makeSplitState(5, "diamond"),
       bag: [],
     };
-    try { const raw = JSON.parse(localStorage.getItem(BAG_KEY) || "[]"); if (Array.isArray(raw)) state.bag = raw; } catch (_) {}
-    const saveBag = () => { try { localStorage.setItem(BAG_KEY, JSON.stringify(state.bag)); } catch (_) {} };
+
+    function readUnifiedBag() {
+      if (window.PnpBag) return window.PnpBag.read();
+      try {
+        const raw = JSON.parse(localStorage.getItem(BAG_KEY) || "[]");
+        return Array.isArray(raw) ? raw : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    state.bag = readUnifiedBag();
+
+    const saveBag = () => {
+      if (window.PnpBag) {
+        window.PnpBag.write(state.bag);
+      } else {
+        try { localStorage.setItem(BAG_KEY, JSON.stringify(state.bag)); } catch (_) {}
+      }
+    };
+
+    window.addEventListener("pnp:bag-updated", (e) => {
+      state.bag = Array.isArray(e.detail) ? e.detail : readUnifiedBag();
+      renderBag();
+    });
+
     const getActiveSplit = () => (state.view === "split5" ? state.split5 : state.split3);
     const escapeHtml = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 
@@ -571,7 +596,7 @@
 
       const grid = document.getElementById("libraryGrid");
       if (!rows.length) {
-        grid.innerHTML = `<div class="md:col-span-2 lg:col-span-3 bg-white border-[3px] border-black rounded-2xl p-10 text-center space-y-3 shadow-brutal"><p class="text-base font-extrabold">No active 3-Split posters found in Splits_Catalog.</p><p class="text-xs font-semibold text-zinc-600">Publish PnP_Splits_Master_Database → Splits_Catalog as CSV and set Active = TRUE, or build a custom split.</p><button type="button" id="emptyCustomBtn" class="brutal-btn bg-[#FACC15] border-2 border-black rounded-xl px-4 py-2 text-xs font-extrabold uppercase">Open Custom 3-Split Studio →</button></div>`;
+        grid.innerHTML = `<div class="md:col-span-2 lg:col-span-3 bg-white border-[3px] border-black rounded-2xl p-10 text-center space-y-3 shadow-brutal"><p class="text-base font-extrabold">No active 3-Split posters found in Splits_Catalog.</p><p class="text-xs font-semibold text-zinc-600">Publish PnP_Master_Database → Splits_Catalog as CSV and set Active = TRUE, or build a custom split.</p><button type="button" id="emptyCustomBtn" class="brutal-btn bg-[#FACC15] border-2 border-black rounded-xl px-4 py-2 text-xs font-extrabold uppercase">Open Custom 3-Split Studio →</button></div>`;
         document.getElementById("emptyCustomBtn")?.addEventListener("click", () => switchView("split3"));
         return;
       }
@@ -600,8 +625,27 @@
 
     function addPremadeToBag(item, size) {
       const p = getPremadePrices(item), price = size === "A3" ? p.finalA3 : p.finalA4;
-      state.bag.push({ id: `pm_${item.code}_${size}_${Date.now()}`, kind: "premade3", title: `${item.code} — ${item.title} (3-Split ${size}×3)`, details: `Premade 3-Split • ${item.layout}`, qty: 1, unitPrice: price, lineTotal: price, a6Count: 0, a4Count: size === "A4" ? 3 : 0, a3Count: size === "A3" ? 3 : 0 });
-      saveBag(); renderBag(); showToast(`Added ${item.code} (3× ${size}) to bag`);
+      const entry = {
+        id: `pm_${item.code}_${size}_${Date.now()}`,
+        mergeKey: `premade3_${item.code}_${size}`,
+        kind: "premade3",
+        title: `${item.code} — ${item.title} (3-Split ${size}×3)`,
+        details: `Premade 3-Split • ${item.layout}`,
+        qty: 1,
+        unitPrice: price,
+        lineTotal: price,
+        a6Count: 0,
+        a4Count: size === "A4" ? 3 : 0,
+        a3Count: size === "A3" ? 3 : 0,
+      };
+      if (window.PnpBag) {
+        state.bag = window.PnpBag.add(entry);
+      } else {
+        state.bag.push(entry);
+        saveBag();
+        renderBag();
+      }
+      showToast(`Added ${item.code} (3× ${size}) to bag`);
     }
 
     function openPremadeModal(item) { state.pmItem = item; state.pmSize = "A4"; state.pmFrame = "frameless"; renderPremadeModal(); document.getElementById("premadeModal").classList.remove("hidden"); }
@@ -742,18 +786,45 @@
     }
 
     function renderBag() {
-      const total = state.bag.reduce((s, i) => s + (i.lineTotal ?? i.unitPrice * i.qty), 0);
-      const count = state.bag.reduce((s, i) => s + i.qty, 0);
+      const total = state.bag.reduce((s, i) => s + (i.lineTotal ?? i.unitPrice * (i.qty || 1)), 0);
+      const count = state.bag.reduce((s, i) => s + (i.qty || 1), 0);
       document.getElementById("bagCountBadge").textContent = String(count);
       document.getElementById("bagTotalText").textContent = `₹${total}`;
       document.getElementById("bagItemsList").innerHTML = state.bag.length
-        ? state.bag.map((i, idx) => `<div class="bg-white border-2 border-black rounded-xl p-3 flex justify-between gap-2"><div><p class="text-xs font-extrabold">${escapeHtml(i.title)}</p><p class="text-[10px] text-zinc-600">${escapeHtml(i.details || "")}</p><p class="text-xs font-mono font-bold mt-0.5">Qty ${i.qty} • ₹${i.lineTotal ?? i.unitPrice * i.qty}</p></div><button type="button" data-rm="${idx}" class="text-red-600 font-extrabold text-xs">✕</button></div>`).join("")
+        ? state.bag.map((i, idx) => `
+          <div class="bg-white border-2 border-black rounded-xl p-3 flex justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-xs font-extrabold truncate">${escapeHtml(i.title)}</p>
+              <p class="text-[10px] text-zinc-600">${escapeHtml(i.details || (i.code && i.size ? `${i.code} • ${i.size}` : ""))}</p>
+              ${i.driveFolderUrl ? `<a href="${escapeHtml(i.driveFolderUrl)}" target="_blank" class="text-[10px] underline font-bold text-[#3B1605]">Drive Photos</a>` : ""}
+              <p class="text-xs font-mono font-bold mt-0.5">Qty ${i.qty || 1} • ₹${i.lineTotal ?? i.unitPrice * (i.qty || 1)}</p>
+            </div>
+            <button type="button" data-rm="${idx}" class="text-red-600 font-extrabold text-xs shrink-0">✕</button>
+          </div>`).join("")
         : `<p class="text-center text-xs font-bold text-zinc-500 py-10">Your bag is empty.</p>`;
-      document.querySelectorAll("[data-rm]").forEach((b) => b.addEventListener("click", () => { state.bag.splice(Number(b.dataset.rm), 1); saveBag(); renderBag(); }));
+
+      document.querySelectorAll("[data-rm]").forEach((b) =>
+        b.addEventListener("click", () => {
+          const idx = Number(b.dataset.rm);
+          if (window.PnpBag) {
+            state.bag = window.PnpBag.remove(idx);
+          } else {
+            state.bag.splice(idx, 1);
+            saveBag();
+            renderBag();
+          }
+        })
+      );
+
       const pct = Math.min(100, Math.round((total / 150) * 100));
       document.getElementById("freebieProgressFill").style.width = `${pct}%`;
       document.getElementById("freebiePercentText").textContent = `${pct}%`;
-      document.getElementById("freebieStatusText").textContent = total > 149 ? "MAX UNLOCKED: 3 FREE A6 (IN-STOCK)" : total > 99 ? `2 FREE A6 UNLOCKED! Add ₹${Math.ceil(150 - total)} for 3 FREE A6` : `Add ₹${Math.ceil(100 - total)} more (above ₹99) for 2 FREE A6 prints`;
+      document.getElementById("freebieStatusText").textContent =
+        total > 149
+          ? "MAX UNLOCKED: 3 FREE A6 (IN-STOCK)"
+          : total > 99
+          ? `2 FREE A6 UNLOCKED! Add ₹${Math.ceil(150 - total)} for 3 FREE A6`
+          : `Add ₹${Math.ceil(100 - total)} more (above ₹99) for 2 FREE A6 prints`;
     }
 
     // Bindings
@@ -795,8 +866,26 @@
 
     document.getElementById("addSplitToBagBtn").addEventListener("click", () => {
       const c = getActiveSplit(), key = c.count === 5 ? "split5" : "split3", price = HUB_CONFIG.PRICES[`${key}_${c.size}`];
-      state.bag.push({ id: `${key}_${Date.now()}`, kind: "custom_split", title: `Custom ${c.count}-Split (${c.size}×${c.count})`, details: `${c.layout} • ${c.fitMode}${c.label ? ` • "${c.label}"` : ""}`, qty: 1, unitPrice: price, lineTotal: price, a6Count: 0, a4Count: c.size === "A4" ? c.count : 0, a3Count: c.size === "A3" ? c.count : 0 });
-      saveBag(); renderBag(); showToast(`Added Custom ${c.count}-Split (${c.size})`);
+      const entry = {
+        id: `${key}_${Date.now()}`,
+        kind: "custom_split",
+        title: `Custom ${c.count}-Split (${c.size}×${c.count})`,
+        details: `${c.layout} • ${c.fitMode}${c.label ? ` • "${c.label}"` : ""}`,
+        qty: 1,
+        unitPrice: price,
+        lineTotal: price,
+        a6Count: 0,
+        a4Count: c.size === "A4" ? c.count : 0,
+        a3Count: c.size === "A3" ? c.count : 0,
+      };
+      if (window.PnpBag) {
+        state.bag = window.PnpBag.add(entry);
+      } else {
+        state.bag.push(entry);
+        saveBag();
+        renderBag();
+      }
+      showToast(`Added Custom ${c.count}-Split (${c.size})`);
     });
 
     (() => {
@@ -814,13 +903,23 @@
 
     document.getElementById("checkoutWhatsAppBtn").addEventListener("click", () => {
       if (!state.bag.length) { showToast("Your bag is empty"); return; }
-      const name = custName.value.trim(), hostel = custHostel.value.trim(), phone = custPhone.value.trim(), notes = custNotes.value.trim();
+      const name = document.getElementById("custName").value.trim();
+      const hostel = document.getElementById("custHostel").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const notes = document.getElementById("custNotes").value.trim();
       if (!name || !hostel || !phone) { showToast("Fill Name, Hostel & Room, and Phone"); return; }
-      const total = state.bag.reduce((s, i) => s + (i.lineTotal ?? i.unitPrice * i.qty), 0);
+
+      if (window.PnpBag) {
+        const res = window.PnpBag.checkout({ name, hostel, phone, notes });
+        if (!res.ok && res.reason === "empty") showToast("Your bag is empty");
+        return;
+      }
+
+      const total = state.bag.reduce((s, i) => s + (i.lineTotal ?? i.unitPrice * (i.qty || 1)), 0);
       const a6Qty = state.bag.reduce((s, i) => s + (i.a6Count || 0), 0);
       const a4Qty = state.bag.reduce((s, i) => s + (i.a4Count || 0), 0);
       const a3Qty = state.bag.reduce((s, i) => s + (i.a3Count || 0), 0);
-      const itemsList = state.bag.map((i, idx) => `${idx + 1}. ${i.title} ×${i.qty} - ₹${i.lineTotal ?? i.unitPrice * i.qty}`).join("\n");
+      const itemsList = state.bag.map((i, idx) => `${idx + 1}. ${i.title} ×${i.qty || 1} - ₹${i.lineTotal ?? i.unitPrice * (i.qty || 1)}`).join("\n");
       const freebie = total > 149 ? "3 FREE A6 (In-Stock)" : total > 99 ? "2 FREE A6 (In-Stock)" : "None";
       if (HUB_CONFIG.ORDER_API_URL.startsWith("http")) {
         fetch(HUB_CONFIG.ORDER_API_URL, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ type: "splits_hub_order", buyerName: name, hostelRoom: hostel, phone, note: notes, itemsList: `${itemsList}\nFREEBIE: ${freebie}`, a6Qty, a4Qty, a3Qty, totalInr: total }) }).catch(() => {});
@@ -831,6 +930,7 @@
     });
 
     (async function boot() {
+      state.bag = readUnifiedBag();
       renderBag();
       try {
         if (HUB_CONFIG.DEFAULT_PRICING_CSV_URL.startsWith("http")) {
