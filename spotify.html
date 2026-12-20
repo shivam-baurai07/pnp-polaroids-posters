@@ -488,7 +488,7 @@
     <span id="pnpToastMsg" class="text-xs font-extrabold truncate">Added to bag</span>
     <button id="pnpToastBagBtn" type="button" class="text-[11px] font-extrabold uppercase bg-[#FACC15] text-black px-2.5 py-0.5 rounded-full shrink-0">Bag →</button>
   </div>
-
+<script src="./pnp-bag.js"></script>
   <script>
    const SPOTIFY_CONFIG = {
       ORDER_API_URL: "https://script.google.com/macros/s/AKfycbymYRFI05U8uD4cMwTqpTj8NnmqJVHPhvjLUAoy5YW60cFZ5b0A04w7nNfCzd5j5cQn/exec",
@@ -499,7 +499,7 @@
       PRICING_META: {},
     };
 
-    const BAG_KEY = "pnp_splits_hub_bag_v1";
+    const BAG_KEY = "pnp_master_bag_v1";
     const FILTERS = [
       { id: "none", label: "Original", css: "none" },
       { id: "vintage", label: "Vintage Warm", css: "sepia(0.32) contrast(1.08) saturate(1.2)" },
@@ -535,7 +535,18 @@
       bag: [],
     };
     try { const raw = JSON.parse(localStorage.getItem(BAG_KEY) || "[]"); if (Array.isArray(raw)) state.bag = raw; } catch (_) {}
-    const saveBag = () => { try { localStorage.setItem(BAG_KEY, JSON.stringify(state.bag)); } catch (_) {} };
+    const saveBag = () => {
+      if (window.PnpBag) {
+        window.PnpBag.write(state.bag);
+      } else {
+        try { localStorage.setItem(BAG_KEY, JSON.stringify(state.bag)); } catch (_) {}
+      }
+    };
+
+    window.addEventListener("pnp:bag-updated", (e) => {
+      state.bag = Array.isArray(e.detail) ? e.detail : (window.PnpBag ? window.PnpBag.read() : state.bag);
+      renderBag();
+    });
     const escapeHtml = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 
     function parseCsv(text) {
@@ -930,23 +941,18 @@
       if (!state.bag.length) { showToast("Your bag is empty"); return; }
       const name = custName.value.trim(), hostel = custHostel.value.trim(), phone = custPhone.value.trim(), notes = custNotes.value.trim();
       if (!name || !hostel || !phone) { showToast("Fill Name, Hostel & Room, and Phone"); return; }
-      const total = state.bag.reduce((s, i) => s + (i.lineTotal ?? i.unitPrice * i.qty), 0);
-      const a6Qty = state.bag.reduce((s, i) => s + (i.a6Count || 0), 0);
-      const a4Qty = state.bag.reduce((s, i) => s + (i.a4Count || 0), 0);
-      const a3Qty = state.bag.reduce((s, i) => s + (i.a3Count || 0), 0);
-      const itemsList = state.bag.map((i, idx) => `${idx + 1}. ${i.title} ×${i.qty} - ₹${i.lineTotal ?? i.unitPrice * i.qty}`).join("\n");
-      const freebie = total > 149 ? "3 FREE A6 (In-Stock)" : total > 99 ? "2 FREE A6 (In-Stock)" : "None";
-      if (SPOTIFY_CONFIG.ORDER_API_URL.startsWith("http")) {
-        fetch(SPOTIFY_CONFIG.ORDER_API_URL, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ type: "spotify_hub_order", buyerName: name, hostelRoom: hostel, phone, note: notes, itemsList: `${itemsList}\nFREEBIE: ${freebie}`, a6Qty, a4Qty, a3Qty, totalInr: total }) }).catch(() => {});
+      if (window.PnpBag) {
+        const res = window.PnpBag.checkout({ name, hostel, phone, notes });
+        if (!res.ok && res.reason === "empty") showToast("Your bag is empty");
+        return;
       }
-      if (!/^\d{10,15}$/.test(SPOTIFY_CONFIG.WHATSAPP_NUMBER)) { showToast("Set WHATSAPP_NUMBER in SPOTIFY_CONFIG"); return; }
-      const text = `*NEW PNP SPOTIFY & SPLITS ORDER*\nName: ${name}\nHostel: ${hostel}\nPhone: ${phone}\n${itemsList}\n*Total: ₹${total}*\nFreebie: ${freebie}`;
-      window.open(`https://wa.me/${SPOTIFY_CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, "_blank");
+      
     });
 
     (async function boot() {
-      renderBag();
-      renderCustom();
+    if (window.PnpBag) state.bag = window.PnpBag.read();
+    renderBag();
+    renderCustom();
       try {
         if (SPOTIFY_CONFIG.DEFAULT_PRICING_CSV_URL.startsWith("http")) {
           const rows = parseCsv(await (await fetch(SPOTIFY_CONFIG.DEFAULT_PRICING_CSV_URL)).text());
