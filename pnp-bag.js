@@ -1,6 +1,6 @@
 const PNP_BAG_KEY = "pnp_master_bag_v1";
 const PNP_BAG_API = {
-  ORDER_API_URL: "PASTE_MASTER_API_URL_HERE",
+  ORDER_API_URL: "https://script.google.com/macros/s/AKfycbymYRFI05U8uD4cMwTqpTj8NnmqJVHPhvjLUAoy5YW60cFZ5b0A04w7nNfCzd5j5cQn/exec",
   WHATSAPP_NUMBER: "918384835221",
   BRAND_NAME: "pnp (Posters N Polaroids)",
 };
