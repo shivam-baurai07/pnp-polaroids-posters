@@ -4,15 +4,10 @@
 
 const CONFIG = {
   BRAND_NAME: "pnp (Posters N Polaroids)",
-  WHATSAPP_NUMBER: "918384835221", // Replace with your 10-digit WhatsApp number prefixed by 91
-
-  // Published CSV URL of InkGrid_Poster_Database -> Catalog tab
-  // (File -> Share -> Publish to web -> Catalog -> CSV)
-  CATALOG_CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQre8-_qY5rw0S5nymushfkM2S2ZjQa_Fhdm_OR7tHnP0xw4xCvNftAtVEp6ynzdIkePK-OR-RFlyrY/pub?gid=0&single=true&output=csv",
-
-  // Deployed Google Apps Script Web App URL from PnP_Polaroids_Photostrips_Database
-  // Used here to load live Wall_Packs_Pricing & discounts
-  CUSTOM_API_URL: "https://script.google.com/macros/s/AKfycbxh59TnS69lZU-ywAUHdT_qOpF99TVwxFMkimwcWuoQy4R1nMIOZfRzROQutnjbJEImFw/exec",
+  WHATSAPP_NUMBER: "918384835221",
+  CATALOG_CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTgb2sWQLvimf7AiYrVNu0ibLbvaSwwtnJaXzNaOcK4exsG5s0Qus-iw-6rrD8TRJLGu93sxeMT8jHV/pub?gid=4&single=true&output=csv",
+  CUSTOM_API_URL: "https://script.google.com/macros/s/AKfycbykfksRoqXRW1VzdG0k-9VhC32EmI7BS4DjTJ069HKTpfz0RxPu2MvxCpJRe4SBaQfk/exec",
+  ORDER_API_URL: "https://script.google.com/macros/s/AKfycbykfksRoqXRW1VzdG0k-9VhC32EmI7BS4DjTJ069HKTpfz0RxPu2MvxCpJRe4SBaQfk/exec",
 };
 
 // ============================================================
