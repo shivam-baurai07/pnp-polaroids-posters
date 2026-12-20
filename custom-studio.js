@@ -580,6 +580,26 @@ async function submitCustomOrder() {
     }
     document.getElementById("uploadCompleteActions").classList.remove("hidden");
 
+    const addBagBtn = document.getElementById("addCustomPackToBagBtn");
+    if (addBagBtn && window.PnpBag) {
+      addBagBtn.disabled = false;
+      addBagBtn.textContent = "+ Add Pack to Unified Bag";
+      addBagBtn.onclick = () => {
+        window.PnpBag.add({
+          kind: `custom_${PRODUCT_TYPE.toLowerCase()}`,
+          title: `${selectedPack.Pack_Name} (${PRODUCT_TYPE} • ${orderId})`,
+          details: `${photosToUpload.length}/${selectedPack.Photos_Required} photos uploaded`,
+          qty: 1,
+          unitPrice: selectedPack.Final_Price,
+          lineTotal: selectedPack.Final_Price,
+          a6Count: PRODUCT_TYPE === "Polaroid" ? selectedPack.Units : 0,
+          driveFolderUrl: folderUrl.startsWith("http") ? folderUrl : "",
+        });
+        addBagBtn.textContent = "✓ Added to Unified Bag";
+        addBagBtn.disabled = true;
+      };
+    }
+
     window.open(waUrl, "_blank");
   } catch (err) {
     console.error(err);
