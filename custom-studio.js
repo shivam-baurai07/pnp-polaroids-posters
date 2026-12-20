@@ -5,7 +5,7 @@
 const CUSTOM_CONFIG = {
   BRAND_NAME: "pnp (Posters N Polaroids)",
   WHATSAPP_NUMBER: "918384835221", // Replace with your WhatsApp number (91 + 10 digits)
-  CUSTOM_API_URL: "https://script.google.com/macros/s/AKfycbxHI8TAFyH_rR-9w52jYDv0OM4wxSbfPP9zZCtEkALm4ZFvLshwfSqbDDNi4dGYYS3BgA/exec",
+  CUSTOM_API_URL: "https://script.google.com/macros/s/AKfycbymYRFI05U8uD4cMwTqpTj8NnmqJVHPhvjLUAoy5YW60cFZ5b0A04w7nNfCzd5j5cQn/exec",
   MAX_UPLOAD_DIM: 1200, // Sharp 300 DPI for 3.5x4.2" & 4.9x18.9cm (~250 KB/photo)
   JPEG_QUALITY: 0.88,
 };
