@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laminated A6 Spotify Cards — pnp Posters N Polaroids</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      background-color: #fffdf5;
+      background-image:
+        linear-gradient(to right, rgba(0, 0, 0, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .font-serif-brand { font-family: "Merriweather", Georgia, serif; }
+    .font-mono { font-family: "JetBrains Mono", monospace; }
+    .shadow-brutal { box-shadow: 4px 4px 0px #000000; }
+    .shadow-brutal-sm { box-shadow: 2.5px 2.5px 0px #000000; }
+    .brutal-btn { transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease; }
+    .brutal-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0px #000000; }
+
+    .pnp-wall-stage {
+      background-image:
+        radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.42), rgba(0, 0, 0, 0.16) 78%),
+        radial-gradient(rgba(0, 0, 0, 0.04) 1px, transparent 0);
+      background-size: 100% 100%, 16px 16px;
+    }
+    .drag-stage { touch-action: none; cursor: grab; user-select: none; }
+    .drag-stage:active { cursor: grabbing; }
+
+    .sp-card-wrap { perspective: 950px; }
+    .sp-card-3d {
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out, background-color 0.2s ease;
+      overflow: hidden;
+    }
+    .sp-laminate-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      background: linear-gradient(
+        118deg,
+        rgba(255, 255, 255, 0) 22%,
+        rgba(255, 255, 255, 0.34) 44%,
+        rgba(255, 255, 255, 0.08) 56%,
+        rgba(255, 255, 255, 0) 76%
+      );
+      background-size: 220% 220%;
+      background-position: var(--sheen-x, 50%) var(--sheen-y, 50%);
+      mix-blend-mode: screen;
+      opacity: 0.72;
+      z-index: 20;
+    }
+
+    @keyframes pnpCartPop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.16) rotate(-3deg); }
+      100% { transform: scale(1); }
+    }
+    .pnp-cart-pop {
+      animation: pnpCartPop 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      background-color: #FACC15 !important;
+      color: #000 !important;
+    }
+    @keyframes pnpToastIn {
+      from { opacity: 0; transform: translate(-50%, 16px) scale(0.95); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .pnp-toast-show { animation: pnpToastIn 0.22s ease-out forwards; }
+    input[type="range"].pnp-range { accent-color: #EA580C; cursor: pointer; }
+  </style>
+</head>
+<body class="text-black min-h-screen flex flex-col">
+
+  <!-- Announcement Bar -->
+  <div class="bg-[#3B1605] text-[#F7CFA0] border-b-2 border-black text-[11px] sm:text-xs font-extrabold tracking-wider uppercase py-1.5 px-4 text-center">
+    ⚡ WATERPROOF LAMINATED A6 SPOTIFY CARDS • PREMADE &amp; CUSTOM • ABOVE ₹99: 2 FREE A6 | ABOVE ₹149: 3 FREE A6 ⚡
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-[#fffdf5]/95 backdrop-blur border-b-[3px] border-black">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+      <a href="./index.html" class="brutal-btn inline-flex items-center gap-3 bg-[#3B1605] text-[#F7CFA0] px-3.5 py-2 rounded-xl border-2 border-black shadow-brutal-sm shrink-0">
+        <div class="w-8 h-9 bg-[#F7CFA0] rounded-[2px] p-[3px] pb-[8px] -rotate-6 shrink-0 flex items-center justify-center">
+          <div class="w-full h-full bg-[#3B1605] p-[3px] flex items-center justify-center">
+            <div class="w-full h-full bg-[#6E3F24]"></div>
+          </div>
+        </div>
+        <span class="font-serif-brand text-2xl sm:text-3xl font-black tracking-tight leading-none -mt-0.5">pnp</span>
+        <div class="w-[3px] h-7 sm:h-8 bg-[#EA580C] shrink-0"></div>
+        <div class="flex flex-col text-[8.5px] sm:text-[9.5px] font-bold tracking-[0.14em] leading-[1.2] uppercase">
+          <span>POSTERS</span><span>N</span><span>POLAROIDS</span>
+        </div>
+      </a>
+
+      <nav class="flex flex-wrap items-center gap-2">
+        <a href="./index.html" class="brutal-btn px-3 py-1.5 rounded-lg border-2 border-black shadow-brutal-sm text-xs font-extrabold uppercase bg-white hover:bg-[#FACC15]">Posters</a>
+        <a href="./polaroids.html" class="brutal-btn px-3 py-1.5 rounded-lg border-2 border-black shadow-brutal-sm text-xs font-extrabold uppercase bg-white hover:bg-[#FF4DA6] hover:text-white">Polaroids</a>
+        <a href="./photostrips.html" class="brutal-btn px-3 py-1.5 rounded-lg border-2 border-black shadow-brutal-sm text-xs font-extrabold uppercase bg-white hover:bg-[#A3E635]">Photo Strips</a>
+        <a href="./splits.html" class="brutal-btn px-3 py-1.5 rounded-lg border-2 border-black shadow-brutal-sm text-xs font-extrabold uppercase bg-white hover:bg-[#38BDF8]">Splits</a>
+        <a href="./spotify.html" class="brutal-btn px-3 py-1.5 rounded-lg border-2 border-black shadow-brutal-sm text-xs font-extrabold uppercase bg-[#1DB954] text-black">Spotify Cards</a>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="sheetSyncBadge" class="hidden sm:inline-block text-[10px] font-mono font-bold px-2.5 py-1 rounded-lg bg-white border-2 border-black uppercase">LOADING...</span>
+        <button id="openBagBtn" type="button" class="brutal-btn inline-flex items-center gap-2 bg-[#A3E635] border-2 border-black rounded-xl px-3.5 py-1.5 text-xs sm:text-sm font-extrabold shadow-brutal-sm">
+          <span>🛍 BAG</span>
+          <span id="bagCountBadge" class="bg-black text-white px-2 py-0.5 rounded-full text-[11px] font-mono">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto w-full px-3 sm:px-5 py-6 space-y-6 flex-1">
+    <!-- Mode Switcher -->
+    <section class="bg-white border-[3px] border-black rounded-2xl p-4 sm:p-5 shadow-brutal space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="inline-block bg-[#1DB954] border-2 border-black px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase">
+            A6 LAMINATED • 10.5 × 14.8 CM • WATERPROOF GLOSS
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold mt-1">Premade &amp; Custom Spotify Cards</h1>
+          <p class="text-xs sm:text-sm font-semibold text-zinc-700 mt-0.5">
+            Pick a ready-made track card below or design your own heat-laminated A6 Spotify card with a real scannable code.
+          </p>
+        </div>
+        <a href="./splits.html" class="brutal-btn bg-[#38BDF8] text-black border-2 border-black rounded-xl px-3.5 py-2 text-xs font-extrabold uppercase shadow-brutal-sm">
+          Open Splits Hub →
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <button type="button" data-view="premade" class="view-btn brutal-btn border-[2.5px] border-black rounded-xl p-3 text-left bg-[#FACC15] shadow-brutal-sm">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-extrabold uppercase">Premade Spotify Cards</span>
+            <span id="pillPremadeCount" class="text-[10px] font-mono font-extrabold bg-black text-[#FACC15] px-2 py-0.5 rounded">SYNCING</span>
+          </div>
+          <p class="text-[11px] font-semibold text-black/80 mt-0.5">Live catalog from Spotify_Catalog</p>
+        </button>
+        <button type="button" data-view="custom" class="view-btn brutal-btn border-[2.5px] border-black rounded-xl p-3 text-left bg-[#fffdf5] hover:bg-[#F4FCE3]">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-extrabold uppercase">Custom Spotify Card Maker</span>
+            <span id="pillCustomPrice" class="text-[10px] font-mono font-extrabold bg-black text-[#1DB954] px-2 py-0.5 rounded">₹35 • LAMINATED</span>
+          </div>
+          <p class="text-[11px] font-semibold text-zinc-600 mt-0.5">Your photo, song, real code &amp; theme</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 1: PREMADE SPOTIFY CARDS (PURE SKELETON LOADING) -->
+    <section id="premadeSection" class="space-y-4">
+      <div class="bg-white border-[3px] border-black rounded-2xl p-3.5 sm:p-4 shadow-brutal space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <input id="spSearchInput" type="search" placeholder="Search premade cards by song, artist, or code (SP-001)..."
+            class="flex-1 min-w-[220px] bg-[#fffdf5] border-2 border-black rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold focus:bg-[#FEFCE8] focus:outline-none" />
+          <span id="spResultCount" class="bg-[#F4FCE3] border-2 border-black px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold">LOADING...</span>
+        </div>
+        <div id="spCategoryPills" class="flex flex-wrap items-center gap-1.5"></div>
+      </div>
+
+      <div id="premadeGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- Skeleton cards shown strictly while CSV loads -->
+        <div class="animate-pulse bg-white border-[3px] border-black rounded-2xl p-4 shadow-brutal space-y-3">
+          <div class="aspect-[105/148] bg-zinc-200 rounded-xl border-2 border-black"></div>
+          <div class="h-4 bg-zinc-200 rounded w-3/4"></div>
+          <div class="h-9 bg-zinc-200 rounded-xl"></div>
+        </div>
+        <div class="animate-pulse bg-white border-[3px] border-black rounded-2xl p-4 shadow-brutal space-y-3">
+          <div class="aspect-[105/148] bg-zinc-200 rounded-xl border-2 border-black"></div>
+          <div class="h-4 bg-zinc-200 rounded w-2/3"></div>
+          <div class="h-9 bg-zinc-200 rounded-xl"></div>
+        </div>
+        <div class="animate-pulse bg-white border-[3px] border-black rounded-2xl p-4 shadow-brutal space-y-3">
+          <div class="aspect-[105/148] bg-zinc-200 rounded-xl border-2 border-black"></div>
+          <div class="h-4 bg-zinc-200 rounded w-4/5"></div>
+          <div class="h-9 bg-zinc-200 rounded-xl"></div>
+        </div>
+        <div class="animate-pulse bg-white border-[3px] border-black rounded-2xl p-4 shadow-brutal space-y-3">
+          <div class="aspect-[105/148] bg-zinc-200 rounded-xl border-2 border-black"></div>
+          <div class="h-4 bg-zinc-200 rounded w-1/2"></div>
+          <div class="h-9 bg-zinc-200 rounded-xl"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: CUSTOM LAMINATED A6 SPOTIFY CARD STUDIO -->
+    <section id="customSection" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Left: 3D Interactive Laminated Card Preview -->
+      <div class="lg:col-span-6 bg-white border-[3px] border-black rounded-2xl shadow-brutal overflow-hidden">
+        <div class="bg-[#F5EFE6] border-b-[3px] border-black px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="bg-[#1DB954] text-black border border-black px-2 py-0.5 rounded text-[10px] font-mono font-extrabold uppercase">✨ A6 LAMINATED</span>
+            <span class="text-[11px] font-mono font-bold text-zinc-700">10.5 × 14.8 cm • Waterproof Gloss</span>
+          </div>
+          <button id="spToggle3dBtn" type="button" class="text-[10px] font-mono font-extrabold uppercase bg-white hover:bg-black hover:text-white border-2 border-black rounded-full px-2.5 py-0.5">
+            ✨ Gloss Tilt: ON
+          </button>
+        </div>
+
+        <div id="spPreviewStage" class="pnp-wall-stage p-6 sm:p-8 flex flex-col items-center justify-center min-h-[500px]" style="background-color:#d8cfc2;">
+          <div class="sp-card-wrap w-full max-w-[324px]">
+            <div id="spCardEl"
+              class="sp-card-3d w-full rounded-xl p-5 flex flex-col justify-between shadow-[0_22px_45px_rgba(0,0,0,0.42)] border border-black/20 select-none"
+              style="aspect-ratio: 105 / 148; background-color: #FFFFFF; color: #18181B;">
+              <div id="spLaminateSheen" class="sp-laminate-sheen"></div>
+
+              <div id="spPhotoViewport" class="drag-stage relative w-full aspect-square rounded-lg overflow-hidden bg-zinc-200 border border-black/15">
+                <canvas id="spPhotoCanvas" width="480" height="480" class="block w-full h-full"></canvas>
+                <span id="spPhotoFitPill" class="pointer-events-none absolute bottom-2 left-2 bg-black/75 text-white px-2 py-0.5 rounded text-[9px] font-mono font-bold uppercase">NO-CUT FIT</span>
+              </div>
+
+              <div class="pt-3 flex items-center justify-between gap-2 relative z-10">
+                <div class="min-w-0">
+                  <p id="spPreviewTitle" class="text-[15px] font-extrabold leading-tight truncate">Your Song Title</p>
+                  <p id="spPreviewArtist" class="text-[11.5px] font-semibold opacity-70 truncate mt-0.5">Artist Name</p>
+                </div>
+                <span id="spHeartIcon" class="text-lg shrink-0" style="color:#1DB954;">♥</span>
+              </div>
+
+              <div id="spProgressBlock" class="pt-2 space-y-1 relative z-10">
+                <div class="relative w-full h-1 rounded-full" style="background: rgba(128,128,128,0.28);">
+                  <div id="spProgressFill" class="absolute left-0 top-0 h-full rounded-full" style="width: 38%; background:#18181B;"></div>
+                  <div id="spProgressKnob" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full" style="left: 38%; background:#18181B;"></div>
+                </div>
+                <div class="flex items-center justify-between text-[9px] font-mono opacity-65">
+                  <span id="spTimeCur">1:24</span>
+                  <span id="spTimeTot">3:42</span>
+                </div>
+              </div>
+
+              <div id="spTransportBlock" class="flex items-center justify-between px-4 py-1 text-xs opacity-90 relative z-10">
+                <span class="opacity-65">⇄</span>
+                <span>⏮</span>
+                <span id="spPlayCircle" class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold" style="background:#18181B; color:#FFFFFF;">▶</span>
+                <span>⏭</span>
+                <span class="opacity-65">↻</span>
+              </div>
+
+              <div class="pt-1 flex flex-col items-center justify-center min-h-[44px] relative z-10">
+                <img id="spCodeImg" src="" alt="Spotify Scannable Code" class="hidden w-full max-h-[44px] object-contain" />
+                <div id="spCodeFallback" class="w-full flex flex-col items-center gap-0.5 py-1">
+                  <div class="flex items-center justify-center gap-[3px] h-7" aria-hidden="true">
+                    <span class="w-3.5 h-3.5 rounded-full border-2 border-current flex items-center justify-center text-[7px] font-black">≡</span>
+                    <span class="w-[3px] h-2 bg-current rounded-full opacity-80"></span>
+                    <span class="w-[3px] h-4 bg-current rounded-full"></span>
+                    <span class="w-[3px] h-6 bg-current rounded-full"></span>
+                    <span class="w-[3px] h-3 bg-current rounded-full opacity-90"></span>
+                    <span class="w-[3px] h-5 bg-current rounded-full"></span>
+                    <span class="w-[3px] h-6 bg-current rounded-full"></span>
+                    <span class="w-[3px] h-4 bg-current rounded-full"></span>
+                    <span class="w-[3px] h-5 bg-current rounded-full"></span>
+                    <span class="w-[3px] h-2 bg-current rounded-full opacity-75"></span>
+                  </div>
+                  <span id="spCodeStatusHint" class="text-[8.5px] font-mono uppercase opacity-60">Paste Spotify link to load real code</span>
+                </div>
+              </div>
+
+              <p id="spPreviewCaption" class="hidden text-center text-[9.5px] font-semibold opacity-75 truncate pt-0.5 relative z-10"></p>
+            </div>
+          </div>
+
+          <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
+            <span class="bg-black/85 text-white px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase">Move cursor for gloss tilt • Drag photo to center</span>
+            <button id="spResetPhotoPosBtn" type="button" class="brutal-btn bg-white hover:bg-[#FACC15] text-black border-2 border-black px-2.5 py-0.5 rounded-full text-[10px] font-mono font-extrabold uppercase">⌖ Center Photo</button>
+          </div>
+        </div>
+
+        <div class="bg-[#fffdf5] border-t-[3px] border-black p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2">
+          <p class="text-[11px] font-semibold text-zinc-700">Print-ready A6 PNG (1240 × 1748 px):</p>
+          <button id="downloadSpotifyPngBtn" type="button" class="brutal-btn bg-black text-[#FACC15] hover:bg-[#3B1605] border-2 border-black rounded-xl px-3.5 py-2 text-xs font-extrabold uppercase shadow-brutal-sm">
+            ⬇ Download A6 PNG
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: Custom Controls -->
+      <div class="lg:col-span-6 bg-white border-[3px] border-black rounded-2xl p-4 sm:p-5 shadow-brutal space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-lg font-extrabold">Customize Laminated Spotify Card</h2>
+          <span class="text-[10px] font-mono font-extrabold bg-[#F4FCE3] border-2 border-black px-2.5 py-0.5 rounded-full uppercase">✨ Heat-Laminated A6</span>
+        </div>
+
+        <!-- Upload + Fit + Orientation -->
+        <div class="space-y-2.5 bg-[#fffdf5] border-2 border-black rounded-xl p-3">
+          <input id="spPhotoInput" type="file" accept="image/*" class="hidden" />
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="spPhotoUploadBtn" type="button" class="brutal-btn flex-1 bg-[#111111] hover:bg-[#3B1605] text-white border-2 border-black rounded-xl py-2.5 px-4 text-xs font-extrabold uppercase shadow-brutal-sm">
+              ⬆ Upload Cover Photo
+            </button>
+            <div class="flex items-center gap-1">
+              <button type="button" data-sp-fit="contain" class="sp-fit-btn brutal-btn px-2.5 py-2 rounded-xl border-2 border-black text-[10px] font-extrabold uppercase bg-[#A3E635]">✓ No-Cut Fit</button>
+              <button type="button" data-sp-fit="cover" class="sp-fit-btn brutal-btn px-2.5 py-2 rounded-xl border-2 border-black text-[10px] font-extrabold uppercase bg-white">⤢ Fill Square</button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-extrabold uppercase shrink-0">Zoom</span>
+            <input id="spZoomSlider" type="range" min="60" max="250" step="2" value="100" class="flex-1 pnp-range" />
+            <span id="spZoomVal" class="font-mono text-[10px] font-extrabold w-9 text-right">100%</span>
+          </div>
+
+          <div class="pt-2 border-t border-black/15 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase text-zinc-700 block">Photo Orientation</span>
+              <span id="spOriStatusText" class="text-[10px] font-mono font-bold text-zinc-500">Upload a photo to switch</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="spSetLandBtn" class="brutal-btn px-2.5 py-1 rounded-lg border-2 border-black text-[10px] font-extrabold uppercase bg-white hover:bg-[#FEFCE8]">Landscape</button>
+              <button type="button" id="spSetPortBtn" class="brutal-btn px-2.5 py-1 rounded-lg border-2 border-black text-[10px] font-extrabold uppercase bg-white hover:bg-[#FEFCE8]">Portrait</button>
+              <button type="button" id="spRotate90Btn" class="brutal-btn px-2 py-1 rounded-lg border-2 border-black text-[10px] font-mono font-extrabold bg-[#FACC15]" title="Rotate 90°">↻ 90°</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Spotify Link -->
+        <div class="space-y-1.5 bg-[#F4FCE3] border-2 border-black rounded-xl p-3">
+          <div class="flex items-center justify-between gap-2">
+            <label for="spLinkInput" class="text-[11px] font-extrabold uppercase">Spotify Song / Album / Playlist Link</label>
+            <button id="spAutoFillBtn" type="button" class="text-[10px] font-mono font-bold underline text-[#3B1605] hover:text-[#EA580C]">Auto-fill title</button>
+          </div>
+          <input id="spLinkInput" type="text" placeholder="https://open.spotify.com/track/... or spotify:track:..."
+            class="w-full bg-white border-2 border-black rounded-lg px-3 py-2 text-xs font-mono font-semibold focus:outline-none" />
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+            <span id="spUriFeedback" class="text-[10px] font-mono font-bold text-zinc-700">In Spotify: Share → Copy Song Link</span>
+            <label class="text-[10px] font-mono font-bold underline cursor-pointer text-[#3B1605]">
+              Or upload code PNG
+              <input id="spCustomCodeInput" type="file" accept="image/*" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Song & Artist -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="spTitleInput" class="block text-[10px] font-extrabold uppercase text-zinc-700 mb-1">Song Title *</label>
+            <input id="spTitleInput" type="text" maxlength="42" placeholder="e.g., Lovers Rock"
+              class="w-full bg-[#fffdf5] border-2 border-black rounded-xl px-3 py-2 text-xs font-semibold focus:bg-[#FEFCE8] focus:outline-none" />
+          </div>
+          <div>
+            <label for="spArtistInput" class="block text-[10px] font-extrabold uppercase text-zinc-700 mb-1">Artist Name *</label>
+            <input id="spArtistInput" type="text" maxlength="42" placeholder="e.g., TV Girl"
+              class="w-full bg-[#fffdf5] border-2 border-black rounded-xl px-3 py-2 text-xs font-semibold focus:bg-[#FEFCE8] focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Note & Fonts -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="spCaptionInput" class="text-[10px] font-extrabold uppercase text-zinc-700">Optional Bottom Note / Date</label>
+            <div class="flex items-center gap-1" id="spFontBtns"></div>
+          </div>
+          <input id="spCaptionInput" type="text" maxlength="40" placeholder="e.g., Hostel Nights • Dec 2026"
+            class="w-full bg-[#fffdf5] border-2 border-black rounded-xl px-3 py-2 text-xs font-semibold focus:bg-[#FEFCE8] focus:outline-none" />
+        </div>
+
+        <!-- Theme Picker -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <p class="text-[11px] font-extrabold uppercase text-zinc-700">Card Theme Color</p>
+            <label class="flex items-center gap-1.5 text-[10px] font-mono font-bold">
+              Custom <input id="spCustomColor" type="color" value="#FFFFFF" class="w-6 h-6 border border-black rounded cursor-pointer" />
+            </label>
+          </div>
+          <div id="spThemeBtns" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Progress & Toggles -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t-2 border-black/10">
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-[10px] font-extrabold uppercase">
+              <span>Song Bar Progress</span>
+              <span id="spProgressVal" class="font-mono">38%</span>
+            </div>
+            <input id="spProgressSlider" type="range" min="0" max="100" step="1" value="38" class="w-full pnp-range" />
+            <div class="grid grid-cols-2 gap-1.5 pt-1">
+              <input id="spTimeCurInput" type="text" value="1:24" maxlength="6" class="bg-white border border-black rounded px-2 py-1 text-[10px] font-mono font-bold" />
+              <input id="spTimeTotInput" type="text" value="3:42" maxlength="6" class="bg-white border border-black rounded px-2 py-1 text-[10px] font-mono font-bold" />
+            </div>
+          </div>
+          <div class="flex flex-col justify-center gap-1.5 text-[11px] font-bold">
+            <label class="flex items-center gap-2 cursor-pointer"><input id="spShowHeart" type="checkbox" checked class="w-4 h-4 accent-[#1DB954]" />Show green heart</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input id="spShowControls" type="checkbox" checked class="w-4 h-4 accent-[#3B1605]" />Show play / skip icons</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input id="spShowBar" type="checkbox" checked class="w-4 h-4 accent-[#3B1605]" />Show progress bar</label>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div id="spFilterBtns" class="flex flex-wrap gap-1.5 pt-2 border-t-2 border-black/10"></div>
+
+        <!-- Pack Presets & Add to Bag -->
+        <div class="pt-2 border-t-2 border-black/15 space-y-2.5">
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-sp-qty="1" class="sp-qty-preset brutal-btn border-2 border-black rounded-xl py-1.5 px-2 text-center bg-[#FACC15] shadow-brutal-sm">
+              <div class="text-[11px] font-extrabold">1 Card</div>
+              <div class="text-[11px] font-mono font-bold">₹35</div>
+            </button>
+            <button type="button" data-sp-qty="2" class="sp-qty-preset brutal-btn border-2 border-black rounded-xl py-1.5 px-2 text-center bg-white hover:bg-zinc-100">
+              <div class="text-[11px] font-extrabold">2 Pack</div>
+              <div class="text-[11px] font-mono font-bold">₹65</div>
+            </button>
+            <button type="button" data-sp-qty="3" class="sp-qty-preset brutal-btn border-2 border-black rounded-xl py-1.5 px-2 text-center bg-white hover:bg-zinc-100">
+              <div class="text-[11px] font-extrabold">3 Pack</div>
+              <div class="text-[10px] font-mono font-bold">₹105 +2 Free</div>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-extrabold uppercase text-zinc-600">Qty</span>
+              <button id="spQtyMinus" type="button" class="w-7 h-7 rounded-lg border-2 border-black font-extrabold bg-white hover:bg-zinc-100">-</button>
+              <span id="spQtyVal" class="font-mono font-extrabold text-sm w-6 text-center">1</span>
+              <button id="spQtyPlus" type="button" class="w-7 h-7 rounded-lg border-2 border-black font-extrabold bg-white hover:bg-zinc-100">+</button>
+            </div>
+            <div class="text-right">
+              <span id="spDiscountBadge" class="hidden inline-block bg-[#FF4DA6] text-white border border-black px-1.5 py-0.5 rounded text-[10px] font-mono font-extrabold uppercase mb-0.5"></span>
+              <span class="text-[10px] font-mono font-bold text-zinc-500 block">LAMINATED A6 CARD</span>
+              <span id="spTotalPriceText" class="text-2xl font-mono font-extrabold">₹35</span>
+            </div>
+          </div>
+
+          <button id="addSpotifyToBagBtn" type="button" class="brutal-btn w-full bg-[#22C55E] text-black border-2 border-black rounded-xl py-3 text-sm font-extrabold uppercase shadow-brutal-sm">
+            + Add Laminated A6 Spotify Card to Bag
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t-[3px] border-black bg-[#3B1605] text-[#F7CFA0] py-5 px-4 mt-10">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs font-bold">
+      <span>pnp — Posters N Polaroids • Campus Wall Studio</span>
+      <div class="flex items-center gap-4">
+        <a href="./index.html" class="hover:underline">Posters</a>
+        <a href="./polaroids.html" class="hover:underline">Polaroids</a>
+        <a href="./photostrips.html" class="hover:underline">Photo Strips</a>
+        <a href="./splits.html" class="hover:underline">Splits</a>
+        <a href="./spotify.html" class="hover:underline">Spotify Cards</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Shared Bag Drawer -->
+  <div id="bagBackdrop" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex justify-end">
+    <div class="bg-[#fffdf5] w-full max-w-md h-full border-l-[3px] border-black flex flex-col">
+      <div class="bg-[#3B1605] text-[#F7CFA0] px-4 py-3.5 border-b-[3px] border-black flex items-center justify-between">
+        <h3 class="text-base font-extrabold uppercase tracking-wide">Your pnp Bag</h3>
+        <button id="closeBagBtn" type="button" class="bg-[#F7CFA0] text-[#3B1605] px-2.5 py-1 rounded-lg text-xs font-extrabold">✕</button>
+      </div>
+      <div id="freebieBarWrap" class="bg-[#FFFBEB] border-b-[3px] border-black px-4 py-2.5 space-y-1.5">
+        <div class="flex items-center justify-between text-[11px] font-extrabold uppercase">
+          <span id="freebieStatusText">Add ₹100 more (above ₹99) for 2 FREE A6 prints</span>
+          <span id="freebiePercentText" class="font-mono">0%</span>
+        </div>
+        <div class="w-full h-3 bg-white border-2 border-black rounded-full overflow-hidden">
+          <div id="freebieProgressFill" class="h-full bg-[#FB923C] border-r-2 border-black transition-all duration-300" style="width:0%;"></div>
+        </div>
+      </div>
+      <div id="bagItemsList" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+      <div class="border-t-[3px] border-black bg-white p-4 space-y-2.5">
+        <div class="grid grid-cols-2 gap-2">
+          <input id="custName" type="text" placeholder="Your Name *" class="border-2 border-black rounded-lg px-2.5 py-1.5 text-xs font-semibold" />
+          <input id="custHostel" type="text" placeholder="Hostel & Room No. *" class="border-2 border-black rounded-lg px-2.5 py-1.5 text-xs font-semibold" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="custPhone" type="tel" placeholder="Phone Number *" class="border-2 border-black rounded-lg px-2.5 py-1.5 text-xs font-semibold" />
+          <input id="custNotes" type="text" placeholder="Notes (optional)" class="border-2 border-black rounded-lg px-2.5 py-1.5 text-xs font-semibold" />
+        </div>
+        <div class="flex items-center justify-between pt-1">
+          <span class="text-xs font-extrabold uppercase text-zinc-600">Order Total</span>
+          <span id="bagTotalText" class="text-xl font-extrabold font-mono">₹0</span>
+        </div>
+        <button id="checkoutWhatsAppBtn" type="button" class="brutal-btn w-full bg-[#22C55E] text-black border-2 border-black rounded-xl py-2.5 text-sm font-extrabold uppercase shadow-brutal-sm">Order on WhatsApp →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="pnpToast" class="hidden fixed bottom-5 left-1/2 z-[90] -translate-x-1/2 bg-black text-white border-[2.5px] border-black rounded-full px-4 py-2.5 shadow-[4px_4px_0px_#FACC15] flex items-center gap-3 max-w-[92vw]">
+    <span class="w-5 h-5 rounded-full bg-[#A3E635] text-black flex items-center justify-center text-xs font-extrabold shrink-0">✓</span>
+    <span id="pnpToastMsg" class="text-xs font-extrabold truncate">Added to bag</span>
+    <button id="pnpToastBagBtn" type="button" class="text-[11px] font-extrabold uppercase bg-[#FACC15] text-black px-2.5 py-0.5 rounded-full shrink-0">Bag →</button>
+  </div>
+
+  <script>
+    const SPOTIFY_CONFIG = {
+      ORDER_API_URL: "https://script.google.com/macros/s/AKfycbyebAbXXpMYhPzo-juTI3SN22uEuVQyfI-q2SdyuLCSYPMjI_SxENbelNYVIU5-fasyFA/exec",
+      WHATSAPP_NUMBER: "918384835221",
+      SPOTIFY_CATALOG_CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTHQnWr7q_o1L3HKboBqqgC7_rVEZaEZGI4RaqpUyF_6x9Q5AZ-yZLiyEuorLFblOsHQnYPxt_Eq1zj/pub?gid=4&single=true&output=csv",
+      DEFAULT_PRICING_CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTHQnWr7q_o1L3HKboBqqgC7_rVEZaEZGI4RaqpUyF_6x9Q5AZ-yZLiyEuorLFblOsHQnYPxt_Eq1zj/pub?gid=1&single=true&output=csv",
+      PRICES: { spotify_1: 35, spotify_2: 65, spotify_3: 105 },
+      PRICING_META: {},
+    };
+
+    const BAG_KEY = "pnp_splits_hub_bag_v1";
+    const FILTERS = [
+      { id: "none", label: "Original", css: "none" },
+      { id: "vintage", label: "Vintage Warm", css: "sepia(0.32) contrast(1.08) saturate(1.2)" },
+      { id: "bw", label: "B&W Film", css: "grayscale(1) contrast(1.24) brightness(1.03)" },
+      { id: "fade", label: "Retro Fade", css: "contrast(0.86) brightness(1.08) sepia(0.2) saturate(0.84)" },
+      { id: "vivid", label: "Crisp Pop", css: "contrast(1.12) saturate(1.3) brightness(1.02)" },
+    ];
+    const SPOTIFY_THEMES = [
+      { id: "white", label: "Classic White", bg: "#FFFFFF" },
+      { id: "black", label: "Matte Black", bg: "#121212" },
+      { id: "mocha", label: "Mocha Ember", bg: "#3B1605" },
+      { id: "cream", label: "Vintage Cream", bg: "#FEFCE8" },
+      { id: "blush", label: "Blush Pink", bg: "#FFF0F6" },
+    ];
+    const SPOTIFY_FONTS = [
+      { id: "sans", label: "Modern", stack: '"Plus Jakarta Sans", system-ui, sans-serif' },
+      { id: "serif", label: "Editorial", stack: '"Merriweather", Georgia, serif' },
+      { id: "mono", label: "Mono", stack: '"JetBrains Mono", monospace' },
+    ];
+
+    const state = {
+      view: "premade",
+      catalog: [],
+      loadedCatalog: false,
+      search: "",
+      category: "ALL",
+      sp: {
+        img: null, fitMode: "contain", zoom: 1, panX: 0, panY: 0, filterId: "none",
+        bgHex: "#FFFFFF", fontId: "sans", glossTilt: true, title: "", artist: "", caption: "",
+        linkRaw: "", parsed: null, customCodeImg: null, progress: 38, timeCur: "1:24", timeTot: "3:42",
+        showHeart: true, showControls: true, showBar: true, qty: 1,
+      },
+      bag: [],
+    };
+    try { const raw = JSON.parse(localStorage.getItem(BAG_KEY) || "[]"); if (Array.isArray(raw)) state.bag = raw; } catch (_) {}
+    const saveBag = () => { try { localStorage.setItem(BAG_KEY, JSON.stringify(state.bag)); } catch (_) {} };
+    const escapeHtml = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+    function parseCsv(text) {
+      const rows = []; let row = [], field = "", q = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i], next = text[i + 1];
+        if (q) { if (ch === '"' && next === '"') { field += '"'; i++; } else if (ch === '"') q = false; else field += ch; }
+        else if (ch === '"') q = true;
+        else if (ch === ",") { row.push(field.trim()); field = ""; }
+        else if (ch === "\r" || ch === "\n") { if (ch === "\r" && next === "\n") i++; row.push(field.trim()); if (row.some(Boolean)) rows.push(row); row = []; field = ""; }
+        else field += ch;
+      }
+      if (field.length || row.length) { row.push(field.trim()); if (row.some(Boolean)) rows.push(row); }
+      if (rows.length < 2) return [];
+      const headers = rows[0].map((h) => h.replace(/^\uFEFF/, "").trim());
+      return rows.slice(1).map((r) => Object.fromEntries(headers.map((h, i) => [h, r[i] || ""])));
+    }
+
+    function isLightHex(hex) {
+      const c = String(hex || "").replace("#", "");
+      if (c.length !== 6) return true;
+      return (0.299 * parseInt(c.slice(0, 2), 16) + 0.587 * parseInt(c.slice(2, 4), 16) + 0.114 * parseInt(c.slice(4, 6), 16)) / 255 > 0.56;
+    }
+
+    function getPackPrice(qty) {
+      if (qty === 1) return SPOTIFY_CONFIG.PRICES.spotify_1;
+      if (qty === 2) return SPOTIFY_CONFIG.PRICES.spotify_2;
+      if (qty === 3) return SPOTIFY_CONFIG.PRICES.spotify_3;
+      const sets = Math.floor(qty / 3), rem = qty % 3;
+      return sets * SPOTIFY_CONFIG.PRICES.spotify_3 + (rem === 2 ? SPOTIFY_CONFIG.PRICES.spotify_2 : rem * SPOTIFY_CONFIG.PRICES.spotify_1);
+    }
+
+    function parseSpotifyInput(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return null;
+      let m = s.match(/^spotify:(track|album|playlist|artist|episode|show):([A-Za-z0-9]+)/i);
+      if (m) return { type: m[1].toLowerCase(), id: m[2], uri: `spotify:${m[1].toLowerCase()}:${m[2]}` };
+      m = s.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist|artist|episode|show)\/([A-Za-z0-9]+)/i);
+      if (m) return { type: m[1].toLowerCase(), id: m[2], uri: `spotify:${m[1].toLowerCase()}:${m[2]}` };
+      return null;
+    }
+
+    function getSpotifyCodeUrl(uri, bgHex, fgColor) {
+      return `https://scannables.scdn.co/uri/plain/png/${bgHex.replace("#", "").toUpperCase()}/${fgColor}/640/${uri}`;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById("pnpToast"), m = document.getElementById("pnpToastMsg"), b = document.getElementById("openBagBtn");
+      m.textContent = msg;
+      t.classList.remove("hidden", "pnp-toast-show"); void t.offsetWidth; t.classList.add("pnp-toast-show");
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add("hidden"), 2400);
+      b.classList.remove("pnp-cart-pop"); void b.offsetWidth; b.classList.add("pnp-cart-pop");
+      setTimeout(() => b.classList.remove("pnp-cart-pop"), 450);
+    }
+
+    function switchView(v) {
+      state.view = v;
+      document.querySelectorAll(".view-btn").forEach((b) => {
+        b.className = `view-btn brutal-btn border-[2.5px] border-black rounded-xl p-3 text-left ${b.dataset.view === v ? "bg-[#FACC15] shadow-brutal-sm" : "bg-[#fffdf5]"}`;
+      });
+      document.getElementById("premadeSection").classList.toggle("hidden", v !== "premade");
+      document.getElementById("customSection").classList.toggle("hidden", v !== "custom");
+      if (v === "premade") renderPremade();
+      else renderCustom();
+    }
+
+    // ================= PREMADE LIBRARY =================
+    function renderPremade() {
+      if (!state.loadedCatalog) return;
+      const cats = ["ALL", ...new Set(state.catalog.map((x) => x.category).filter(Boolean))];
+      const pills = document.getElementById("spCategoryPills");
+      pills.innerHTML = cats.map((c) => `<button type="button" data-cat="${escapeHtml(c)}" class="brutal-btn px-3 py-1 rounded-full border-2 border-black text-[11px] font-extrabold uppercase ${c === state.category ? "bg-black text-[#FACC15]" : "bg-[#fffdf5] hover:bg-[#FEFCE8]"}">${escapeHtml(c)}</button>`).join("");
+      pills.querySelectorAll("[data-cat]").forEach((b) => b.addEventListener("click", () => { state.category = b.dataset.cat; renderPremade(); }));
+
+      const q = state.search.trim().toLowerCase();
+      const rows = state.catalog.filter((r) => (state.category === "ALL" || r.category === state.category) && (!q || `${r.code} ${r.title} ${r.artist} ${r.category}`.toLowerCase().includes(q)));
+      document.getElementById("spResultCount").textContent = `${rows.length} CARD${rows.length === 1 ? "" : "S"}`;
+
+      const grid = document.getElementById("premadeGrid");
+      if (!rows.length) {
+        grid.innerHTML = `<div class="col-span-full bg-white border-[3px] border-black rounded-2xl p-10 text-center space-y-3 shadow-brutal">
+          <p class="text-base font-extrabold">No active premade Spotify cards yet.</p>
+          <p class="text-xs font-semibold text-zinc-600">Publish PnP_Splits_Master_Database → Spotify_Catalog as CSV and set Active = TRUE, or design a custom card now.</p>
+          <button type="button" id="emptyGoCustomBtn" class="brutal-btn bg-[#1DB954] border-2 border-black rounded-xl px-4 py-2 text-xs font-extrabold uppercase">Open Custom Spotify Maker →</button>
+        </div>`;
+        document.getElementById("emptyGoCustomBtn")?.addEventListener("click", () => switchView("custom"));
+        return;
+      }
+
+      grid.innerHTML = rows.map((r) => {
+        const bg = r.themeHex || "#FFFFFF";
+        const light = isLightHex(bg);
+        const fg = light ? "#18181B" : "#FFFFFF";
+        const parsed = parseSpotifyInput(r.spotifyUrl);
+        const codeSrc = parsed ? getSpotifyCodeUrl(parsed.uri, bg, light ? "black" : "white") : "";
+        return `<article class="bg-white border-[3px] border-black rounded-2xl p-3.5 shadow-brutal flex flex-col justify-between gap-3">
+          <div class="rounded-xl p-3.5 border-2 border-black relative overflow-hidden flex flex-col justify-between gap-2" style="aspect-ratio:105/148;background:${escapeHtml(bg)};color:${fg};">
+            <div class="sp-laminate-sheen" style="opacity:0.45;"></div>
+            <div class="w-full aspect-square rounded-lg overflow-hidden border border-black/20 bg-zinc-800 relative z-10">
+              <img src="${escapeHtml(r.coverUrl)}" alt="${escapeHtml(r.title)}" loading="lazy" class="w-full h-full object-cover" />
+            </div>
+            <div class="relative z-10">
+              <p class="text-xs font-extrabold truncate">${escapeHtml(r.title)}</p>
+              <p class="text-[10px] opacity-75 truncate">${escapeHtml(r.artist)}</p>
+            </div>
+            ${codeSrc ? `<img src="${escapeHtml(codeSrc)}" alt="Code" loading="lazy" class="w-full max-h-7 object-contain relative z-10" />` : `<div class="h-6 opacity-50 text-[9px] font-mono text-center relative z-10">A6 LAMINATED</div>`}
+          </div>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-[10px] font-mono font-bold text-zinc-600">
+              <span>${escapeHtml(r.code)} • ${escapeHtml(r.category)}</span>
+              <span class="text-black text-xs">₹${r.price}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" data-add-sp="${escapeHtml(r.code)}" class="brutal-btn bg-[#22C55E] border-2 border-black rounded-xl py-2 text-[11px] font-extrabold uppercase">+ Add ₹${r.price}</button>
+              <button type="button" data-edit-sp="${escapeHtml(r.code)}" class="brutal-btn bg-[#FEFCE8] hover:bg-[#FACC15] border-2 border-black rounded-xl py-2 text-[11px] font-extrabold uppercase">Customize</button>
+            </div>
+          </div>
+        </article>`;
+      }).join("");
+
+      grid.querySelectorAll("[data-add-sp]").forEach((b) => b.addEventListener("click", () => {
+        const item = state.catalog.find((x) => x.code === b.dataset.addSp);
+        if (!item) return;
+        state.bag.push({
+          id: `sp_pre_${item.code}_${Date.now()}`, kind: "premade_spotify",
+          title: `${item.code} — Laminated Spotify A6 (${item.title})`,
+          details: `Premade Laminated A6 • ${item.title} — ${item.artist}`,
+          qty: 1, unitPrice: item.price, lineTotal: item.price, a6Count: 1, a4Count: 0, a3Count: 0,
+        });
+        saveBag(); renderBag(); showToast(`Added ${item.code} Spotify Card`);
+      }));
+
+      grid.querySelectorAll("[data-edit-sp]").forEach((b) => b.addEventListener("click", () => {
+        const item = state.catalog.find((x) => x.code === b.dataset.editSp);
+        if (!item) return;
+        state.sp.title = item.title; state.sp.artist = item.artist; state.sp.bgHex = item.themeHex || "#FFFFFF";
+        state.sp.linkRaw = item.spotifyUrl || ""; state.sp.parsed = parseSpotifyInput(item.spotifyUrl);
+        document.getElementById("spTitleInput").value = item.title;
+        document.getElementById("spArtistInput").value = item.artist;
+        document.getElementById("spLinkInput").value = item.spotifyUrl || "";
+        document.getElementById("spCustomColor").value = state.sp.bgHex;
+        if (item.coverUrl) {
+          const im = new Image(); im.crossOrigin = "anonymous";
+          im.onload = () => { state.sp.img = im; state.sp.zoom = 1; state.sp.panX = 0; state.sp.panY = 0; renderCustom(); };
+          im.src = item.coverUrl;
+        }
+        switchView("custom");
+        showToast(`Loaded ${item.title} into Custom Maker`);
+      }));
+    }
+
+    // ================= CUSTOM STUDIO =================
+    function computePlacement(imgW, imgH, boxW, boxH, fitMode, zoom, panX, panY) {
+      const base = fitMode === "contain" ? Math.min(boxW / imgW, boxH / imgH) : Math.max(boxW / imgW, boxH / imgH);
+      const s = base * zoom, dw = imgW * s, dh = imgH * s;
+      const dx = dw >= boxW ? (boxW - dw) / 2 - panX * ((dw - boxW) / 2) : (boxW - dw) / 2 + panX * ((boxW - dw) / 2);
+      const dy = dh >= boxH ? (boxH - dh) / 2 - panY * ((dh - boxH) / 2) : (boxH - dh) / 2 + panY * ((boxH - dh) / 2);
+      return { dx, dy, dw, dh };
+    }
+
+    function drawCoverToCtx(ctx, x, y, w, h, blurPx) {
+      const sp = state.sp;
+      const filterCss = FILTERS.find((f) => f.id === sp.filterId)?.css || "none";
+      ctx.fillStyle = "#18181b"; ctx.fillRect(x, y, w, h);
+      if (!sp.img) {
+        ctx.fillStyle = "#a1a1aa"; ctx.font = `700 ${Math.round(w * 0.055)}px "JetBrains Mono", monospace`;
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText("UPLOAD COVER PHOTO", x + w / 2, y + h / 2);
+        return;
+      }
+      const bg = computePlacement(sp.img.naturalWidth, sp.img.naturalHeight, w, h, "cover", 1.12, 0, 0);
+      ctx.save(); ctx.filter = `blur(${blurPx}px) brightness(0.65) saturate(1.15)` + (filterCss !== "none" ? ` ${filterCss}` : "");
+      ctx.drawImage(sp.img, x + bg.dx, y + bg.dy, bg.dw, bg.dh); ctx.restore();
+      const main = computePlacement(sp.img.naturalWidth, sp.img.naturalHeight, w, h, sp.fitMode, sp.zoom, sp.panX, sp.panY);
+      ctx.save(); ctx.filter = filterCss;
+      ctx.drawImage(sp.img, x + main.dx, y + main.dy, main.dw, main.dh); ctx.restore();
+    }
+
+    function redrawCover() {
+      const cv = document.getElementById("spPhotoCanvas");
+      if (!cv) return;
+      const ctx = cv.getContext("2d");
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      drawCoverToCtx(ctx, 0, 0, cv.width, cv.height, 22);
+    }
+
+    function renderCustom() {
+      const sp = state.sp;
+      const light = isLightHex(sp.bgHex), fgColor = light ? "black" : "white", fgHex = light ? "#18181B" : "#FFFFFF";
+      const fontStack = (SPOTIFY_FONTS.find((f) => f.id === sp.fontId) || SPOTIFY_FONTS[0]).stack;
+      const card = document.getElementById("spCardEl");
+      card.style.backgroundColor = sp.bgHex; card.style.color = fgHex; card.style.fontFamily = fontStack;
+
+      document.getElementById("spToggle3dBtn").textContent = `✨ Gloss Tilt: ${sp.glossTilt ? "ON" : "OFF"}`;
+      document.getElementById("spLaminateSheen").style.opacity = sp.glossTilt ? "0.72" : "0.28";
+      if (!sp.glossTilt) card.style.transform = "rotateX(0deg) rotateY(0deg)";
+
+      document.getElementById("spPhotoFitPill").textContent = sp.fitMode === "contain" ? "NO-CUT FIT" : "FILL SQUARE";
+      document.getElementById("spZoomSlider").value = String(Math.round(sp.zoom * 100));
+      document.getElementById("spZoomVal").textContent = `${Math.round(sp.zoom * 100)}%`;
+      document.querySelectorAll(".sp-fit-btn").forEach((b) => b.className = `sp-fit-btn brutal-btn px-2.5 py-2 rounded-xl border-2 border-black text-[10px] font-extrabold uppercase ${b.dataset.spFit === sp.fitMode ? "bg-[#A3E635] shadow-brutal-sm" : "bg-white"}`);
+
+      if (sp.img) {
+        const w = sp.img.naturalWidth || 1, h = sp.img.naturalHeight || 1;
+        const ori = Math.abs(w - h) <= 4 ? "SQUARE" : w > h ? "LANDSCAPE" : "PORTRAIT";
+        document.getElementById("spOriStatusText").textContent = `${ori} (${w}×${h})`;
+      } else {
+        document.getElementById("spOriStatusText").textContent = "Upload a photo to switch";
+      }
+
+      redrawCover();
+
+      document.getElementById("spProgressFill").style.backgroundColor = fgHex;
+      document.getElementById("spProgressFill").style.width = `${sp.progress}%`;
+      document.getElementById("spProgressKnob").style.backgroundColor = fgHex;
+      document.getElementById("spProgressKnob").style.left = `${sp.progress}%`;
+      document.getElementById("spPlayCircle").style.backgroundColor = fgHex;
+      document.getElementById("spPlayCircle").style.color = sp.bgHex;
+      document.getElementById("spTimeCur").textContent = sp.timeCur || "0:00";
+      document.getElementById("spTimeTot").textContent = sp.timeTot || "3:30";
+      document.getElementById("spProgressVal").textContent = `${sp.progress}%`;
+      document.getElementById("spPreviewTitle").textContent = sp.title.trim() || "Your Song Title";
+      document.getElementById("spPreviewArtist").textContent = sp.artist.trim() || "Artist Name";
+
+      const cap = document.getElementById("spPreviewCaption");
+      if (sp.caption.trim()) { cap.textContent = sp.caption.trim(); cap.classList.remove("hidden"); } else cap.classList.add("hidden");
+      document.getElementById("spHeartIcon").classList.toggle("invisible", !sp.showHeart);
+      document.getElementById("spTransportBlock").classList.toggle("hidden", !sp.showControls);
+      document.getElementById("spProgressBlock").classList.toggle("hidden", !sp.showBar);
+
+      const codeImg = document.getElementById("spCodeImg"), codeFb = document.getElementById("spCodeFallback"), hint = document.getElementById("spCodeStatusHint"), fb = document.getElementById("spUriFeedback");
+      if (sp.customCodeImg) {
+        codeImg.src = sp.customCodeImg.src; codeImg.classList.remove("hidden"); codeFb.classList.add("hidden");
+        fb.textContent = "Using uploaded custom Spotify Code PNG";
+      } else if (sp.parsed) {
+        const url = getSpotifyCodeUrl(sp.parsed.uri, sp.bgHex, fgColor);
+        if (codeImg.dataset.loadedUrl !== url) {
+          codeImg.dataset.loadedUrl = url;
+          codeImg.onload = () => { codeImg.classList.remove("hidden"); codeFb.classList.add("hidden"); };
+          codeImg.onerror = () => { codeImg.classList.add("hidden"); codeFb.classList.remove("hidden"); hint.textContent = "Code blocked — upload PNG screenshot"; };
+          codeImg.src = url;
+        }
+        fb.textContent = `Valid: ${sp.parsed.uri}`;
+      } else {
+        codeImg.classList.add("hidden"); codeImg.dataset.loadedUrl = ""; codeFb.classList.remove("hidden");
+        hint.textContent = sp.linkRaw.trim() ? "Unrecognized link" : "Paste Spotify link to load real code";
+        fb.textContent = sp.linkRaw.trim() ? "Invalid Spotify link format" : "In Spotify: Share → Copy Song Link";
+      }
+
+      document.getElementById("spFontBtns").innerHTML = SPOTIFY_FONTS.map((f) => `<button type="button" data-font="${f.id}" class="px-2 py-0.5 rounded border border-black text-[10px] font-extrabold uppercase ${f.id === sp.fontId ? "bg-black text-[#FACC15]" : "bg-white"}">${f.label}</button>`).join("");
+      document.querySelectorAll("[data-font]").forEach((b) => b.addEventListener("click", () => { sp.fontId = b.dataset.font; renderCustom(); }));
+
+      document.getElementById("spThemeBtns").innerHTML = SPOTIFY_THEMES.map((t) => `<button type="button" data-th="${t.bg}" class="brutal-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border-2 border-black text-[10px] font-extrabold uppercase ${t.bg.toLowerCase() === sp.bgHex.toLowerCase() ? "bg-[#FACC15] shadow-brutal-sm" : "bg-white"}"><span class="w-3.5 h-3.5 rounded-full border border-black" style="background:${t.bg};"></span>${t.label}</button>`).join("");
+      document.querySelectorAll("[data-th]").forEach((b) => b.addEventListener("click", () => { sp.bgHex = b.dataset.th; document.getElementById("spCustomColor").value = sp.bgHex; renderCustom(); }));
+
+      document.getElementById("spFilterBtns").innerHTML = FILTERS.map((f) => `<button type="button" data-flt="${f.id}" class="px-2.5 py-1 rounded-full border-2 border-black text-[10px] font-extrabold uppercase ${f.id === sp.filterId ? "bg-black text-[#FACC15]" : "bg-white"}">${f.label}</button>`).join("");
+      document.querySelectorAll("[data-flt]").forEach((b) => b.addEventListener("click", () => { sp.filterId = b.dataset.flt; renderCustom(); }));
+
+      const pMap = { 1: SPOTIFY_CONFIG.PRICES.spotify_1, 2: SPOTIFY_CONFIG.PRICES.spotify_2, 3: SPOTIFY_CONFIG.PRICES.spotify_3 };
+      document.querySelectorAll(".sp-qty-preset").forEach((b) => {
+        const q = Number(b.dataset.spQty);
+        b.className = `sp-qty-preset brutal-btn border-2 border-black rounded-xl py-1.5 px-2 text-center ${q === sp.qty ? "bg-[#FACC15] shadow-brutal-sm" : "bg-white"}`;
+        const sub = b.querySelector("div:nth-child(2)");
+        if (sub && pMap[q]) sub.textContent = `₹${pMap[q]}${pMap[q] > 99 ? " +2 Free" : ""}`;
+      });
+      const discEl = document.getElementById("spDiscountBadge"), meta = SPOTIFY_CONFIG.PRICING_META[`spotify_${sp.qty}`];
+      if (meta && meta.discount > 0) { discEl.textContent = `₹${meta.base} • ${meta.discount}% OFF`; discEl.classList.remove("hidden"); } else discEl.classList.add("hidden");
+      document.getElementById("spQtyVal").textContent = String(sp.qty);
+      document.getElementById("spTotalPriceText").textContent = `₹${getPackPrice(sp.qty)}`;
+    }
+
+    function rotateCover() {
+      if (!state.sp.img) { showToast("Upload a cover photo first"); return; }
+      const cv = document.createElement("canvas"); cv.width = state.sp.img.height; cv.height = state.sp.img.width;
+      const ctx = cv.getContext("2d"); ctx.translate(cv.width / 2, cv.height / 2); ctx.rotate(Math.PI / 2);
+      ctx.drawImage(state.sp.img, -state.sp.img.width / 2, -state.sp.img.height / 2);
+      const im = new Image(); im.onload = () => { state.sp.img = im; state.sp.zoom = 1; state.sp.panX = 0; state.sp.panY = 0; renderCustom(); }; im.src = cv.toDataURL("image/png");
+    }
+
+    // 3D Gloss Tilt + Photo Drag
+    let spDrag = false;
+    (() => {
+      const stage = document.getElementById("spPreviewStage"), card = document.getElementById("spCardEl"), sheen = document.getElementById("spLaminateSheen"), vp = document.getElementById("spPhotoViewport");
+      stage.addEventListener("pointermove", (e) => {
+        if (!state.sp.glossTilt || spDrag) return;
+        const r = card.getBoundingClientRect();
+        const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+        const ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+        card.style.transform = `rotateY(${nx * 8}deg) rotateX(${-ny * 8}deg)`;
+        sheen.style.setProperty("--sheen-x", `${50 + nx * 42}%`);
+        sheen.style.setProperty("--sheen-y", `${50 + ny * 42}%`);
+      });
+      stage.addEventListener("pointerleave", () => { card.style.transform = "rotateX(0deg) rotateY(0deg)"; });
+      let sx = 0, sy = 0, px = 0, py = 0;
+      vp.addEventListener("pointerdown", (e) => { spDrag = true; sx = e.clientX; sy = e.clientY; px = state.sp.panX; py = state.sp.panY; vp.setPointerCapture?.(e.pointerId); });
+      vp.addEventListener("pointermove", (e) => { if (!spDrag) return; state.sp.panX = Math.max(-1, Math.min(1, px - (e.clientX - sx) / 140)); state.sp.panY = Math.max(-1, Math.min(1, py - (e.clientY - sy) / 140)); redrawCover(); });
+      vp.addEventListener("pointerup", () => { spDrag = false; });
+    })();
+
+    // ================= BAG & CHECKOUT =================
+    function renderBag() {
+      const total = state.bag.reduce((s, i) => s + (i.lineTotal ?? i.unitPrice * i.qty), 0);
+      const count = state.bag.reduce((s, i) => s + i.qty, 0);
+      document.getElementById("bagCountBadge").textContent = String(count);
+      document.getElementById("bagTotalText").textContent = `₹${total}`;
+      document.getElementById("bagItemsList").innerHTML = state.bag.length
+        ? state.bag.map((i, idx) => `<div class="bg-white border-2 border-black rounded-xl p-3 flex justify-between gap-2"><div><p class="text-xs font-extrabold">${escapeHtml(i.title)}</p><p class="text-[10px] text-zinc-600">${escapeHtml(i.details || "")}</p><p class="text-xs font-mono font-bold mt-0.5">Qty ${i.qty} • ₹${i.lineTotal ?? i.unitPrice * i.qty}</p></div><button type="button" data-rm="${idx}" class="text-red-600 font-extrabold text-xs">✕</button></div>`).join("")
+        : `<p class="text-center text-xs font-bold text-zinc-500 py-10">Your bag is empty.</p>`;
+      document.querySelectorAll("[data-rm]").forEach((b) => b.addEventListener("click", () => { state.bag.splice(Number(b.dataset.rm), 1); saveBag(); renderBag(); }));
+      const pct = Math.min(100, Math.round((total / 150) * 100));
+      document.getElementById("freebieProgressFill").style.width = `${pct}%`;
+      document.getElementById("freebiePercentText").textContent = `${pct}%`;
+      document.getElementById("freebieStatusText").textContent = total > 149 ? "MAX UNLOCKED: 3 FREE A6 (IN-STOCK)" : total > 99 ? `2 FREE A6 UNLOCKED! Add ₹${Math.ceil(150 - total)} for 3 FREE A6` : `Add ₹${Math.ceil(100 - total)} more (above ₹99) for 2 FREE A6 prints`;
+    }
+
+    // Event Bindings
+    document.querySelectorAll(".view-btn").forEach((b) => b.addEventListener("click", () => switchView(b.dataset.view)));
+    document.getElementById("spSearchInput").addEventListener("input", (e) => { state.search = e.target.value; renderPremade(); });
+    document.getElementById("spToggle3dBtn").addEventListener("click", () => { state.sp.glossTilt = !state.sp.glossTilt; renderCustom(); });
+    document.getElementById("spResetPhotoPosBtn").addEventListener("click", () => { state.sp.zoom = 1; state.sp.panX = 0; state.sp.panY = 0; renderCustom(); });
+    document.querySelectorAll(".sp-fit-btn").forEach((b) => b.addEventListener("click", () => { state.sp.fitMode = b.dataset.spFit; state.sp.zoom = 1; state.sp.panX = 0; state.sp.panY = 0; renderCustom(); }));
+    document.getElementById("spSetLandBtn").addEventListener("click", () => { if (state.sp.img && state.sp.img.height > state.sp.img.width) rotateCover(); else showToast("Already landscape or no image"); });
+    document.getElementById("spSetPortBtn").addEventListener("click", () => { if (state.sp.img && state.sp.img.width > state.sp.img.height) rotateCover(); else showToast("Already portrait or no image"); });
+    document.getElementById("spRotate90Btn").addEventListener("click", rotateCover);
+    document.getElementById("spPhotoUploadBtn").addEventListener("click", () => document.getElementById("spPhotoInput").click());
+    document.getElementById("spPhotoInput").addEventListener("change", (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const im = new Image(); im.onload = () => { state.sp.img = im; state.sp.zoom = 1; state.sp.panX = 0; state.sp.panY = 0; renderCustom(); }; im.src = URL.createObjectURL(f); e.target.value = "";
+    });
+    document.getElementById("spCustomCodeInput").addEventListener("change", (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const im = new Image(); im.onload = () => { state.sp.customCodeImg = im; renderCustom(); }; im.src = URL.createObjectURL(f); e.target.value = "";
+    });
+    document.getElementById("spZoomSlider").addEventListener("input", (e) => { state.sp.zoom = e.target.value / 100; document.getElementById("spZoomVal").textContent = `${e.target.value}%`; redrawCover(); });
+    document.getElementById("spLinkInput").addEventListener("input", (e) => { state.sp.linkRaw = e.target.value; state.sp.customCodeImg = null; state.sp.parsed = parseSpotifyInput(e.target.value); renderCustom(); });
+    document.getElementById("spAutoFillBtn").addEventListener("click", async () => {
+      if (!state.sp.parsed) { showToast("Paste a valid Spotify link first"); return; }
+      try {
+        const res = await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(`https://open.spotify.com/${state.sp.parsed.type}/${state.sp.parsed.id}`)}`);
+        const d = await res.json();
+        if (d.title) { state.sp.title = String(d.title).slice(0, 42); document.getElementById("spTitleInput").value = state.sp.title; renderCustom(); showToast("Auto-filled title"); }
+      } catch (_) { showToast("Type song title & artist manually"); }
+    });
+    document.getElementById("spTitleInput").addEventListener("input", (e) => { state.sp.title = e.target.value; renderCustom(); });
+    document.getElementById("spArtistInput").addEventListener("input", (e) => { state.sp.artist = e.target.value; renderCustom(); });
+    document.getElementById("spCaptionInput").addEventListener("input", (e) => { state.sp.caption = e.target.value; renderCustom(); });
+    document.getElementById("spCustomColor").addEventListener("input", (e) => { state.sp.bgHex = e.target.value; renderCustom(); });
+    document.getElementById("spProgressSlider").addEventListener("input", (e) => { state.sp.progress = Number(e.target.value); renderCustom(); });
+    document.getElementById("spTimeCurInput").addEventListener("input", (e) => { state.sp.timeCur = e.target.value; renderCustom(); });
+    document.getElementById("spTimeTotInput").addEventListener("input", (e) => { state.sp.timeTot = e.target.value; renderCustom(); });
+    document.getElementById("spShowHeart").addEventListener("change", (e) => { state.sp.showHeart = e.target.checked; renderCustom(); });
+    document.getElementById("spShowControls").addEventListener("change", (e) => { state.sp.showControls = e.target.checked; renderCustom(); });
+    document.getElementById("spShowBar").addEventListener("change", (e) => { state.sp.showBar = e.target.checked; renderCustom(); });
+    document.getElementById("spQtyMinus").addEventListener("click", () => { state.sp.qty = Math.max(1, state.sp.qty - 1); renderCustom(); });
+    document.getElementById("spQtyPlus").addEventListener("click", () => { state.sp.qty = Math.min(25, state.sp.qty + 1); renderCustom(); });
+    document.querySelectorAll(".sp-qty-preset").forEach((b) => b.addEventListener("click", () => { state.sp.qty = Number(b.dataset.spQty); renderCustom(); }));
+
+    document.getElementById("downloadSpotifyPngBtn").addEventListener("click", () => {
+      const sp = state.sp, W = 1240, H = 1748;
+      const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+      const ctx = cv.getContext("2d"), light = isLightHex(sp.bgHex), fgHex = light ? "#18181B" : "#FFFFFF";
+      ctx.fillStyle = sp.bgHex; ctx.fillRect(0, 0, W, H);
+      drawCoverToCtx(ctx, 90, 90, W - 180, 1040, 48);
+      ctx.fillStyle = fgHex; ctx.font = '800 58px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText((sp.title.trim() || "Your Song Title").slice(0, 28), 90, 1215);
+      ctx.globalAlpha = 0.72; ctx.font = '600 40px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText((sp.artist.trim() || "Artist Name").slice(0, 34), 90, 1272); ctx.globalAlpha = 1;
+      if (sp.caption.trim()) { ctx.textAlign = "center"; ctx.font = '700 32px "Plus Jakarta Sans", sans-serif'; ctx.fillText(sp.caption.trim(), W / 2, 1695); }
+      const a = document.createElement("a"); a.download = `pnp-spotify-a6-${(sp.title.trim() || "custom").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`;
+      a.href = cv.toDataURL("image/png"); a.click(); showToast("Downloaded A6 PNG");
+    });
+
+    document.getElementById("addSpotifyToBagBtn").addEventListener("click", () => {
+      const sp = state.sp;
+      if (!sp.title.trim() || !sp.artist.trim()) { showToast("Enter Song Title & Artist Name first"); return; }
+      const lineTotal = getPackPrice(sp.qty);
+      state.bag.push({
+        id: `sp_cus_${Date.now()}`, kind: "custom_spotify",
+        title: `Laminated Spotify Card (A6 — ${sp.title.trim()})`,
+        details: `Custom Laminated A6 • ${sp.title.trim()} — ${sp.artist.trim()}${sp.parsed ? ` • ${sp.parsed.uri}` : ""} • Theme ${sp.bgHex}`,
+        qty: sp.qty, unitPrice: Math.round(lineTotal / sp.qty), lineTotal, a6Count: sp.qty, a4Count: 0, a3Count: 0,
+      });
+      saveBag(); renderBag(); showToast(`Added ${sp.qty}× Laminated A6 Spotify Card`);
+    });
+
+    document.getElementById("openBagBtn").addEventListener("click", () => document.getElementById("bagBackdrop").classList.remove("hidden"));
+    document.getElementById("closeBagBtn").addEventListener("click", () => document.getElementById("bagBackdrop").classList.add("hidden"));
+    document.getElementById("pnpToastBagBtn").addEventListener("click", () => { document.getElementById("pnpToast").classList.add("hidden"); document.getElementById("bagBackdrop").classList.remove("hidden"); });
+
+    document.getElementById("checkoutWhatsAppBtn").addEventListener("click", () => {
+      if (!state.bag.length) { showToast("Your bag is empty"); return; }
+      const name = custName.value.trim(), hostel = custHostel.value.trim(), phone = custPhone.value.trim(), notes = custNotes.value.trim();
+      if (!name || !hostel || !phone) { showToast("Fill Name, Hostel & Room, and Phone"); return; }
+      const total = state.bag.reduce((s, i) => s + (i.lineTotal ?? i.unitPrice * i.qty), 0);
+      const a6Qty = state.bag.reduce((s, i) => s + (i.a6Count || 0), 0);
+      const a4Qty = state.bag.reduce((s, i) => s + (i.a4Count || 0), 0);
+      const a3Qty = state.bag.reduce((s, i) => s + (i.a3Count || 0), 0);
+      const itemsList = state.bag.map((i, idx) => `${idx + 1}. ${i.title} ×${i.qty} - ₹${i.lineTotal ?? i.unitPrice * i.qty}`).join("\n");
+      const freebie = total > 149 ? "3 FREE A6 (In-Stock)" : total > 99 ? "2 FREE A6 (In-Stock)" : "None";
+      if (SPOTIFY_CONFIG.ORDER_API_URL.startsWith("http")) {
+        fetch(SPOTIFY_CONFIG.ORDER_API_URL, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ type: "spotify_hub_order", buyerName: name, hostelRoom: hostel, phone, note: notes, itemsList: `${itemsList}\nFREEBIE: ${freebie}`, a6Qty, a4Qty, a3Qty, totalInr: total }) }).catch(() => {});
+      }
+      if (!/^\d{10,15}$/.test(SPOTIFY_CONFIG.WHATSAPP_NUMBER)) { showToast("Set WHATSAPP_NUMBER in SPOTIFY_CONFIG"); return; }
+      const text = `*NEW PNP SPOTIFY & SPLITS ORDER*\nName: ${name}\nHostel: ${hostel}\nPhone: ${phone}\n${itemsList}\n*Total: ₹${total}*\nFreebie: ${freebie}`;
+      window.open(`https://wa.me/${SPOTIFY_CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, "_blank");
+    });
+
+    (async function boot() {
+      renderBag();
+      renderCustom();
+      try {
+        if (SPOTIFY_CONFIG.DEFAULT_PRICING_CSV_URL.startsWith("http")) {
+          const rows = parseCsv(await (await fetch(SPOTIFY_CONFIG.DEFAULT_PRICING_CSV_URL)).text());
+          rows.forEach((r) => {
+            const k = (r.Item_Key || "").trim();
+            if (!k || String(r.Active || "TRUE").toUpperCase() === "FALSE") return;
+            const base = Number(r.Base_Price) || 0, disc = Number(r.Discount_Percent) || 0, fin = Number(r.Final_Price) || Math.round(base * (1 - disc / 100));
+            if (fin > 0) { SPOTIFY_CONFIG.PRICES[k] = fin; SPOTIFY_CONFIG.PRICING_META[k] = { base, discount: disc, final: fin }; }
+          });
+        }
+        if (SPOTIFY_CONFIG.SPOTIFY_CATALOG_CSV_URL.startsWith("http")) {
+          const rows = parseCsv(await (await fetch(SPOTIFY_CONFIG.SPOTIFY_CATALOG_CSV_URL)).text());
+          state.catalog = rows
+            .filter((r) => String(r.Active || "").toUpperCase() === "TRUE" && (r.Title || "").trim())
+            .map((r) => ({
+              code: (r.Code || "SP-001").trim(),
+              title: (r.Title || "").trim(),
+              artist: (r.Artist || "").trim(),
+              category: (r.Category || "Featured").trim(),
+              spotifyUrl: (r.Spotify_URL || "").trim(),
+              coverUrl: (r.Cover_URL || "").trim(),
+              themeHex: (r.Theme_Hex || "#FFFFFF").trim(),
+              price: Number(r.Price) > 0 ? Math.round(Number(r.Price)) : SPOTIFY_CONFIG.PRICES.spotify_1,
+            }));
+        }
+        document.getElementById("sheetSyncBadge").textContent = "LIVE SHEET";
+      } catch (_) {
+        document.getElementById("sheetSyncBadge").textContent = "OFFLINE";
+      }
+      state.loadedCatalog = true;
+      document.getElementById("pillPremadeCount").textContent = `${state.catalog.length} READY`;
+      document.getElementById("pillCustomPrice").textContent = `₹${SPOTIFY_CONFIG.PRICES.spotify_1} • LAMINATED`;
+      renderPremade();
+      renderCustom();
+    })();
+  </script>
+</body>
+</html>
