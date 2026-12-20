@@ -3,1503 +3,870 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Split Posters — pnp | Posters N Polaroids</title>
-
-  <!-- Fonts & Tailwind -->
+  <title>3-Split &amp; 5-Split Posters — pnp Posters N Polaroids</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
-
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --bg-cream: #FAF7F2;
-      --mocha: #2B1B17;
-      --ember: #D94E2A;
-      --yellow: #FACC15;
-      --lime: #A3E635;
-      --blue-soft: #DBEAFE;
-      --ink: #111111;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
     body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: var(--bg-cream);
-      background-image: radial-gradient(rgba(17, 17, 17, 0.08) 1px, transparent 1px);
-      background-size: 20px 20px;
-      color: var(--ink);
-      margin: 0;
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      background-color: #fffdf5;
+      background-image:
+        linear-gradient(to right, rgba(0, 0, 0, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .font-serif-brand { font-family: "Merriweather", Georgia, serif; }
+    .font-mono { font-family: "JetBrains Mono", monospace; }
+    .shadow-brutal { box-shadow: 4px 4px 0px #000000; }
+    .shadow-brutal-sm { box-shadow: 2.5px 2.5px 0px #000000; }
+    .brutal-btn { transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease; }
+    .brutal-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0px #000000; }
+
+    .pnp-wall-stage {
+      background-image:
+        radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.42), rgba(0, 0, 0, 0.16) 78%),
+        radial-gradient(rgba(0, 0, 0, 0.04) 1px, transparent 0);
+      background-size: 100% 100%, 16px 16px;
+    }
+    .drag-stage { touch-action: none; cursor: grab; user-select: none; }
+    .drag-stage:active { cursor: grabbing; }
+
+    .panel-frame-frameless {
+      padding: 0;
+      border: 1px solid rgba(0, 0, 0, 0.22);
+      box-shadow: 0 14px 24px -6px rgba(0, 0, 0, 0.42), 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+    .panel-frame-white {
+      padding: 4px;
+      background: #ffffff;
+      border: 2px solid #000000;
+      box-shadow: 0 14px 24px -6px rgba(0, 0, 0, 0.36);
+    }
+    .panel-frame-black {
+      padding: 4px;
+      background: #141414;
+      border: 1.5px solid #000000;
+      box-shadow: 0 16px 26px -6px rgba(0, 0, 0, 0.48);
     }
 
-    /* Neo-Brutalist Primitives */
-    .shadow-brutal {
-      box-shadow: 4px 4px 0 #111111;
+    @keyframes pnpCartPop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.16) rotate(-3deg); }
+      100% { transform: scale(1); }
     }
-
-    .shadow-brutal-lg {
-      box-shadow: 6px 6px 0 #111111;
+    .pnp-cart-pop {
+      animation: pnpCartPop 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      background-color: #FACC15 !important;
+      color: #000 !important;
     }
-
-    .brutal-card {
-      background: #FFFFFF;
-      border: 2.5px solid #111111;
-      box-shadow: 4px 4px 0 #111111;
+    @keyframes pnpToastIn {
+      from { opacity: 0; transform: translate(-50%, 16px) scale(0.95); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
     }
-
-    .brutal-btn {
-      border: 2.5px solid #111111;
-      box-shadow: 3px 3px 0 #111111;
-      font-weight: 800;
-      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
-      cursor: pointer;
-    }
-
-    .brutal-btn:hover {
-      transform: translate(-1px, -1px);
-      box-shadow: 4px 4px 0 #111111;
-    }
-
-    .brutal-btn:active {
-      transform: translate(2px, 2px);
-      box-shadow: 1px 1px 0 #111111;
-    }
-
-    .tab-btn.active {
-      background-color: var(--yellow);
-      color: var(--ink);
-    }
-
-    .pill-btn.active {
-      background-color: var(--mocha);
-      color: #FFFFFF;
-    }
-
-    /* Mocha Ember Tilt Logo Badge */
-    .brand-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--mocha);
-      color: #FAF7F2;
-      border: 2.5px solid #111111;
-      padding: 4px 12px;
-      transform: rotate(-2deg);
-      box-shadow: 3px 3px 0 var(--ember);
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    .brand-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 999px;
-      background: var(--ember);
-      display: inline-block;
-    }
-
-    /* Skeleton Loader Animation */
-    @keyframes pnpPulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.42; }
-    }
-
-    .skeleton-card {
-      border: 2.5px solid #111111;
-      background: #FFFFFF;
-      padding: 14px;
-      box-shadow: 4px 4px 0 #111111;
-      animation: pnpPulse 1.25s ease-in-out infinite;
-    }
-
-    .skeleton-box {
-      background: #E7E2D9;
-      border: 1.5px solid #D4CEC2;
-    }
-
-    .skeleton-line {
-      height: 14px;
-      background: #E7E2D9;
-      margin-bottom: 8px;
-    }
-
-    /* Premade 3-Split Preview Frames */
-    .split-preview-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      align-items: center;
-      background: #F4EFE6;
-      border: 2px solid #111111;
-      padding: 10px;
-      height: 215px;
-    }
-
-    .split-panel {
-      width: 100%;
-      height: 100%;
-      border: 2px solid #111111;
-      box-shadow: 2px 2px 0 #111111;
-      background-repeat: no-repeat;
-      background-color: #1A1A1A;
-      overflow: hidden;
-    }
-
-    .split-preview-grid.layout-staggered .split-panel:nth-child(1),
-    .split-preview-grid.layout-staggered .split-panel:nth-child(3) {
-      height: 84%;
-    }
-
-    /* Custom Canvas Drag Cursor */
-    #custom-split-canvas {
-      touch-action: none;
-      cursor: grab;
-      background: #F4EFE6;
-      border: 2.5px solid #111111;
-      box-shadow: 4px 4px 0 #111111;
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-
-    #custom-split-canvas.dragging {
-      cursor: grabbing;
-    }
-
-    /* Toast */
-    #toast {
-      transition: transform 0.25s ease, opacity 0.25s ease;
-    }
+    .pnp-toast-show { animation: pnpToastIn 0.22s ease-out forwards; }
+    input[type="range"].pnp-range { accent-color: #EA580C; cursor: pointer; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="text-black min-h-screen flex flex-col">
 
-  <!-- TOP NAVIGATION -->
-  <header class="sticky top-0 z-40 bg-[#FAF7F2]/95 backdrop-blur border-b-[2.5px] border-black">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <a href="index.html" class="flex items-center gap-3 no-underline">
-        <span class="brand-badge text-lg">
-          <span class="brand-dot"></span>pnp
-        </span>
-        <span class="hidden sm:inline text-xs font-extrabold uppercase tracking-wider text-neutral-700">
-          Posters N Polaroids
-        </span>
+  <!-- Announcement Bar -->
+  <div class="bg-[#3B1605] text-[#F7CFA0] border-b-2 border-black text-[11px] sm:text-xs font-extrabold tracking-wider uppercase py-1.5 px-4 text-center">
+    ⚡ PREMADE 3-SPLIT PANORAMAS • CUSTOM 3-SPLIT &amp; 5-SPLIT • ABOVE ₹99: 2 FREE A6 | ABOVE ₹149: 3 FREE A6 (IN-STOCK) ⚡
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-[#fffdf5]/95 backdrop-blur border-b-[3px] border-black">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+      <a href="./index.html" class="brutal-btn inline-flex items-center gap-3 bg-[#3B1605] text-[#F7CFA0] px-3.5 py-2 rounded-xl border-2 border-black shadow-brutal-sm shrink-0">
+        <div class="w-8 h-9 bg-[#F7CFA0] rounded-[2px] p-[3px] pb-[8px] -rotate-6 shrink-0 flex items-center justify-center">
+          <div class="w-full h-full bg-[#3B1605] p-[3px] flex items-center justify-center">
+            <div class="w-full h-full bg-[#6E3F24]"></div>
+          </div>
+        </div>
+        <span class="font-serif-brand text-2xl sm:text-3xl font-black tracking-tight leading-none -mt-0.5">pnp</span>
+        <div class="w-[3px] h-7 sm:h-8 bg-[#EA580C] shrink-0"></div>
+        <div class="flex flex-col text-[8.5px] sm:text-[9.5px] font-bold tracking-[0.14em] leading-[1.2] uppercase">
+          <span>POSTERS</span><span>N</span><span>POLAROIDS</span>
+        </div>
       </a>
 
-      <nav class="hidden md:flex items-center gap-5 text-sm font-extrabold">
-        <a href="index.html" class="hover:underline">Posters</a>
-        <a href="splits.html" class="px-2.5 py-1 bg-[#FACC15] border-2 border-black shadow-[2px_2px_0_#111]">Splits</a>
-        <a href="spotify.html" class="hover:underline">Spotify Cards</a>
-        <a href="polaroids.html" class="hover:underline">Polaroids</a>
-        <a href="photostrips.html" class="hover:underline">Strips</a>
+      <nav class="flex flex-wrap items-center gap-2">
+        <a href="./index.html" class="brutal-btn px-3 py-1.5 rounded-lg border-2 border-black shadow-brutal-sm text-xs font-extrabold uppercase bg-white hover:bg-[#FACC15]">Posters</a>
+        <a href="./polaroids.html" class="brutal-btn px-3 py-1.5 rounded-lg border-2 border-black shadow-brutal-sm text-xs font-extrabold uppercase bg-white hover:bg-[#FF4DA6] hover:text-white">Polaroids</a>
+        <a href="./photostrips.html" class="brutal-btn px-3 py-1.5 rounded-lg border-2 border-black shadow-brutal-sm text-xs font-extrabold uppercase bg-white hover:bg-[#A3E635]">Photo Strips</a>
+        <a href="./splits.html" class="brutal-btn px-3 py-1.5 rounded-lg border-2 border-black shadow-brutal-sm text-xs font-extrabold uppercase bg-[#38BDF8] text-black">Splits</a>
+        <a href="./spotify.html" class="brutal-btn px-3 py-1.5 rounded-lg border-2 border-black shadow-brutal-sm text-xs font-extrabold uppercase bg-white hover:bg-[#1DB954]">Spotify Cards</a>
       </nav>
 
-      <div class="flex items-center gap-2">
-        <button id="open-bag-btn" class="brutal-btn bg-[#A3E635] px-3.5 py-2 text-sm flex items-center gap-2">
-          <span>Bag</span>
-          <span id="bag-count-badge" class="bg-black text-white text-xs px-1.5 py-0.5 leading-none">0</span>
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="sheetSyncBadge" class="hidden sm:inline-block text-[10px] font-mono font-bold px-2.5 py-1 rounded-lg bg-white border-2 border-black uppercase">LOADING...</span>
+        <button id="openBagBtn" type="button" class="brutal-btn inline-flex items-center gap-2 bg-[#A3E635] border-2 border-black rounded-xl px-3.5 py-1.5 text-xs sm:text-sm font-extrabold shadow-brutal-sm">
+          <span>🛍 BAG</span>
+          <span id="bagCountBadge" class="bg-black text-white px-2 py-0.5 rounded-full text-[11px] font-mono">0</span>
         </button>
       </div>
     </div>
-
-    <!-- Mobile Nav Strip -->
-    <div class="md:hidden border-t-2 border-black px-3 py-2 flex items-center gap-2 overflow-x-auto text-xs font-extrabold bg-white">
-      <a href="index.html" class="px-2.5 py-1 border-2 border-black whitespace-nowrap">Posters</a>
-      <a href="splits.html" class="px-2.5 py-1 border-2 border-black bg-[#FACC15] whitespace-nowrap">Splits</a>
-      <a href="spotify.html" class="px-2.5 py-1 border-2 border-black whitespace-nowrap">Spotify Cards</a>
-      <a href="polaroids.html" class="px-2.5 py-1 border-2 border-black whitespace-nowrap">Polaroids</a>
-      <a href="photostrips.html" class="px-2.5 py-1 border-2 border-black whitespace-nowrap">Strips</a>
-    </div>
   </header>
 
-  <!-- MAIN CONTENT -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-7">
-
-    <!-- HERO HEADER -->
-    <section class="brutal-card bg-[#DBEAFE] p-5 sm:p-7 mb-7 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-      <div>
-        <span class="inline-block bg-black text-white text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 mb-2">
-          Wall Panorama Studio
-        </span>
-        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
-          Split Posters Hub
-        </h1>
-        <p class="text-sm sm:text-base font-medium text-neutral-800 mt-1.5 max-w-xl">
-          Grab ready-made 3-Split wall sets or upload your own artwork to build a Custom 3-Split or 5-Split panorama.
-        </p>
-      </div>
-      <div class="flex flex-col sm:items-end gap-1.5 text-xs font-extrabold">
-        <span class="bg-[#FACC15] border-2 border-black px-3 py-1">₹99+ = 1 Free A6 Poster</span>
-        <span class="bg-[#A3E635] border-2 border-black px-3 py-1">₹149+ = 2 Free A6 Posters</span>
-      </div>
-    </section>
-
-    <!-- 3-MODE TAB BAR (Premade 3-Split | Custom 3-Split | Custom 5-Split) -->
-    <div id="split-tabs" class="flex flex-wrap gap-3 mb-6">
-      <button class="brutal-btn tab-btn active bg-white px-4 py-2.5 text-sm" data-tab="premade-3">
-        Premade 3-Splits
-      </button>
-      <button class="brutal-btn tab-btn bg-white px-4 py-2.5 text-sm" data-tab="custom-3">
-        Custom 3-Split
-      </button>
-      <button class="brutal-btn tab-btn bg-white px-4 py-2.5 text-sm" data-tab="custom-5">
-        Custom 5-Split
-      </button>
-    </div>
-
-    <!-- ===================================================== -->
-    <!-- PANEL 1: PREMADE 3-SPLIT CATALOG (SKELETON -> LIVE)   -->
-    <!-- ===================================================== -->
-    <section id="panel-premade-3">
-      <!-- Dynamic Category Filter Bar -->
-      <div id="category-filters" class="flex flex-wrap items-center gap-2 mb-5"></div>
-
-      <!-- Cards / Skeleton Grid -->
-      <div id="premade-splits-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-    </section>
-
-    <!-- ===================================================== -->
-    <!-- PANEL 2: CUSTOM 3-SPLIT & 5-SPLIT STUDIO              -->
-    <!-- ===================================================== -->
-    <section id="panel-custom-split" class="hidden">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-        <!-- Left: Live Interactive Canvas Preview -->
-        <div class="lg:col-span-7">
-          <div class="flex items-center justify-between mb-2.5">
-            <h2 id="custom-studio-heading" class="text-xl font-extrabold">
-              Custom 3-Split Studio
-            </h2>
-            <span id="custom-drag-hint" class="text-xs font-bold text-neutral-600">
-              Drag preview to reposition image
-            </span>
-          </div>
-
-          <canvas id="custom-split-canvas" width="960" height="580"></canvas>
-
-          <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2 flex-1 min-w-[200px]">
-              <label for="zoom-slider" class="text-xs font-extrabold uppercase whitespace-nowrap">Zoom</label>
-              <input id="zoom-slider" type="range" min="100" max="260" value="100"
-                     class="w-full accent-black cursor-pointer" />
-              <span id="zoom-label" class="text-xs font-extrabold w-10 text-right">100%</span>
-            </div>
-            <button id="reset-pan-btn" type="button" class="brutal-btn bg-white px-3 py-1.5 text-xs">
-              Reset Position
-            </button>
-            <button id="download-preview-btn" type="button" class="brutal-btn bg-white px-3 py-1.5 text-xs">
-              Download PNG
-            </button>
-          </div>
-        </div>
-
-        <!-- Right: Studio Controls -->
-        <div class="lg:col-span-5 brutal-card p-5 space-y-5">
-
-          <!-- 1. Image Upload -->
-          <div>
-            <label class="block text-xs font-extrabold uppercase tracking-wider mb-2">
-              1. Upload Your Wallpaper / Image
-            </label>
-            <label class="brutal-btn bg-[#FACC15] w-full py-2.5 px-4 text-sm flex items-center justify-center gap-2">
-              <span id="upload-btn-label">Choose Image from Device</span>
-              <input id="custom-image-input" type="file" accept="image/*" class="hidden" />
-            </label>
-            <p id="uploaded-file-name" class="text-xs text-neutral-600 font-semibold mt-1.5 truncate">
-              High-resolution landscape images work best for 3-Split &amp; 5-Split walls.
-            </p>
-          </div>
-
-          <!-- 2. Panel Orientation -->
-          <div>
-            <label class="block text-xs font-extrabold uppercase tracking-wider mb-2">
-              2. Panel Orientation
-            </label>
-            <div class="grid grid-cols-2 gap-2.5">
-              <button type="button" class="brutal-btn pill-btn active bg-white py-2 text-xs" data-orientation="portrait">
-                Portrait Panels
-              </button>
-              <button type="button" class="brutal-btn pill-btn bg-white py-2 text-xs" data-orientation="landscape">
-                Landscape Panels
-              </button>
-            </div>
-          </div>
-
-          <!-- 3. Wall Layout Style -->
-          <div>
-            <label class="block text-xs font-extrabold uppercase tracking-wider mb-2">
-              3. Wall Layout Style
-            </label>
-            <div class="grid grid-cols-2 gap-2.5">
-              <button type="button" class="brutal-btn pill-btn active bg-white py-2 text-xs" data-layout="aligned">
-                Aligned Grid
-              </button>
-              <button type="button" class="brutal-btn pill-btn bg-white py-2 text-xs" data-layout="staggered">
-                Staggered Cascade
-              </button>
-            </div>
-          </div>
-
-          <!-- 4. Image Fit Mode -->
-          <div>
-            <label class="block text-xs font-extrabold uppercase tracking-wider mb-2">
-              4. Fit Mode
-            </label>
-            <div class="grid grid-cols-2 gap-2.5">
-              <button type="button" class="brutal-btn pill-btn active bg-white py-2 text-xs" data-fit="fill">
-                Fill Panels (Edge-to-Edge)
-              </button>
-              <button type="button" class="brutal-btn pill-btn bg-white py-2 text-xs" data-fit="nocut">
-                No-Cut Fit (Full Image)
-              </button>
-            </div>
-          </div>
-
-          <!-- 5. Print Size -->
-          <div>
-            <label class="block text-xs font-extrabold uppercase tracking-wider mb-2">
-              5. Paper Size (Per Panel)
-            </label>
-            <div class="grid grid-cols-2 gap-2.5">
-              <button type="button" class="brutal-btn pill-btn active bg-white py-2.5 px-2 text-xs flex flex-col items-center" data-size="A4">
-                <span class="font-extrabold text-sm">A4 Panels</span>
-                <span id="custom-price-a4" class="opacity-85 mt-0.5">₹105</span>
-              </button>
-              <button type="button" class="brutal-btn pill-btn bg-white py-2.5 px-2 text-xs flex flex-col items-center" data-size="A3">
-                <span class="font-extrabold text-sm">A3 Panels</span>
-                <span id="custom-price-a3" class="opacity-85 mt-0.5">₹189</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Custom Label / Note -->
-          <div>
-            <label for="custom-split-note" class="block text-xs font-extrabold uppercase tracking-wider mb-1.5">
-              Custom Title / Note (Optional)
-            </label>
-            <input id="custom-split-note" type="text" placeholder="e.g., Interstellar Gargantua wall"
-                   class="w-full border-2 border-black px-3 py-2 text-sm font-semibold bg-[#FAF7F2] focus:outline-none focus:bg-white" />
-          </div>
-
-          <!-- Price + Add to Bag -->
-          <div class="pt-3 border-t-2 border-black flex items-center justify-between gap-3">
-            <div>
-              <div class="text-[11px] font-bold uppercase text-neutral-600">Total Set Price</div>
-              <div id="custom-total-price" class="text-2xl font-extrabold">₹105</div>
-            </div>
-            <button id="add-custom-split-btn" type="button" class="brutal-btn bg-[#A3E635] px-5 py-3 text-sm">
-              + Add to Bag
-            </button>
-          </div>
-          <p class="text-[11px] font-semibold text-neutral-600">
-            Note: Send the original high-res photo on WhatsApp after checkout so we print at maximum sharpness.
+  <main class="max-w-7xl mx-auto w-full px-3 sm:px-5 py-6 space-y-6 flex-1">
+    <!-- Splits Mode Switcher -->
+    <section class="bg-white border-[3px] border-black rounded-2xl p-4 sm:p-5 shadow-brutal space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="inline-block bg-[#38BDF8] border-2 border-black px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase">SPLITS HUB</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold mt-1">Premade 3-Split Library &amp; Custom 3/5-Split</h1>
+          <p class="text-xs sm:text-sm font-semibold text-zinc-700 mt-0.5">
+            Live panoramic 3-Split sets synced from Google Sheets, plus No-Cut Fit custom 3-Split and 5-Split studios.
           </p>
         </div>
+        <a href="./spotify.html" class="brutal-btn bg-[#1DB954] text-black border-2 border-black rounded-xl px-3.5 py-2 text-xs font-extrabold uppercase shadow-brutal-sm">
+          Open Spotify Cards →
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <button type="button" data-view="library" class="view-btn brutal-btn border-[2.5px] border-black rounded-xl p-3 text-left bg-[#FACC15] shadow-brutal-sm">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-extrabold uppercase">Premade 3-Split</span>
+            <span id="pillLibCount" class="text-[10px] font-mono font-extrabold bg-black text-[#FACC15] px-2 py-0.5 rounded">SYNCING</span>
+          </div>
+          <p class="text-[11px] font-semibold text-black/80 mt-0.5">Live from Splits_Catalog (A4 / A3)</p>
+        </button>
+        <button type="button" data-view="split3" class="view-btn brutal-btn border-[2.5px] border-black rounded-xl p-3 text-left bg-[#fffdf5] hover:bg-[#FEFCE8]">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-extrabold uppercase">Custom 3-Split</span>
+            <span id="pillPriceSplit3" class="text-[10px] font-mono font-extrabold bg-black text-white px-2 py-0.5 rounded">FROM ₹105</span>
+          </div>
+          <p class="text-[11px] font-semibold text-zinc-600 mt-0.5">Upload pic • No-cut fit &amp; rotate</p>
+        </button>
+        <button type="button" data-view="split5" class="view-btn brutal-btn border-[2.5px] border-black rounded-xl p-3 text-left bg-[#fffdf5] hover:bg-[#E0F2FE]">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-extrabold uppercase">Custom 5-Split</span>
+            <span id="pillPriceSplit5" class="text-[10px] font-mono font-extrabold bg-black text-white px-2 py-0.5 rounded">FROM ₹159</span>
+          </div>
+          <p class="text-[11px] font-semibold text-zinc-600 mt-0.5">Diamond step or straight wall set</p>
+        </button>
       </div>
     </section>
 
+    <!-- Premade 3-Split Library (Pure Skeleton Loading) -->
+    <section id="librarySection" class="space-y-4">
+      <div class="bg-white border-[3px] border-black rounded-2xl p-3.5 sm:p-4 shadow-brutal space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <input id="libSearchInput" type="search" placeholder="Search 3-Split by title, code (S3-001), or category..."
+            class="flex-1 min-w-[220px] bg-[#fffdf5] border-2 border-black rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold focus:bg-[#FEFCE8] focus:outline-none" />
+          <div class="flex items-center gap-2 text-[11px] font-mono font-bold">
+            <span id="libResultCount" class="bg-[#F4FCE3] border-2 border-black px-2.5 py-1 rounded-lg">LOADING...</span>
+            <select id="libWallColorSelect" class="bg-white border-2 border-black rounded-lg px-2 py-1 text-[11px] font-extrabold uppercase cursor-pointer">
+              <option value="#d8cfc2">Wall: Beige</option>
+              <option value="#f4f4f0">Wall: Off-White</option>
+              <option value="#cbd5c0">Wall: Sage</option>
+              <option value="#27272a">Wall: Dark</option>
+            </select>
+          </div>
+        </div>
+        <div id="libCategoryPills" class="flex flex-wrap items-center gap-1.5"></div>
+      </div>
+
+      <div id="libraryGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Skeleton cards while CSV fetches -->
+        <div class="animate-pulse bg-white border-[3px] border-black rounded-2xl overflow-hidden shadow-brutal">
+          <div class="h-48 bg-zinc-200 border-b-[3px] border-black"></div>
+          <div class="p-4 space-y-2.5">
+            <div class="h-4 bg-zinc-200 rounded w-2/3"></div>
+            <div class="grid grid-cols-2 gap-2"><div class="h-10 bg-zinc-200 rounded-xl"></div><div class="h-10 bg-zinc-200 rounded-xl"></div></div>
+          </div>
+        </div>
+        <div class="animate-pulse bg-white border-[3px] border-black rounded-2xl overflow-hidden shadow-brutal">
+          <div class="h-48 bg-zinc-200 border-b-[3px] border-black"></div>
+          <div class="p-4 space-y-2.5">
+            <div class="h-4 bg-zinc-200 rounded w-3/4"></div>
+            <div class="grid grid-cols-2 gap-2"><div class="h-10 bg-zinc-200 rounded-xl"></div><div class="h-10 bg-zinc-200 rounded-xl"></div></div>
+          </div>
+        </div>
+        <div class="animate-pulse bg-white border-[3px] border-black rounded-2xl overflow-hidden shadow-brutal">
+          <div class="h-48 bg-zinc-200 border-b-[3px] border-black"></div>
+          <div class="p-4 space-y-2.5">
+            <div class="h-4 bg-zinc-200 rounded w-1/2"></div>
+            <div class="grid grid-cols-2 gap-2"><div class="h-10 bg-zinc-200 rounded-xl"></div><div class="h-10 bg-zinc-200 rounded-xl"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Custom 3-Split & 5-Split Studio -->
+    <section id="splitStudioSection" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div class="lg:col-span-7 bg-white border-[3px] border-black rounded-2xl shadow-brutal overflow-hidden">
+        <div class="bg-[#F5EFE6] border-b-[3px] border-black px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="splitStageBadge" class="bg-black text-[#FACC15] px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase">CUSTOM 3-SPLIT</span>
+            <span id="splitFitIndicator" class="bg-white border border-black px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase">NO-CUT FIT</span>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="togglePanelNumsBtn" type="button" class="text-[10px] font-mono font-extrabold uppercase bg-white hover:bg-black hover:text-white border-2 border-black rounded-full px-2.5 py-0.5"># Labels: ON</button>
+            <div class="flex items-center gap-1.5 bg-white border-2 border-black rounded-full px-2 py-0.5">
+              <button type="button" data-wall="#d8cfc2" class="w-4 h-4 rounded-full border border-black" style="background:#d8cfc2;" title="Beige"></button>
+              <button type="button" data-wall="#f4f4f0" class="w-4 h-4 rounded-full border border-black" style="background:#f4f4f0;" title="Off-White"></button>
+              <button type="button" data-wall="#cbd5c0" class="w-4 h-4 rounded-full border border-black" style="background:#cbd5c0;" title="Sage"></button>
+              <button type="button" data-wall="#27272a" class="w-4 h-4 rounded-full border border-black" style="background:#27272a;" title="Dark"></button>
+            </div>
+          </div>
+        </div>
+
+        <div id="splitOrientationBanner" class="hidden border-b-[3px] border-black px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+          <div class="flex items-start gap-2 min-w-0 flex-1">
+            <span id="splitOriIcon" class="text-base leading-none shrink-0 mt-0.5">⚠️</span>
+            <div class="min-w-0">
+              <p id="splitOriTitle" class="font-extrabold leading-snug"></p>
+              <p id="splitOriDesc" class="text-[11px] font-semibold opacity-90 leading-snug mt-0.5"></p>
+            </div>
+          </div>
+          <div id="splitOriActions" class="flex items-center gap-1.5 flex-wrap shrink-0"></div>
+        </div>
+
+        <div id="splitWallStage" class="pnp-wall-stage relative min-h-[360px] sm:min-h-[450px] px-4 py-7 sm:p-8 flex flex-col items-center justify-center transition-colors duration-200" style="background-color:#d8cfc2;">
+          <div id="splitPanelsRow" class="drag-stage relative z-10 flex items-center justify-center w-full max-w-[690px]" style="gap:10px;"></div>
+          <div class="relative z-10 w-full max-w-[660px] mt-5 flex items-center gap-2 text-[10px] font-mono font-bold text-black/80">
+            <span class="h-[2px] flex-1 bg-black/35"></span>
+            <span id="splitStageDimensions" class="bg-white/90 border border-black px-2.5 py-0.5 rounded-full shrink-0">3× A4 • ~66 × 29.7 cm wall span</span>
+            <span class="h-[2px] flex-1 bg-black/35"></span>
+          </div>
+          <div class="relative z-10 mt-3 flex flex-wrap items-center justify-center gap-2">
+            <span class="bg-black/85 text-white px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase">Drag panels to reposition • Scroll to zoom</span>
+            <button id="splitQuickCenterBtn" type="button" class="brutal-btn bg-white hover:bg-[#FACC15] text-black border-2 border-black px-2.5 py-0.5 rounded-full text-[10px] font-mono font-extrabold uppercase">⌖ Center &amp; Fit</button>
+          </div>
+        </div>
+
+        <div class="bg-[#fffdf5] border-t-[3px] border-black p-3 sm:p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-black/10">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[10px] font-extrabold uppercase text-zinc-600 mr-1">Frame:</span>
+              <button type="button" data-frame="frameless" class="frame-btn px-2.5 py-1 rounded-lg border-2 border-black text-[10px] font-extrabold uppercase bg-[#FACC15]">Frameless</button>
+              <button type="button" data-frame="white" class="frame-btn px-2.5 py-1 rounded-lg border-2 border-black text-[10px] font-extrabold uppercase bg-white">White Edge</button>
+              <button type="button" data-frame="black" class="frame-btn px-2.5 py-1 rounded-lg border-2 border-black text-[10px] font-extrabold uppercase bg-white">Black Frame</button>
+            </div>
+            <button id="splitCompareOrigBtn" type="button" class="brutal-btn bg-white hover:bg-[#FEFCE8] border-2 border-black rounded-lg px-2.5 py-1 text-[10px] font-mono font-extrabold uppercase">👁 Peek Original</button>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div id="splitIndividualDlBtns" class="flex flex-wrap gap-1.5"></div>
+            <button id="downloadAllSplitsBtn" type="button" class="brutal-btn bg-black text-[#FACC15] hover:bg-[#3B1605] border-2 border-black rounded-xl px-3.5 py-2 text-xs font-extrabold uppercase shadow-brutal-sm">⬇ Download All Slices (PNG)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 bg-white border-[3px] border-black rounded-2xl p-4 sm:p-5 shadow-brutal space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 id="splitControlsTitle" class="text-lg font-extrabold">Customize 3-Split Poster</h2>
+          <button id="splitResetBtn" type="button" class="text-[11px] font-mono font-bold underline text-zinc-600 hover:text-black">Reset All</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-split-mode="single" class="split-mode-btn brutal-btn border-2 border-black rounded-xl py-2 px-2 text-xs font-extrabold uppercase bg-[#FACC15] shadow-brutal-sm">1 Photo (Auto-Split)</button>
+          <button type="button" data-split-mode="multi" class="split-mode-btn brutal-btn border-2 border-black rounded-xl py-2 px-2 text-xs font-extrabold uppercase bg-white hover:bg-zinc-100">Separate Photos</button>
+        </div>
+
+        <div id="splitSingleUploadBox" class="space-y-2">
+          <input id="splitSingleInput" type="file" accept="image/*" class="hidden" />
+          <button id="splitSingleUploadBtn" type="button" class="brutal-btn w-full bg-[#111111] hover:bg-[#3B1605] text-white border-2 border-black rounded-xl py-3 px-4 flex items-center justify-between gap-2 text-left shadow-brutal-sm">
+            <div>
+              <p class="text-xs font-extrabold uppercase">⬆ Upload Your Photo to Split</p>
+              <p id="splitUploadTip" class="text-[10px] text-zinc-300 font-semibold">Wide landscape photos (16:9 / panoramic) look sharpest</p>
+            </div>
+            <span class="bg-[#FACC15] text-black px-2.5 py-1 rounded-lg text-[10px] font-extrabold uppercase shrink-0">Choose</span>
+          </button>
+
+          <div class="bg-[#fffdf5] border-2 border-black rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-[10px] font-extrabold uppercase text-zinc-700">Photo Orientation</p>
+              <p id="splitOriStatusText" class="text-[10px] font-mono font-bold text-zinc-500">Upload a photo to switch</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="splitSetLandBtn" class="brutal-btn px-2.5 py-1 rounded-lg border-2 border-black text-[10px] font-extrabold uppercase bg-white hover:bg-[#FEFCE8]">Landscape</button>
+              <button type="button" id="splitSetPortBtn" class="brutal-btn px-2.5 py-1 rounded-lg border-2 border-black text-[10px] font-extrabold uppercase bg-white hover:bg-[#FEFCE8]">Portrait</button>
+              <button type="button" id="splitRotate90Btn" class="brutal-btn px-2.5 py-1 rounded-lg border-2 border-black text-[10px] font-mono font-extrabold bg-[#FACC15]" title="Rotate 90°">↻ 90°</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="splitMultiUploadBox" class="hidden space-y-2">
+          <div id="splitMultiSlotsGrid" class="grid grid-cols-3 gap-2"></div>
+          <input id="splitMultiInput" type="file" accept="image/*" class="hidden" />
+        </div>
+
+        <div class="bg-[#FEFCE8] border-2 border-black rounded-xl p-3 space-y-2.5">
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-fit-mode="contain" class="split-fit-btn brutal-btn border-2 border-black rounded-xl py-2 px-2 text-left bg-[#A3E635] shadow-brutal-sm">
+              <div class="text-[11px] font-extrabold uppercase">✓ No-Cut Fit</div>
+              <div class="text-[9.5px] font-semibold opacity-85">100% visible</div>
+            </button>
+            <button type="button" data-fit-mode="cover" class="split-fit-btn brutal-btn border-2 border-black rounded-xl py-2 px-2 text-left bg-white hover:bg-zinc-100">
+              <div class="text-[11px] font-extrabold uppercase">⤢ Fill Panels</div>
+              <div class="text-[9.5px] font-semibold text-zinc-600">Full bleed</div>
+            </button>
+          </div>
+          <div id="splitBackdropBtns" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div id="splitPositionControls" class="space-y-2">
+          <div class="flex items-center justify-between text-[11px] font-extrabold uppercase">
+            <span>Zoom &amp; Position</span>
+            <span id="splitZoomVal" class="font-mono">100%</span>
+          </div>
+          <input id="splitZoomSlider" type="range" min="60" max="250" step="2" value="100" class="w-full pnp-range" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="splitPanXSlider" type="range" min="-100" max="100" step="2" value="0" class="pnp-range" />
+            <input id="splitPanYSlider" type="range" min="-100" max="100" step="2" value="0" class="pnp-range" />
+          </div>
+        </div>
+
+        <div id="splitLayoutBtns" class="grid grid-cols-2 gap-2"></div>
+        <div id="splitSizeBtns" class="grid grid-cols-2 gap-2"></div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-[10px] font-extrabold uppercase"><span>Wall Gap</span><span id="splitGapVal" class="font-mono">10 px</span></div>
+          <input id="splitGapSlider" type="range" min="0" max="28" step="2" value="10" class="w-full pnp-range" />
+          <label class="flex items-center gap-2 text-[11px] font-bold text-zinc-700 cursor-pointer pt-0.5">
+            <input id="splitGapCompCheck" type="checkbox" class="w-4 h-4 accent-[#3B1605]" />
+            Compensate print slice for physical wall gap
+          </label>
+        </div>
+
+        <div id="splitFilterBtns" class="flex flex-wrap gap-1.5"></div>
+
+        <input id="splitLabelInput" type="text" maxlength="40" placeholder="Optional label (e.g., Hostel Trip)"
+          class="w-full bg-[#fffdf5] border-2 border-black rounded-xl px-3 py-2 text-xs font-semibold focus:bg-[#FEFCE8] focus:outline-none" />
+
+        <div class="pt-2 border-t-2 border-black/15 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase text-zinc-600">Pack Price</span>
+            <div class="text-right">
+              <span id="splitDiscountBadge" class="hidden inline-block bg-[#FF4DA6] text-white border border-black px-1.5 py-0.5 rounded text-[10px] font-mono font-extrabold uppercase mr-1"></span>
+              <span id="splitMrpText" class="text-xs font-mono line-through text-zinc-400"></span>
+              <span id="splitFinalPriceText" class="text-2xl font-mono font-extrabold">₹105</span>
+            </div>
+          </div>
+          <button id="addSplitToBagBtn" type="button" class="brutal-btn w-full bg-[#22C55E] text-black border-2 border-black rounded-xl py-3 text-sm font-extrabold uppercase shadow-brutal-sm">
+            + Add Custom 3-Split Poster to Bag
+          </button>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <!-- FOOTER -->
-  <footer class="border-t-[2.5px] border-black bg-white mt-12">
-    <div class="max-w-6xl mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-bold">
-      <div class="flex items-center gap-2">
-        <span class="brand-badge text-sm"><span class="brand-dot"></span>pnp</span>
-        <span>Posters N Polaroids • Hostel Room Editions</span>
-      </div>
+  <footer class="border-t-[3px] border-black bg-[#3B1605] text-[#F7CFA0] py-5 px-4 mt-10">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs font-bold">
+      <span>pnp — Posters N Polaroids • Campus Wall Studio</span>
       <div class="flex items-center gap-4">
-        <a href="index.html" class="hover:underline">Posters</a>
-        <a href="splits.html" class="underline">Splits</a>
-        <a href="spotify.html" class="hover:underline">Spotify Cards</a>
-        <a href="polaroids.html" class="hover:underline">Polaroids</a>
-        <a href="photostrips.html" class="hover:underline">Strips</a>
+        <a href="./index.html" class="hover:underline">Posters</a>
+        <a href="./polaroids.html" class="hover:underline">Polaroids</a>
+        <a href="./photostrips.html" class="hover:underline">Photo Strips</a>
+        <a href="./splits.html" class="hover:underline">Splits</a>
+        <a href="./spotify.html" class="hover:underline">Spotify Cards</a>
       </div>
     </div>
   </footer>
 
-  <!-- ===================================================== -->
-  <!-- SHARED BAG & CHECKOUT DRAWER                          -->
-  <!-- ===================================================== -->
-  <div id="bag-overlay" class="fixed inset-0 bg-black/60 z-50 hidden flex justify-end">
-    <div class="w-full max-w-md bg-[#FAF7F2] border-l-[3px] border-black h-full flex flex-col">
-      <!-- Bag Header -->
-      <div class="p-4 border-b-[2.5px] border-black bg-white flex items-center justify-between">
-        <h2 class="text-lg font-extrabold">Your pnp Bag</h2>
-        <button id="close-bag-btn" class="brutal-btn bg-white px-2.5 py-1 text-xs">Close ✕</button>
-      </div>
-
-      <!-- Automated Freebie Progress Bar -->
-      <div class="px-4 py-3 bg-[#FACC15] border-b-2 border-black">
-        <div class="flex items-center justify-between text-xs font-extrabold mb-1.5">
-          <span id="freebie-status-text">Add ₹99 for 1 FREE A6 Poster</span>
-          <span id="freebie-tier-badge" class="bg-black text-white px-2 py-0.5 text-[10px]">0 FREE</span>
+  <!-- Premade 3-Split Preview Modal -->
+  <div id="premadeModal" class="fixed inset-0 z-[70] hidden bg-black/80 backdrop-blur-sm p-3 sm:p-5 flex items-center justify-center">
+    <div class="bg-[#fffdf5] border-[3px] border-black rounded-2xl shadow-[6px_6px_0px_#000] w-full max-w-4xl max-h-[94vh] flex flex-col overflow-hidden">
+      <div class="bg-[#FACC15] border-b-[3px] border-black px-4 py-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="pmCodeBadge" class="bg-black text-[#FACC15] px-2 py-0.5 rounded text-xs font-mono font-extrabold">S3-001</span>
+          <h3 id="pmTitleText" class="text-sm sm:text-base font-extrabold truncate">3-Split Poster</h3>
         </div>
-        <div class="w-full h-2.5 bg-white border-2 border-black overflow-hidden">
-          <div id="freebie-progress-bar" class="h-full bg-[#A3E635] transition-all duration-300" style="width: 0%"></div>
-        </div>
+        <button id="pmCloseBtn" type="button" class="brutal-btn bg-black text-white px-3 py-1 rounded-lg text-xs font-extrabold uppercase">Close ✕</button>
       </div>
-
-      <!-- Scrollable Items + Checkout Form -->
-      <div class="flex-1 overflow-y-auto p-4 space-y-4">
-        <div id="bag-items-list" class="space-y-3"></div>
-
-        <!-- Standardized Hostel Checkout Grid -->
-        <div id="checkout-form-wrap" class="brutal-card p-4 space-y-3 hidden">
-          <h3 class="text-sm font-extrabold uppercase tracking-wider border-b-2 border-black pb-1.5">
-            Hostel Delivery Details
-          </h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-[11px] font-extrabold uppercase mb-1">Your Name *</label>
-              <input id="cust-name" type="text" placeholder="Full Name"
-                     class="w-full border-2 border-black px-2.5 py-2 text-xs font-semibold bg-[#FAF7F2]" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-extrabold uppercase mb-1">Hostel &amp; Room *</label>
-              <input id="cust-hostel" type="text" placeholder="e.g., Shivalik B-214"
-                     class="w-full border-2 border-black px-2.5 py-2 text-xs font-semibold bg-[#FAF7F2]" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-[11px] font-extrabold uppercase mb-1">WhatsApp Phone *</label>
-            <input id="cust-phone" type="tel" placeholder="10-digit number"
-                   class="w-full border-2 border-black px-2.5 py-2 text-xs font-semibold bg-[#FAF7F2]" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-extrabold uppercase mb-1">Order Notes (Optional)</label>
-            <input id="cust-notes" type="text" placeholder="Preferred freebie theme or delivery time"
-                   class="w-full border-2 border-black px-2.5 py-2 text-xs font-semibold bg-[#FAF7F2]" />
+      <div class="flex-1 overflow-y-auto">
+        <div id="pmWallStage" class="pnp-wall-stage p-5 sm:p-8 flex flex-col items-center justify-center border-b-[3px] border-black" style="background-color:#d8cfc2;">
+          <div id="pmPanelsRow" class="flex items-center justify-center w-full max-w-[660px]" style="gap:10px;"></div>
+          <div class="mt-3 flex flex-wrap items-center gap-2">
+            <button type="button" data-pm-frame="frameless" class="pm-frame-btn px-2.5 py-1 rounded-full border-2 border-black text-[10px] font-extrabold uppercase bg-[#FACC15]">Frameless</button>
+            <button type="button" data-pm-frame="white" class="pm-frame-btn px-2.5 py-1 rounded-full border-2 border-black text-[10px] font-extrabold uppercase bg-white">White Edge</button>
+            <button type="button" data-pm-frame="black" class="pm-frame-btn px-2.5 py-1 rounded-full border-2 border-black text-[10px] font-extrabold uppercase bg-white">Black Frame</button>
           </div>
         </div>
-      </div>
-
-      <!-- Bag Footer -->
-      <div class="p-4 border-t-[2.5px] border-black bg-white space-y-3">
-        <div class="flex items-center justify-between text-base font-extrabold">
-          <span>Total Payable</span>
-          <span id="bag-total-amount">₹0</span>
+        <div class="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 bg-[#fffdf5]">
+          <div class="flex items-center gap-2">
+            <button type="button" data-pm-size="A4" class="pm-size-btn brutal-btn border-2 border-black rounded-xl px-4 py-2 text-left bg-[#FACC15] shadow-brutal-sm">
+              <div class="text-xs font-extrabold">3× A4 Set</div>
+              <div id="pmPriceA4" class="text-xs font-mono font-bold">₹105</div>
+            </button>
+            <button type="button" data-pm-size="A3" class="pm-size-btn brutal-btn border-2 border-black rounded-xl px-4 py-2 text-left bg-white hover:bg-zinc-100">
+              <div class="text-xs font-extrabold">3× A3 Set</div>
+              <div id="pmPriceA3" class="text-xs font-mono font-bold">₹179</div>
+            </button>
+          </div>
+          <div class="flex items-center gap-3 ml-auto">
+            <span id="pmSelectedPrice" class="text-2xl font-mono font-extrabold">₹105</span>
+            <button id="pmAddToBagBtn" type="button" class="brutal-btn bg-[#22C55E] text-black border-2 border-black rounded-xl px-5 py-3 text-xs sm:text-sm font-extrabold uppercase shadow-brutal-sm">+ Add 3-Split to Bag</button>
+          </div>
         </div>
-        <button id="checkout-whatsapp-btn" type="button"
-                class="brutal-btn bg-[#A3E635] w-full py-3 text-sm disabled:opacity-50" disabled>
-          Place Order on WhatsApp →
-        </button>
       </div>
     </div>
   </div>
 
-  <!-- TOAST NOTIFICATION -->
-  <div id="toast"
-       class="fixed bottom-5 left-1/2 -translate-x-1/2 translate-y-20 opacity-0 pointer-events-none z-50 bg-black text-white border-2 border-black px-4 py-2.5 text-xs font-extrabold shadow-brutal">
-    Added to bag!
+  <!-- Shared Bag Drawer -->
+  <div id="bagBackdrop" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex justify-end">
+    <div class="bg-[#fffdf5] w-full max-w-md h-full border-l-[3px] border-black flex flex-col">
+      <div class="bg-[#3B1605] text-[#F7CFA0] px-4 py-3.5 border-b-[3px] border-black flex items-center justify-between">
+        <h3 class="text-base font-extrabold uppercase tracking-wide">Your pnp Bag</h3>
+        <button id="closeBagBtn" type="button" class="bg-[#F7CFA0] text-[#3B1605] px-2.5 py-1 rounded-lg text-xs font-extrabold">✕</button>
+      </div>
+      <div id="freebieBarWrap" class="bg-[#FFFBEB] border-b-[3px] border-black px-4 py-2.5 space-y-1.5">
+        <div class="flex items-center justify-between text-[11px] font-extrabold uppercase">
+          <span id="freebieStatusText">Add ₹100 more (above ₹99) for 2 FREE A6 prints</span>
+          <span id="freebiePercentText" class="font-mono">0%</span>
+        </div>
+        <div class="w-full h-3 bg-white border-2 border-black rounded-full overflow-hidden">
+          <div id="freebieProgressFill" class="h-full bg-[#FB923C] border-r-2 border-black transition-all duration-300" style="width:0%;"></div>
+        </div>
+      </div>
+      <div id="bagItemsList" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+      <div class="border-t-[3px] border-black bg-white p-4 space-y-2.5">
+        <div class="grid grid-cols-2 gap-2">
+          <input id="custName" type="text" placeholder="Your Name *" class="border-2 border-black rounded-lg px-2.5 py-1.5 text-xs font-semibold" />
+          <input id="custHostel" type="text" placeholder="Hostel & Room No. *" class="border-2 border-black rounded-lg px-2.5 py-1.5 text-xs font-semibold" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="custPhone" type="tel" placeholder="Phone Number *" class="border-2 border-black rounded-lg px-2.5 py-1.5 text-xs font-semibold" />
+          <input id="custNotes" type="text" placeholder="Notes (optional)" class="border-2 border-black rounded-lg px-2.5 py-1.5 text-xs font-semibold" />
+        </div>
+        <div class="flex items-center justify-between pt-1">
+          <span class="text-xs font-extrabold uppercase text-zinc-600">Order Total</span>
+          <span id="bagTotalText" class="text-xl font-extrabold font-mono">₹0</span>
+        </div>
+        <button id="checkoutWhatsAppBtn" type="button" class="brutal-btn w-full bg-[#22C55E] text-black border-2 border-black rounded-xl py-2.5 text-sm font-extrabold uppercase shadow-brutal-sm">Order on WhatsApp →</button>
+      </div>
+    </div>
   </div>
 
-  <!-- ===================================================== -->
-  <!-- APPLICATION SCRIPT                                    -->
-  <!-- ===================================================== -->
+  <!-- Toast -->
+  <div id="pnpToast" class="hidden fixed bottom-5 left-1/2 z-[90] -translate-x-1/2 bg-black text-white border-[2.5px] border-black rounded-full px-4 py-2.5 shadow-[4px_4px_0px_#FACC15] flex items-center gap-3 max-w-[92vw]">
+    <span class="w-5 h-5 rounded-full bg-[#A3E635] text-black flex items-center justify-center text-xs font-extrabold shrink-0">✓</span>
+    <span id="pnpToastMsg" class="text-xs font-extrabold truncate">Added to bag</span>
+    <button id="pnpToastBagBtn" type="button" class="text-[11px] font-extrabold uppercase bg-[#FACC15] text-black px-2.5 py-0.5 rounded-full shrink-0">Bag →</button>
+  </div>
+
   <script>
-    /* =======================================================
-       1. CONFIGURATION — PASTE YOUR 3 LIVE VALUES BELOW
-       ======================================================= */
-    const CONFIG = {
-      // Paste your 10-digit WhatsApp number with country code (no + or spaces), e.g., "919876543210"
+    const HUB_CONFIG = {
+      ORDER_API_URL: "https://script.google.com/macros/s/AKfycbyebAbXXpMYhPzo-juTI3SN22uEuVQyfI-q2SdyuLCSYPMjI_SxENbelNYVIU5-fasyFA/exec",
       WHATSAPP_NUMBER: "918384835221",
-
-      // Published CSV URL of the Splits_Catalog tab in PnP_Splits_Master_Database
       SPLITS_CATALOG_CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTHQnWr7q_o1L3HKboBqqgC7_rVEZaEZGI4RaqpUyF_6x9Q5AZ-yZLiyEuorLFblOsHQnYPxt_Eq1zj/pub?gid=0&single=true&output=csv",
-
-      // Published CSV URL of the Default_Pricing tab in PnP_Splits_Master_Database
-      DEFAULT_PRICING_CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTHQnWr7q_o1L3HKboBqqgC7_rVEZaEZGI4RaqpUyF_6x9Q5AZ-yZLiyEuorLFblOsHQnYPxt_Eq1zj/pub?gid=1&single=true&output=csv",
-
-      // Standardized Apps Script Webhook (InkGrid_Poster_Database / Master Orders)
-      APPS_SCRIPT_WEBHOOK_URL: "https://script.google.com/macros/s/AKfycbyebAbXXpMYhPzo-juTI3SN22uEuVQyfI-q2SdyuLCSYPMjI_SxENbelNYVIU5-fasyFA/exec",
-
-      // Shared bag key across splits.html and spotify.html
-      BAG_STORAGE_KEY: "pnp_splits_spotify_bag_v1"
+      DEFAULT_PRICING_CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTHQnWr7q_o1L3HKboBqqgC7_rVEZaEZGI4RaqpUyF_6x9Q5AZ-yZLiyEuorLFblOsHQnYPxt_Eq1zj/pub?gid=1&single=true&output=csvE",
+      PRICES: { split3_A4: 105, split3_A3: 179, split5_A4: 159, split5_A3: 279 },
+      PRICING_META: {},
+      INDIVIDUAL_MRP: { A4: 39, A3: 69 },
     };
 
-    /* =======================================================
-       2. GLOBAL STATE (NO DEMO FALLBACK — SKELETON FIRST)
-       ======================================================= */
-    const state = {
-      activeTab: "premade-3", // 'premade-3' | 'custom-3' | 'custom-5'
-      isLoading: true,
-      loadError: false,
-      premadeSplits: [],
-      selectedCategory: "All",
-      selectedCardSizes: {}, // { [code]: 'A4' | 'A3' }
-
-      // Custom pricing defaults (overridden automatically once Default_Pricing CSV loads)
-      customPricing: {
-        "3": { A4: 105, A3: 189 },
-        "5": { A4: 169, A3: 299 }
-      },
-
-      // Custom Split Studio State
-      custom: {
-        panelCount: 3, // 3 or 5
-        orientation: "portrait", // 'portrait' | 'landscape'
-        layout: "aligned", // 'aligned' | 'staggered'
-        fitMode: "fill", // 'fill' | 'nocut'
-        size: "A4", // 'A4' | 'A3'
-        image: null,
-        fileName: "",
-        zoom: 1,
-        panX: 0,
-        panY: 0,
-        isDragging: false,
-        dragStartX: 0,
-        dragStartY: 0
-      },
-
-      bag: []
+    const BAG_KEY = "pnp_splits_hub_bag_v1";
+    const FILTERS = [
+      { id: "none", label: "Original", css: "none" },
+      { id: "vintage", label: "Vintage Warm", css: "sepia(0.32) contrast(1.08) saturate(1.2)" },
+      { id: "bw", label: "B&W Film", css: "grayscale(1) contrast(1.24) brightness(1.03)" },
+      { id: "fade", label: "Retro Fade", css: "contrast(0.86) brightness(1.08) sepia(0.2) saturate(0.84)" },
+      { id: "vivid", label: "Crisp Pop", css: "contrast(1.12) saturate(1.3) brightness(1.02)" },
+    ];
+    const EDGE_FILLS = [
+      { id: "blur", label: "Smart Blur" },
+      { id: "black", label: "Matte Black", hex: "#111111" },
+      { id: "white", label: "Pure White", hex: "#FFFFFF" },
+      { id: "cream", label: "Warm Cream", hex: "#F5EFE6" },
+    ];
+    const SPLIT_LAYOUTS = {
+      split3: [{ id: "equal", label: "3× Equal Straight", ratios: [1, 1, 1] }, { id: "staggered", label: "Center Hero Step", ratios: [0.82, 1.0, 0.82] }],
+      split5: [{ id: "diamond", label: "Diamond Step (5-Split)", ratios: [0.58, 0.78, 1.0, 0.78, 0.58] }, { id: "equal", label: "5× Equal Straight", ratios: [1, 1, 1, 1, 1] }],
     };
 
-    /* =======================================================
-       3. UTILITIES (CSV PARSER, ESCAPING, TOAST)
-       ======================================================= */
-    function escapeHTML(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+    function makeSplitState(count, defaultLayout) {
+      return {
+        count, mode: "single", fitMode: "contain", edgeFill: "blur", frameStyle: "frameless",
+        showNumbers: true, peekOriginal: false, layout: defaultLayout, size: "A4",
+        gapPx: 10, gapOnPrint: false, zoom: 1, panX: 0, panY: 0, filterId: "none",
+        singleImg: null, multiImgs: new Array(count).fill(null), activeMultiSlot: 0, label: "",
+      };
     }
 
-    function parseCSV(text) {
-      const rows = [];
-      let currentRow = [];
-      let currentVal = "";
-      let inQuotes = false;
+    const state = {
+      view: "library",
+      catalog: [],
+      loadedCatalog: false,
+      libSearch: "",
+      libCategory: "ALL",
+      libWallColor: "#d8cfc2",
+      pmItem: null,
+      pmSize: "A4",
+      pmFrame: "frameless",
+      split3: makeSplitState(3, "equal"),
+      split5: makeSplitState(5, "diamond"),
+      bag: [],
+    };
+    try { const raw = JSON.parse(localStorage.getItem(BAG_KEY) || "[]"); if (Array.isArray(raw)) state.bag = raw; } catch (_) {}
+    const saveBag = () => { try { localStorage.setItem(BAG_KEY, JSON.stringify(state.bag)); } catch (_) {} };
+    const getActiveSplit = () => (state.view === "split5" ? state.split5 : state.split3);
+    const escapeHtml = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 
+    function parseCsv(text) {
+      const rows = []; let row = [], field = "", q = false;
       for (let i = 0; i < text.length; i++) {
-        const ch = text[i];
-        const next = text[i + 1];
-
-        if (inQuotes) {
-          if (ch === '"' && next === '"') {
-            currentVal += '"';
-            i++;
-          } else if (ch === '"') {
-            inQuotes = false;
-          } else {
-            currentVal += ch;
-          }
-        } else {
-          if (ch === '"') {
-            inQuotes = true;
-          } else if (ch === ",") {
-            currentRow.push(currentVal.trim());
-            currentVal = "";
-          } else if (ch === "\r" && next === "\n") {
-            currentRow.push(currentVal.trim());
-            rows.push(currentRow);
-            currentRow = [];
-            currentVal = "";
-            i++;
-          } else if (ch === "\n") {
-            currentRow.push(currentVal.trim());
-            rows.push(currentRow);
-            currentRow = [];
-            currentVal = "";
-          } else {
-            currentVal += ch;
-          }
-        }
+        const ch = text[i], next = text[i + 1];
+        if (q) { if (ch === '"' && next === '"') { field += '"'; i++; } else if (ch === '"') q = false; else field += ch; }
+        else if (ch === '"') q = true;
+        else if (ch === ",") { row.push(field.trim()); field = ""; }
+        else if (ch === "\r" || ch === "\n") { if (ch === "\r" && next === "\n") i++; row.push(field.trim()); if (row.some(Boolean)) rows.push(row); row = []; field = ""; }
+        else field += ch;
       }
-
-      if (currentVal.length > 0 || currentRow.length > 0) {
-        currentRow.push(currentVal.trim());
-        rows.push(currentRow);
-      }
-
+      if (field.length || row.length) { row.push(field.trim()); if (row.some(Boolean)) rows.push(row); }
       if (rows.length < 2) return [];
-      const headers = rows[0].map(h => h.replace(/^\uFEFF/, "").trim());
-
-      return rows.slice(1)
-        .filter(r => r.some(cell => cell !== ""))
-        .map(row => {
-          const obj = {};
-          headers.forEach((h, idx) => {
-            obj[h] = row[idx] !== undefined ? row[idx] : "";
-          });
-          return obj;
-        });
+      const headers = rows[0].map((h) => h.replace(/^\uFEFF/, "").trim());
+      return rows.slice(1).map((r) => Object.fromEntries(headers.map((h, i) => [h, r[i] || ""])));
     }
 
     let toastTimer = null;
-    function showToast(message) {
-      const el = document.getElementById("toast");
-      el.textContent = message;
-      el.classList.remove("translate-y-20", "opacity-0");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        el.classList.add("translate-y-20", "opacity-0");
-      }, 2200);
+    function showToast(msg) {
+      const t = document.getElementById("pnpToast"), m = document.getElementById("pnpToastMsg"), b = document.getElementById("openBagBtn");
+      m.textContent = msg;
+      t.classList.remove("hidden", "pnp-toast-show"); void t.offsetWidth; t.classList.add("pnp-toast-show");
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add("hidden"), 2400);
+      b.classList.remove("pnp-cart-pop"); void b.offsetWidth; b.classList.add("pnp-cart-pop");
+      setTimeout(() => b.classList.remove("pnp-cart-pop"), 450);
     }
 
-    function calcDiscountedPrice(basePrice, discountPercent) {
-      const base = Number(basePrice) || 0;
-      const disc = Number(discountPercent) || 0;
-      return Math.round(base * (1 - disc / 100));
+    function getPremadePrices(item) {
+      const baseA4 = item.a4Override || HUB_CONFIG.PRICES.split3_A4;
+      const baseA3 = item.a3Override || HUB_CONFIG.PRICES.split3_A3;
+      const disc = Math.max(0, Math.min(90, Number(item.discount) || 0));
+      return {
+        baseA4, baseA3, disc,
+        finalA4: disc > 0 ? Math.round(baseA4 * (1 - disc / 100)) : baseA4,
+        finalA3: disc > 0 ? Math.round(baseA3 * (1 - disc / 100)) : baseA3,
+      };
     }
 
-    /* =======================================================
-       4. PREMADE 3-SPLITS: SKELETON -> LIVE SHEET RENDERING
-       ======================================================= */
-    function renderSplitSkeletons(count = 6) {
-      const grid = document.getElementById("premade-splits-grid");
-      grid.innerHTML = Array.from({ length: count }).map(() => `
-        <div class="skeleton-card" aria-hidden="true">
-          <div class="grid grid-cols-3 gap-1.5 h-[215px] p-2.5 bg-[#F4EFE6] border-2 border-neutral-300 mb-3">
-            <div class="skeleton-box h-full"></div>
-            <div class="skeleton-box h-full"></div>
-            <div class="skeleton-box h-full"></div>
-          </div>
-          <div class="skeleton-line" style="width: 35%; height: 11px;"></div>
-          <div class="skeleton-line" style="width: 78%; height: 16px;"></div>
-          <div class="grid grid-cols-2 gap-2 mt-3">
-            <div class="skeleton-box h-9"></div>
-            <div class="skeleton-box h-9"></div>
-          </div>
-          <div class="skeleton-box h-10 mt-3"></div>
-        </div>
-      `).join("");
-    }
-
-    function renderCategoryFilters() {
-      const wrap = document.getElementById("category-filters");
-      if (state.isLoading || state.loadError || !state.premadeSplits.length) {
-        wrap.innerHTML = "";
-        return;
-      }
-
-      const categories = ["All", ...new Set(
-        state.premadeSplits.map(item => item.Category || "General").filter(Boolean)
-      )];
-
-      wrap.innerHTML = categories.map(cat => {
-        const active = state.selectedCategory === cat ? "active" : "";
-        return `
-          <button type="button"
-                  class="brutal-btn pill-btn ${active} bg-white px-3 py-1.5 text-xs"
-                  onclick="selectCategory('${escapeHTML(cat)}')">
-            ${escapeHTML(cat)}
-          </button>
-        `;
+    function buildThreeSplitPanelsHtml(item, frameStyle) {
+      const ratios = item.layout === "staggered" ? [0.82, 1.0, 0.82] : [1, 1, 1];
+      const frameClass = frameStyle === "white" ? "panel-frame-white" : frameStyle === "black" ? "panel-frame-black" : "panel-frame-frameless";
+      return ratios.map((ratio, i) => {
+        const aspectH = (297 * ratio).toFixed(2);
+        if (item.imageMode === "SEPARATE" && item.images.length >= 3) {
+          return `<div class="relative flex-1 min-w-0 ${frameClass}"><div class="relative w-full overflow-hidden bg-zinc-200" style="aspect-ratio:210/${aspectH};"><img src="${escapeHtml(item.images[i] || item.images[0])}" loading="lazy" class="w-full h-full object-cover" style="object-position:${escapeHtml(item.fitPosition)};" /></div></div>`;
+        }
+        const hPct = (100 / ratio).toFixed(4);
+        const topPct = (-((100 / ratio) - 100) / 2).toFixed(4);
+        return `<div class="relative flex-1 min-w-0 ${frameClass}"><div class="relative w-full overflow-hidden bg-zinc-900" style="aspect-ratio:210/${aspectH};"><img src="${escapeHtml(item.images[0])}" loading="lazy" style="position:absolute;top:${topPct}%;left:${-i*100}%;width:300%;height:${hPct}%;max-width:none;object-fit:cover;object-position:${escapeHtml(item.fitPosition)};" /></div></div>`;
       }).join("");
     }
 
-    window.selectCategory = function (cat) {
-      state.selectedCategory = cat;
-      renderCategoryFilters();
-      renderPremadeSplits();
-    };
+    function renderLibrary() {
+      if (!state.loadedCatalog) return;
+      const cats = ["ALL", ...new Set(state.catalog.map((x) => x.category).filter(Boolean))];
+      const pills = document.getElementById("libCategoryPills");
+      pills.innerHTML = cats.map((c) => `<button type="button" data-cat="${escapeHtml(c)}" class="brutal-btn px-3 py-1 rounded-full border-2 border-black text-[11px] font-extrabold uppercase ${c === state.libCategory ? "bg-black text-[#FACC15]" : "bg-[#fffdf5] hover:bg-[#FEFCE8]"}">${escapeHtml(c)}</button>`).join("");
+      pills.querySelectorAll("[data-cat]").forEach((b) => b.addEventListener("click", () => { state.libCategory = b.dataset.cat; renderLibrary(); }));
 
-    function buildPremadePanelsHTML(item) {
-      const rawUrls = String(item.Image_URLs || "")
-        .split(/[|,]/)
-        .map(u => u.trim())
-        .filter(Boolean);
+      const q = state.libSearch.trim().toLowerCase();
+      const rows = state.catalog.filter((r) => (state.libCategory === "ALL" || r.category === state.libCategory) && (!q || `${r.code} ${r.title} ${r.category}`.toLowerCase().includes(q)));
+      document.getElementById("libResultCount").textContent = `${rows.length} DESIGN${rows.length === 1 ? "" : "S"}`;
 
-      const fitPos = item.Fit_Position || "center";
-      const layoutClass = String(item.Layout_Style || "").toLowerCase().includes("stagger")
-        ? "layout-staggered"
-        : "";
-      const isSeparate = rawUrls.length >= 3 ||
-        String(item.Image_Mode || "").toLowerCase().includes("separate") ||
-        String(item.Image_Mode || "").toLowerCase().includes("multi");
-
-      let panelsHTML = "";
-      if (isSeparate && rawUrls.length >= 3) {
-        panelsHTML = [0, 1, 2].map(i => `
-          <div class="split-panel"
-               style="background-image: url('${escapeHTML(rawUrls[i])}'); background-size: cover; background-position: ${escapeHTML(fitPos)};">
-          </div>
-        `).join("");
-      } else {
-        const singleUrl = rawUrls[0] || "";
-        const xPositions = ["0%", "50%", "100%"];
-        panelsHTML = xPositions.map(posX => `
-          <div class="split-panel"
-               style="background-image: url('${escapeHTML(singleUrl)}'); background-size: 300% 100%; background-position: ${posX} ${escapeHTML(fitPos)};">
-          </div>
-        `).join("");
-      }
-
-      return `<div class="split-preview-grid ${layoutClass}">${panelsHTML}</div>`;
-    }
-
-    function renderPremadeSplits() {
-      const grid = document.getElementById("premade-splits-grid");
-
-      // 1. Always show pulsing skeletons while fetching (zero demo posters)
-      if (state.isLoading) {
-        renderSplitSkeletons(6);
+      const grid = document.getElementById("libraryGrid");
+      if (!rows.length) {
+        grid.innerHTML = `<div class="md:col-span-2 lg:col-span-3 bg-white border-[3px] border-black rounded-2xl p-10 text-center space-y-3 shadow-brutal"><p class="text-base font-extrabold">No active 3-Split posters found in Splits_Catalog.</p><p class="text-xs font-semibold text-zinc-600">Publish PnP_Splits_Master_Database → Splits_Catalog as CSV and set Active = TRUE, or build a custom split.</p><button type="button" id="emptyCustomBtn" class="brutal-btn bg-[#FACC15] border-2 border-black rounded-xl px-4 py-2 text-xs font-extrabold uppercase">Open Custom 3-Split Studio →</button></div>`;
+        document.getElementById("emptyCustomBtn")?.addEventListener("click", () => switchView("split3"));
         return;
       }
 
-      // 2. Retry state on error
-      if (state.loadError) {
-        grid.innerHTML = `
-          <div class="col-span-full brutal-card p-8 text-center">
-            <p class="text-base font-extrabold">Could not load premade 3-Splits right now.</p>
-            <p class="text-xs font-semibold text-neutral-600 mt-1">
-              Check your Splits_Catalog CSV URL or internet connection and try again.
-            </p>
-            <button type="button" onclick="loadSplitsCatalog()" class="brutal-btn bg-[#FACC15] px-4 py-2 text-xs mt-4">
-              Retry Loading
-            </button>
+      grid.innerHTML = rows.map((item) => {
+        const p = getPremadePrices(item);
+        return `<article class="bg-white border-[3px] border-black rounded-2xl shadow-brutal overflow-hidden flex flex-col">
+          <div data-open-pm="${escapeHtml(item.code)}" class="pnp-wall-stage relative p-4 sm:p-5 cursor-pointer border-b-[3px] border-black group" style="background-color:${state.libWallColor};">
+            <div class="flex items-center justify-center w-full" style="gap:7px;">${buildThreeSplitPanelsHtml(item, "frameless")}</div>
+            <span class="absolute top-2.5 left-2.5 bg-black text-[#FACC15] px-2 py-0.5 rounded text-[10px] font-mono font-extrabold">${escapeHtml(item.code)}</span>
+            ${p.disc > 0 ? `<span class="absolute top-2.5 right-2.5 bg-[#FF4DA6] text-white border border-black px-2 py-0.5 rounded text-[10px] font-mono font-extrabold">${p.disc}% OFF</span>` : ""}
           </div>
-        `;
-        return;
-      }
-
-      const filtered = state.selectedCategory === "All"
-        ? state.premadeSplits
-        : state.premadeSplits.filter(item => (item.Category || "General") === state.selectedCategory);
-
-      // 3. Empty state
-      if (!filtered.length) {
-        grid.innerHTML = `
-          <div class="col-span-full brutal-card p-8 text-center">
-            <p class="text-base font-extrabold">No premade 3-Splits available here yet.</p>
-            <p class="text-xs font-semibold text-neutral-600 mt-1">
-              Switch to Custom 3-Split or Custom 5-Split to upload any image you like.
-            </p>
-          </div>
-        `;
-        return;
-      }
-
-      // 4. Render real live cards from Splits_Catalog
-      grid.innerHTML = filtered.map(item => {
-        const code = item.Code;
-        const selectedSize = state.selectedCardSizes[code] || "A4";
-        const rawA4 = Number(item.A4_Price) || 105;
-        const rawA3 = Number(item.A3_Price) || 189;
-        const discount = Number(item.Discount) || 0;
-
-        const priceA4 = calcDiscountedPrice(rawA4, discount);
-        const priceA3 = calcDiscountedPrice(rawA3, discount);
-        const activeBase = selectedSize === "A3" ? rawA3 : rawA4;
-        const activePrice = selectedSize === "A3" ? priceA3 : priceA4;
-
-        return `
-          <article class="brutal-card p-3.5 flex flex-col justify-between">
-            <div>
-              ${buildPremadePanelsHTML(item)}
-
-              <div class="flex items-center justify-between gap-2 mt-3">
-                <span class="text-[11px] font-extrabold uppercase tracking-wider px-2 py-0.5 bg-[#FAF7F2] border border-black">
-                  ${escapeHTML(item.Category || "3-Split")}
-                </span>
-                <span class="text-[11px] font-bold text-neutral-500">${escapeHTML(code)}</span>
-              </div>
-
-              <h3 class="text-base font-extrabold mt-1.5 leading-snug">
-                ${escapeHTML(item.Title)}
-              </h3>
+          <div class="p-3.5 sm:p-4 flex-1 flex flex-col justify-between gap-3">
+            <div><span class="text-[10px] font-mono font-bold uppercase text-zinc-500">${escapeHtml(item.category)}</span><h3 class="text-base font-extrabold leading-snug">${escapeHtml(item.title)}</h3></div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-qa="${escapeHtml(item.code)}" data-sz="A4" class="brutal-btn bg-[#FEFCE8] hover:bg-[#FACC15] border-2 border-black rounded-xl py-2 px-2 text-center"><div class="text-[10px] font-extrabold uppercase">+ 3× A4</div><div class="text-xs font-mono font-extrabold">₹${p.finalA4}</div></button>
+              <button type="button" data-qa="${escapeHtml(item.code)}" data-sz="A3" class="brutal-btn bg-[#F4FCE3] hover:bg-[#A3E635] border-2 border-black rounded-xl py-2 px-2 text-center"><div class="text-[10px] font-extrabold uppercase">+ 3× A3</div><div class="text-xs font-mono font-extrabold">₹${p.finalA3}</div></button>
             </div>
-
-            <div class="mt-3.5 space-y-2.5">
-              <!-- Size Toggle -->
-              <div class="grid grid-cols-2 gap-2">
-                <button type="button"
-                        onclick="setPremadeCardSize('${escapeHTML(code)}', 'A4')"
-                        class="brutal-btn py-1.5 text-xs ${selectedSize === 'A4' ? 'bg-[#2B1B17] text-white' : 'bg-white'}">
-                  A4 × 3 • ₹${priceA4}
-                </button>
-                <button type="button"
-                        onclick="setPremadeCardSize('${escapeHTML(code)}', 'A3')"
-                        class="brutal-btn py-1.5 text-xs ${selectedSize === 'A3' ? 'bg-[#2B1B17] text-white' : 'bg-white'}">
-                  A3 × 3 • ₹${priceA3}
-                </button>
-              </div>
-
-              <!-- Price + Add Button -->
-              <div class="flex items-center justify-between gap-2 pt-2 border-t-2 border-black">
-                <div class="flex items-baseline gap-1.5">
-                  <span class="text-lg font-extrabold">₹${activePrice}</span>
-                  ${discount > 0 ? `<span class="text-xs line-through text-neutral-500 font-bold">₹${activeBase}</span>` : ""}
-                  ${discount > 0 ? `<span class="text-[10px] font-extrabold bg-[#FACC15] border border-black px-1">-${discount}%</span>` : ""}
-                </div>
-                <button type="button"
-                        onclick="addPremadeSplitToBag('${escapeHTML(code)}')"
-                        class="brutal-btn bg-[#A3E635] px-3.5 py-2 text-xs">
-                  + Add to Bag
-                </button>
-              </div>
-            </div>
-          </article>
-        `;
+          </div>
+        </article>`;
       }).join("");
+
+      grid.querySelectorAll("[data-open-pm]").forEach((el) => el.addEventListener("click", () => { const it = state.catalog.find((x) => x.code === el.dataset.openPm); if (it) openPremadeModal(it); }));
+      grid.querySelectorAll("[data-qa]").forEach((btn) => btn.addEventListener("click", () => { const it = state.catalog.find((x) => x.code === btn.dataset.qa); if (it) addPremadeToBag(it, btn.dataset.sz); }));
     }
 
-    window.setPremadeCardSize = function (code, size) {
-      state.selectedCardSizes[code] = size;
-      renderPremadeSplits();
-    };
+    function addPremadeToBag(item, size) {
+      const p = getPremadePrices(item), price = size === "A3" ? p.finalA3 : p.finalA4;
+      state.bag.push({ id: `pm_${item.code}_${size}_${Date.now()}`, kind: "premade3", title: `${item.code} — ${item.title} (3-Split ${size}×3)`, details: `Premade 3-Split • ${item.layout}`, qty: 1, unitPrice: price, lineTotal: price, a6Count: 0, a4Count: size === "A4" ? 3 : 0, a3Count: size === "A3" ? 3 : 0 });
+      saveBag(); renderBag(); showToast(`Added ${item.code} (3× ${size}) to bag`);
+    }
 
-    async function loadSplitsCatalog() {
-      state.isLoading = true;
-      state.loadError = false;
-      renderCategoryFilters();
-      renderPremadeSplits(); // Immediately shows skeleton cards
+    function openPremadeModal(item) { state.pmItem = item; state.pmSize = "A4"; state.pmFrame = "frameless"; renderPremadeModal(); document.getElementById("premadeModal").classList.remove("hidden"); }
+    function renderPremadeModal() {
+      const item = state.pmItem; if (!item) return;
+      const p = getPremadePrices(item), sel = state.pmSize === "A3" ? p.finalA3 : p.finalA4;
+      document.getElementById("pmCodeBadge").textContent = item.code;
+      document.getElementById("pmTitleText").textContent = item.title;
+      document.getElementById("pmPanelsRow").innerHTML = buildThreeSplitPanelsHtml(item, state.pmFrame);
+      document.getElementById("pmPriceA4").textContent = `₹${p.finalA4}`; document.getElementById("pmPriceA3").textContent = `₹${p.finalA3}`;
+      document.getElementById("pmSelectedPrice").textContent = `₹${sel}`;
+      document.querySelectorAll(".pm-size-btn").forEach((b) => b.className = `pm-size-btn brutal-btn border-2 border-black rounded-xl px-4 py-2 text-left ${b.dataset.pmSize === state.pmSize ? "bg-[#FACC15] shadow-brutal-sm" : "bg-white"}`);
+      document.querySelectorAll(".pm-frame-btn").forEach((b) => b.className = `pm-frame-btn px-2.5 py-1 rounded-full border-2 border-black text-[10px] font-extrabold uppercase ${b.dataset.pmFrame === state.pmFrame ? "bg-[#FACC15]" : "bg-white"}`);
+    }
 
-      if (!CONFIG.SPLITS_CATALOG_CSV_URL || CONFIG.SPLITS_CATALOG_CSV_URL.includes("YOUR_")) {
-        state.isLoading = false;
-        state.loadError = true;
-        renderPremadeSplits();
+    function computePlacement(imgW, imgH, boxW, boxH, fitMode, zoom, panX, panY) {
+      const base = fitMode === "contain" ? Math.min(boxW / imgW, boxH / imgH) : Math.max(boxW / imgW, boxH / imgH);
+      const s = base * zoom, dw = imgW * s, dh = imgH * s;
+      const dx = dw >= boxW ? (boxW - dw) / 2 - panX * ((dw - boxW) / 2) : (boxW - dw) / 2 + panX * ((boxW - dw) / 2);
+      const dy = dh >= boxH ? (boxH - dh) / 2 - panY * ((dh - boxH) / 2) : (boxH - dh) / 2 + panY * ((boxH - dh) / 2);
+      return { dx, dy, dw, dh };
+    }
+
+    function renderPanelSlice(canvas, cfg, idx, outW) {
+      const layout = SPLIT_LAYOUTS[cfg.count === 5 ? "split5" : "split3"].find((l) => l.id === cfg.layout) || SPLIT_LAYOUTS.split3[0];
+      const ratio = layout.ratios[idx] || 1, PW = 1, PH = 297 / 210, ph = PH * ratio, py = (PH - ph) / 2;
+      canvas.width = outW; canvas.height = Math.round(outW * (ph / PW));
+      const ctx = canvas.getContext("2d"); ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const filterCss = cfg.peekOriginal ? "none" : (FILTERS.find((f) => f.id === cfg.filterId)?.css || "none");
+      const img = cfg.mode === "single" ? cfg.singleImg : cfg.multiImgs[idx];
+      if (!img) {
+        ctx.fillStyle = "#e4e4e7"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#18181b"; ctx.font = `800 ${Math.max(14, Math.round(outW * 0.12))}px "JetBrains Mono", monospace`;
+        ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(`P${idx + 1}`, canvas.width / 2, canvas.height / 2);
         return;
       }
-
-      try {
-        const sep = CONFIG.SPLITS_CATALOG_CSV_URL.includes("?") ? "&" : "?";
-        const res = await fetch(`${CONFIG.SPLITS_CATALOG_CSV_URL}${sep}t=${Date.now()}`);
-        if (!res.ok) throw new Error("Failed to fetch Splits_Catalog CSV");
-
-        const csvText = await res.text();
-        const rows = parseCSV(csvText);
-
-        // Strictly active 3-Split premades
-        state.premadeSplits = rows.filter(r => {
-          const isActive = String(r.Active).trim().toUpperCase() === "TRUE";
-          const splitType = String(r.Split_Type || "3-SPLIT").trim().toUpperCase();
-          return isActive && (splitType === "3-SPLIT" || splitType === "3" || splitType === "3SPLIT");
-        });
-      } catch (err) {
-        console.error("Splits_Catalog load error:", err);
-        state.loadError = true;
-        state.premadeSplits = [];
-      } finally {
-        state.isLoading = false;
-        renderCategoryFilters();
-        renderPremadeSplits();
+      const gapW = cfg.gapOnPrint ? (cfg.gapPx / 150) : 0;
+      const totalW = cfg.mode === "single" ? cfg.count * PW + (cfg.count - 1) * gapW : PW;
+      const totalH = PH, px = cfg.mode === "single" ? idx * (PW + gapW) : 0, scaleOut = canvas.width / PW;
+      const solid = EDGE_FILLS.find((e) => e.id === cfg.edgeFill)?.hex || "#18181b";
+      ctx.fillStyle = solid; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      if (cfg.edgeFill === "blur") {
+        const bg = computePlacement(img.naturalWidth, img.naturalHeight, totalW, totalH, "cover", 1.08, 0, 0);
+        ctx.save(); ctx.filter = `blur(${Math.max(12, Math.round(outW * 0.08))}px) brightness(0.68)`;
+        ctx.drawImage(img, (bg.dx - px) * scaleOut, (bg.dy - py) * scaleOut, bg.dw * scaleOut, bg.dh * scaleOut); ctx.restore();
       }
+      const main = computePlacement(img.naturalWidth, img.naturalHeight, totalW, totalH, cfg.mode === "single" ? cfg.fitMode : "cover", cfg.mode === "single" ? cfg.zoom : 1, cfg.mode === "single" ? cfg.panX : 0, cfg.mode === "single" ? cfg.panY : 0);
+      ctx.save(); ctx.filter = filterCss;
+      ctx.drawImage(img, (main.dx - px) * scaleOut, (main.dy - py) * scaleOut, main.dw * scaleOut, main.dh * scaleOut); ctx.restore();
     }
 
-    async function loadDefaultPricing() {
-      if (!CONFIG.DEFAULT_PRICING_CSV_URL || CONFIG.DEFAULT_PRICING_CSV_URL.includes("YOUR_")) {
-        updateCustomPricingUI();
-        return;
+    function renderSplitStudio() {
+      const cfg = getActiveSplit(), isFive = cfg.count === 5, key = isFive ? "split5" : "split3";
+      document.getElementById("splitStageBadge").textContent = `CUSTOM ${cfg.count}-SPLIT`;
+      document.getElementById("splitFitIndicator").textContent = cfg.fitMode === "contain" ? "NO-CUT FIT" : "FILL PANELS";
+      document.getElementById("splitControlsTitle").textContent = `Customize ${cfg.count}-Split Poster`;
+      document.getElementById("addSplitToBagBtn").textContent = `+ Add Custom ${cfg.count}-Split Poster to Bag`;
+      document.getElementById("togglePanelNumsBtn").textContent = `# Labels: ${cfg.showNumbers ? "ON" : "OFF"}`;
+      document.getElementById("splitStageDimensions").textContent = `${cfg.count}× ${cfg.size} • ~${Math.round(cfg.count * (cfg.size === "A3" ? 29.7 : 21))} × ${cfg.size === "A3" ? 42 : 29.7} cm wall span`;
+
+      const banner = document.getElementById("splitOrientationBanner");
+      if (cfg.mode === "single" && cfg.singleImg) {
+        const w = cfg.singleImg.naturalWidth || 1, h = cfg.singleImg.naturalHeight || 1, r = w / h;
+        banner.classList.remove("hidden");
+        banner.className = `border-b-[3px] border-black px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs ${r < 1.05 ? "bg-[#FEE2E2] text-[#7F1D1D]" : r < (isFive ? 1.95 : 1.5) ? "bg-[#FEF9C3] text-black" : "bg-[#ECFCCB] text-[#14532D]"}`;
+        document.getElementById("splitOriIcon").textContent = r >= (isFive ? 1.95 : 1.5) ? "✅" : "📐";
+        document.getElementById("splitOriTitle").textContent = `${w}×${h} (${r.toFixed(2)}:1) • ${r < 1.05 ? "Portrait/Square — rotate or use No-Cut Fit" : "Landscape ready"}`;
+        document.getElementById("splitOriDesc").textContent = isFive ? "Ideal 5-Split ratio ~3.5:1" : "Ideal 3-Split ratio ~2.1:1";
+        document.getElementById("splitOriActions").innerHTML = "";
+        document.getElementById("splitOriStatusText").textContent = `${r > 1.05 ? "LANDSCAPE" : "PORTRAIT"} (${w}×${h})`;
+      } else { banner.classList.add("hidden"); document.getElementById("splitOriStatusText").textContent = "Upload a photo to switch"; }
+
+      document.querySelectorAll(".split-mode-btn").forEach((b) => b.className = `split-mode-btn brutal-btn border-2 border-black rounded-xl py-2 px-2 text-xs font-extrabold uppercase ${b.dataset.splitMode === cfg.mode ? "bg-[#FACC15] shadow-brutal-sm" : "bg-white"}`);
+      document.getElementById("splitSingleUploadBox").classList.toggle("hidden", cfg.mode !== "single");
+      document.getElementById("splitMultiUploadBox").classList.toggle("hidden", cfg.mode !== "multi");
+      document.querySelectorAll(".split-fit-btn").forEach((b) => b.className = `split-fit-btn brutal-btn border-2 border-black rounded-xl py-2 px-2 text-left ${b.dataset.fitMode === cfg.fitMode ? "bg-[#A3E635] shadow-brutal-sm" : "bg-white"}`);
+      document.querySelectorAll(".frame-btn").forEach((b) => b.className = `frame-btn px-2.5 py-1 rounded-lg border-2 border-black text-[10px] font-extrabold uppercase ${b.dataset.frame === cfg.frameStyle ? "bg-[#FACC15]" : "bg-white"}`);
+      document.getElementById("splitBackdropBtns").innerHTML = EDGE_FILLS.map((e) => `<button type="button" data-ef="${e.id}" class="px-2.5 py-1 rounded-lg border-2 border-black text-[10px] font-extrabold uppercase ${e.id === cfg.edgeFill ? "bg-black text-[#FACC15]" : "bg-white"}">${e.label}</button>`).join("");
+      document.querySelectorAll("[data-ef]").forEach((b) => b.addEventListener("click", () => { cfg.edgeFill = b.dataset.ef; renderSplitStudio(); }));
+
+      const row = document.getElementById("splitPanelsRow"); row.innerHTML = ""; row.style.gap = `${cfg.gapPx}px`;
+      const frameClass = cfg.frameStyle === "white" ? "panel-frame-white" : cfg.frameStyle === "black" ? "panel-frame-black" : "panel-frame-frameless";
+      for (let i = 0; i < cfg.count; i++) {
+        const wrap = document.createElement("div"); wrap.className = `relative flex-1 min-w-0 ${frameClass}`;
+        if (cfg.mode === "multi") { wrap.style.cursor = "pointer"; wrap.addEventListener("click", () => { cfg.activeMultiSlot = i; document.getElementById("splitMultiInput").click(); }); }
+        const cv = document.createElement("canvas"); cv.className = "block w-full h-auto"; renderPanelSlice(cv, cfg, i, cfg.count === 5 ? 210 : 300);
+        wrap.appendChild(cv);
+        if (cfg.showNumbers) { const s = document.createElement("span"); s.className = "pointer-events-none absolute top-1.5 left-1.5 bg-black/80 text-white px-1.5 py-0.5 rounded text-[9px] font-mono font-bold"; s.textContent = `P${i + 1}`; wrap.appendChild(s); }
+        row.appendChild(wrap);
       }
 
-      try {
-        const sep = CONFIG.DEFAULT_PRICING_CSV_URL.includes("?") ? "&" : "?";
-        const res = await fetch(`${CONFIG.DEFAULT_PRICING_CSV_URL}${sep}t=${Date.now()}`);
-        if (!res.ok) throw new Error("Failed to fetch Default_Pricing CSV");
+      document.getElementById("splitMultiSlotsGrid").className = `grid gap-2 ${isFive ? "grid-cols-5" : "grid-cols-3"}`;
+      document.getElementById("splitMultiSlotsGrid").innerHTML = Array.from({ length: cfg.count }, (_, i) => `<button type="button" data-slot="${i}" class="brutal-btn aspect-[3/4] border-2 border-black rounded-lg text-[10px] font-mono font-extrabold ${cfg.multiImgs[i] ? "bg-[#F4FCE3]" : "bg-[#fffdf5]"}">${cfg.multiImgs[i] ? "✓ " : "+ "}P${i + 1}</button>`).join("");
+      document.querySelectorAll("[data-slot]").forEach((b) => b.addEventListener("click", () => { cfg.activeMultiSlot = Number(b.dataset.slot); document.getElementById("splitMultiInput").click(); }));
 
-        const rows = parseCSV(await res.text());
-        rows.forEach(r => {
-          if (String(r.Active).trim().toUpperCase() !== "TRUE") return;
-          const key = String(r.Item_Key || "").trim().toUpperCase();
-          const finalPrice = Number(r.Final_Price) || calcDiscountedPrice(r.Base_Price, r.Discount_Percent);
-          if (!finalPrice) return;
+      document.getElementById("splitLayoutBtns").innerHTML = SPLIT_LAYOUTS[key].map((l) => `<button type="button" data-lay="${l.id}" class="brutal-btn border-2 border-black rounded-xl py-2 px-2 text-[11px] font-extrabold uppercase ${l.id === cfg.layout ? "bg-[#38BDF8] shadow-brutal-sm" : "bg-white"}">${l.label}</button>`).join("");
+      document.querySelectorAll("[data-lay]").forEach((b) => b.addEventListener("click", () => { cfg.layout = b.dataset.lay; renderSplitStudio(); }));
 
-          if (key.includes("3") && key.includes("A4")) state.customPricing["3"].A4 = finalPrice;
-          if (key.includes("3") && key.includes("A3")) state.customPricing["3"].A3 = finalPrice;
-          if (key.includes("5") && key.includes("A4")) state.customPricing["5"].A4 = finalPrice;
-          if (key.includes("5") && key.includes("A3")) state.customPricing["5"].A3 = finalPrice;
-        });
-      } catch (err) {
-        console.warn("Default_Pricing fetch failed, using fallback custom prices:", err);
-      } finally {
-        updateCustomPricingUI();
-      }
+      document.getElementById("splitSizeBtns").innerHTML = ["A4", "A3"].map((sz) => `<button type="button" data-sz="${sz}" class="brutal-btn border-2 border-black rounded-xl py-2 px-2 text-center ${sz === cfg.size ? "bg-[#FACC15] shadow-brutal-sm" : "bg-white"}"><div class="text-xs font-extrabold">${cfg.count}× ${sz}</div><div class="text-xs font-mono font-bold">₹${HUB_CONFIG.PRICES[`${key}_${sz}`]}</div></button>`).join("");
+      document.querySelectorAll("[data-sz]").forEach((b) => b.addEventListener("click", () => { cfg.size = b.dataset.sz; renderSplitStudio(); }));
+
+      document.getElementById("splitFilterBtns").innerHTML = FILTERS.map((f) => `<button type="button" data-flt="${f.id}" class="px-2.5 py-1 rounded-full border-2 border-black text-[10px] font-extrabold uppercase ${f.id === cfg.filterId ? "bg-black text-[#FACC15]" : "bg-white"}">${f.label}</button>`).join("");
+      document.querySelectorAll("[data-flt]").forEach((b) => b.addEventListener("click", () => { cfg.filterId = b.dataset.flt; cfg.peekOriginal = false; renderSplitStudio(); }));
+
+      document.getElementById("splitIndividualDlBtns").innerHTML = Array.from({ length: cfg.count }, (_, i) => `<button type="button" data-dl="${i}" class="brutal-btn bg-white border-2 border-black rounded-lg px-2.5 py-1 text-[10px] font-mono font-extrabold">⬇ P${i + 1}</button>`).join("");
+      document.querySelectorAll("[data-dl]").forEach((b) => b.addEventListener("click", () => downloadSplitPanel(Number(b.dataset.dl))));
+
+      const pKey = `${key}_${cfg.size}`, price = HUB_CONFIG.PRICES[pKey], meta = HUB_CONFIG.PRICING_META[pKey];
+      document.getElementById("splitFinalPriceText").textContent = `₹${price}`;
+      const badge = document.getElementById("splitDiscountBadge"), mrpEl = document.getElementById("splitMrpText");
+      if (meta && meta.discount > 0) { badge.textContent = `${meta.discount}% OFF`; badge.classList.remove("hidden"); mrpEl.textContent = `₹${meta.base}`; }
+      else { badge.classList.add("hidden"); mrpEl.textContent = `₹${HUB_CONFIG.INDIVIDUAL_MRP[cfg.size] * cfg.count}`; }
+      document.getElementById("splitZoomVal").textContent = `${Math.round(cfg.zoom * 100)}%`;
+      document.getElementById("splitGapVal").textContent = `${cfg.gapPx} px`;
     }
 
-    /* =======================================================
-       5. TAB SWITCHING (PREMADE 3 | CUSTOM 3 | CUSTOM 5)
-       ======================================================= */
-    function switchTab(tab) {
-      state.activeTab = tab;
-
-      document.querySelectorAll("#split-tabs .tab-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.tab === tab);
-      });
-
-      const premadePanel = document.getElementById("panel-premade-3");
-      const customPanel = document.getElementById("panel-custom-split");
-
-      if (tab === "premade-3") {
-        premadePanel.classList.remove("hidden");
-        customPanel.classList.add("hidden");
-      } else {
-        premadePanel.classList.add("hidden");
-        customPanel.classList.remove("hidden");
-
-        const count = tab === "custom-5" ? 5 : 3;
-        state.custom.panelCount = count;
-        document.getElementById("custom-studio-heading").textContent = `Custom ${count}-Split Studio`;
-        updateCustomPricingUI();
-        drawCustomCanvas();
-      }
+    function downloadSplitPanel(idx) {
+      const cfg = getActiveSplit();
+      if (cfg.mode === "single" ? !cfg.singleImg : !cfg.multiImgs[idx]) { showToast("Upload your photo first to export slices"); return; }
+      const off = document.createElement("canvas"); renderPanelSlice(off, cfg, idx, 1240);
+      const a = document.createElement("a"); a.download = `pnp-${cfg.count}split-${cfg.size}-P${idx + 1}.png`; a.href = off.toDataURL("image/png"); a.click();
     }
 
-    document.querySelectorAll("#split-tabs .tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-    });
-
-    /* =======================================================
-       6. CUSTOM 3-SPLIT & 5-SPLIT INTERACTIVE CANVAS STUDIO
-       ======================================================= */
-    const canvas = document.getElementById("custom-split-canvas");
-    const ctx = canvas.getContext("2d");
-
-    function updateCustomPricingUI() {
-      const countKey = String(state.custom.panelCount);
-      const pA4 = state.customPricing[countKey].A4;
-      const pA3 = state.customPricing[countKey].A3;
-
-      document.getElementById("custom-price-a4").textContent = `₹${pA4}`;
-      document.getElementById("custom-price-a3").textContent = `₹${pA3}`;
-
-      const activeTotal = state.custom.size === "A3" ? pA3 : pA4;
-      document.getElementById("custom-total-price").textContent = `₹${activeTotal}`;
+    function rotateActive(deg = 90) {
+      const c = getActiveSplit(); if (!c.singleImg) { showToast("Upload a photo first"); return; }
+      const cv = document.createElement("canvas"); cv.width = c.singleImg.height; cv.height = c.singleImg.width;
+      const ctx = cv.getContext("2d"); ctx.translate(cv.width / 2, cv.height / 2); ctx.rotate((deg * Math.PI) / 180);
+      ctx.drawImage(c.singleImg, -c.singleImg.width / 2, -c.singleImg.height / 2);
+      const im = new Image(); im.onload = () => { c.singleImg = im; c.zoom = 1; c.panX = 0; c.panY = 0; renderSplitStudio(); }; im.src = cv.toDataURL("image/png");
     }
 
-    function computePanelRects() {
-      const N = state.custom.panelCount;
-      const W = canvas.width;
-      const H = canvas.height;
-      const pad = 42;
-      const gap = N === 5 ? 14 : 20;
-
-      // Height multipliers per panel for aligned vs staggered cascade
-      let heightFactors;
-      if (state.custom.layout === "staggered") {
-        heightFactors = N === 5 ? [0.70, 0.86, 1.0, 0.86, 0.70] : [0.82, 1.0, 0.82];
-      } else {
-        heightFactors = Array(N).fill(1.0);
-      }
-
-      // Single panel aspect ratio (width / height)
-      const aspect = state.custom.orientation === "landscape" ? 1.414 : (1 / 1.414);
-
-      // Fit N panels inside available canvas area
-      const maxTotalW = W - pad * 2;
-      const maxTotalH = H - pad * 2;
-
-      let panelW = (maxTotalW - gap * (N - 1)) / N;
-      let maxPanelH = panelW / aspect;
-
-      if (maxPanelH > maxTotalH) {
-        maxPanelH = maxTotalH;
-        panelW = maxPanelH * aspect;
-      }
-
-      const totalW = N * panelW + (N - 1) * gap;
-      const startX = (W - totalW) / 2;
-      const centerY = H / 2;
-
-      const rects = [];
-      for (let i = 0; i < N; i++) {
-        const h = maxPanelH * heightFactors[i];
-        const x = startX + i * (panelW + gap);
-        const y = centerY - h / 2;
-        rects.push({ x, y, w: panelW, h });
-      }
-
-      return {
-        rects,
-        bounds: {
-          x: startX,
-          y: centerY - maxPanelH / 2,
-          w: totalW,
-          h: maxPanelH
-        }
-      };
-    }
-
-    function drawCustomCanvas() {
-      const W = canvas.width;
-      const H = canvas.height;
-      ctx.clearRect(0, 0, W, H);
-
-      // Subtle hostel wall backdrop
-      ctx.fillStyle = "#F4EFE6";
-      ctx.fillRect(0, 0, W, H);
-
-      // Subtle dot pattern on wall
-      ctx.fillStyle = "rgba(17,17,17,0.08)";
-      for (let gx = 20; gx < W; gx += 24) {
-        for (let gy = 20; gy < H; gy += 24) {
-          ctx.fillRect(gx, gy, 1.5, 1.5);
-        }
-      }
-
-      const { rects, bounds } = computePanelRects();
-
-      // Pre-compute image placement across entire bounding box
-      let imgDraw = null;
-      if (state.custom.image) {
-        const img = state.custom.image;
-        const imgRatio = img.width / img.height;
-        const boxRatio = bounds.w / bounds.h;
-
-        let drawW, drawH;
-        if (state.custom.fitMode === "nocut") {
-          // Contain full image inside wall bounds
-          if (imgRatio > boxRatio) {
-            drawW = bounds.w;
-            drawH = bounds.w / imgRatio;
-          } else {
-            drawH = bounds.h;
-            drawW = bounds.h * imgRatio;
-          }
-        } else {
-          // Cover wall bounds edge-to-edge
-          if (imgRatio > boxRatio) {
-            drawH = bounds.h;
-            drawW = bounds.h * imgRatio;
-          } else {
-            drawW = bounds.w;
-            drawH = bounds.w / imgRatio;
-          }
-        }
-
-        drawW *= state.custom.zoom;
-        drawH *= state.custom.zoom;
-
-        const drawX = bounds.x + (bounds.w - drawW) / 2 + state.custom.panX;
-        const drawY = bounds.y + (bounds.h - drawH) / 2 + state.custom.panY;
-        imgDraw = { img, drawX, drawY, drawW, drawH };
-      }
-
-      // Draw each panel
-      rects.forEach((r, idx) => {
-        // Hard brutalist shadow
-        ctx.fillStyle = "#111111";
-        ctx.fillRect(r.x + 6, r.y + 6, r.w, r.h);
-
-        // Panel background
-        ctx.fillStyle = state.custom.image && state.custom.fitMode === "nocut" ? "#141414" : "#FFFFFF";
-        ctx.fillRect(r.x, r.y, r.w, r.h);
-
-        if (imgDraw) {
-          ctx.save();
-          ctx.beginPath();
-          ctx.rect(r.x, r.y, r.w, r.h);
-          ctx.clip();
-          ctx.drawImage(imgDraw.img, imgDraw.drawX, imgDraw.drawY, imgDraw.drawW, imgDraw.drawH);
-          ctx.restore();
-        } else {
-          // Clean empty placeholder inside panels before user uploads
-          ctx.fillStyle = "#111111";
-          ctx.font = "800 18px 'Plus Jakarta Sans', sans-serif";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText(`Panel ${idx + 1}`, r.x + r.w / 2, r.y + r.h / 2 - 8);
-
-          ctx.fillStyle = "#666666";
-          ctx.font = "600 12px 'Plus Jakarta Sans', sans-serif";
-          ctx.fillText(state.custom.size, r.x + r.w / 2, r.y + r.h / 2 + 14);
-        }
-
-        // Crisp panel frame
-        ctx.strokeStyle = "#111111";
-        ctx.lineWidth = 3;
-        ctx.strokeRect(r.x, r.y, r.w, r.h);
-      });
-
-      if (!state.custom.image) {
-        ctx.fillStyle = "#111111";
-        ctx.font = "700 14px 'Plus Jakarta Sans', sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("Upload an image on the right to preview your wall panorama", W / 2, H - 16);
-      }
-    }
-
-    // File Upload Handler
-    document.getElementById("custom-image-input").addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          state.custom.image = img;
-          state.custom.fileName = file.name;
-          state.custom.zoom = 1;
-          state.custom.panX = 0;
-          state.custom.panY = 0;
-          document.getElementById("zoom-slider").value = 100;
-          document.getElementById("zoom-label").textContent = "100%";
-          document.getElementById("upload-btn-label").textContent = "Change Image";
-          document.getElementById("uploaded-file-name").textContent = `Loaded: ${file.name}`;
-          drawCustomCanvas();
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    });
-
-    // Studio Option Buttons (Orientation, Layout, Fit Mode, Size)
-    document.querySelectorAll("[data-orientation]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        state.custom.orientation = btn.dataset.orientation;
-        document.querySelectorAll("[data-orientation]").forEach(b => b.classList.toggle("active", b === btn));
-        drawCustomCanvas();
-      });
-    });
-
-    document.querySelectorAll("[data-layout]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        state.custom.layout = btn.dataset.layout;
-        document.querySelectorAll("[data-layout]").forEach(b => b.classList.toggle("active", b === btn));
-        drawCustomCanvas();
-      });
-    });
-
-    document.querySelectorAll("[data-fit]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        state.custom.fitMode = btn.dataset.fit;
-        document.querySelectorAll("[data-fit]").forEach(b => b.classList.toggle("active", b === btn));
-        drawCustomCanvas();
-      });
-    });
-
-    document.querySelectorAll("[data-size]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        state.custom.size = btn.dataset.size;
-        document.querySelectorAll("[data-size]").forEach(b => b.classList.toggle("active", b === btn));
-        updateCustomPricingUI();
-        drawCustomCanvas();
-      });
-    });
-
-    // Zoom & Reset
-    document.getElementById("zoom-slider").addEventListener("input", (e) => {
-      const val = Number(e.target.value);
-      state.custom.zoom = val / 100;
-      document.getElementById("zoom-label").textContent = `${val}%`;
-      drawCustomCanvas();
-    });
-
-    document.getElementById("reset-pan-btn").addEventListener("click", () => {
-      state.custom.zoom = 1;
-      state.custom.panX = 0;
-      state.custom.panY = 0;
-      document.getElementById("zoom-slider").value = 100;
-      document.getElementById("zoom-label").textContent = "100%";
-      drawCustomCanvas();
-    });
-
-    // Drag-to-Pan (Mouse + Touch)
-    function getPointerCoords(e) {
-      const rect = canvas.getBoundingClientRect();
-      const scaleX = canvas.width / rect.width;
-      const scaleY = canvas.height / rect.height;
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      return {
-        x: (clientX - rect.left) * scaleX,
-        y: (clientY - rect.top) * scaleY
-      };
-    }
-
-    function startDrag(e) {
-      if (!state.custom.image) return;
-      state.custom.isDragging = true;
-      canvas.classList.add("dragging");
-      const pt = getPointerCoords(e);
-      state.custom.dragStartX = pt.x - state.custom.panX;
-      state.custom.dragStartY = pt.y - state.custom.panY;
-    }
-
-    function onDrag(e) {
-      if (!state.custom.isDragging) return;
-      e.preventDefault();
-      const pt = getPointerCoords(e);
-      state.custom.panX = pt.x - state.custom.dragStartX;
-      state.custom.panY = pt.y - state.custom.dragStartY;
-      drawCustomCanvas();
-    }
-
-    function endDrag() {
-      state.custom.isDragging = false;
-      canvas.classList.remove("dragging");
-    }
-
-    canvas.addEventListener("mousedown", startDrag);
-    window.addEventListener("mousemove", onDrag);
-    window.addEventListener("mouseup", endDrag);
-
-    canvas.addEventListener("touchstart", startDrag, { passive: true });
-    canvas.addEventListener("touchmove", onDrag, { passive: false });
-    window.addEventListener("touchend", endDrag);
-
-    // Download Preview PNG
-    document.getElementById("download-preview-btn").addEventListener("click", () => {
-      if (!state.custom.image) {
-        showToast("Upload an image first to download your preview.");
-        return;
-      }
-      const link = document.createElement("a");
-      link.download = `pnp-custom-${state.custom.panelCount}split-${state.custom.size}.png`;
-      link.href = canvas.toDataURL("image/png");
-      link.click();
-    });
-
-    /* =======================================================
-       7. SHARED BAG, FREEBIE TIERS & WHATSAPP/SHEET CHECKOUT
-       ======================================================= */
-    function loadBag() {
-      try {
-        const raw = localStorage.getItem(CONFIG.BAG_STORAGE_KEY);
-        state.bag = raw ? JSON.parse(raw) : [];
-      } catch {
-        state.bag = [];
-      }
-      renderBag();
-    }
-
-    function saveBag() {
-      try {
-        localStorage.setItem(CONFIG.BAG_STORAGE_KEY, JSON.stringify(state.bag));
-      } catch (err) {
-        console.warn("LocalStorage quota warning:", err);
-      }
-      renderBag();
-    }
-
-    window.addPremadeSplitToBag = function (code) {
-      const item = state.premadeSplits.find(s => s.Code === code);
-      if (!item) return;
-
-      const size = state.selectedCardSizes[code] || "A4";
-      const base = size === "A3" ? (Number(item.A3_Price) || 189) : (Number(item.A4_Price) || 105);
-      const price = calcDiscountedPrice(base, item.Discount);
-
-      const bagId = `PREMADE_3_SPLIT_${code}_${size}`;
-      const existing = state.bag.find(b => b.id === bagId);
-
-      if (existing) {
-        existing.qty += 1;
-      } else {
-        state.bag.push({
-          id: bagId,
-          type: "PREMADE_3_SPLIT",
-          code: item.Code,
-          title: item.Title,
-          meta: `Premade 3-Split • ${size} × 3`,
-          price,
-          qty: 1
-        });
-      }
-
-      saveBag();
-      showToast(`Added "${item.Title}" (${size}) to bag!`);
-    };
-
-    document.getElementById("add-custom-split-btn").addEventListener("click", () => {
-      if (!state.custom.image) {
-        showToast("Please upload an image first.");
-        return;
-      }
-
-      const count = state.custom.panelCount;
-      const size = state.custom.size;
-      const price = state.customPricing[String(count)][size];
-      const note = document.getElementById("custom-split-note").value.trim();
-
-      state.bag.push({
-        id: `CUSTOM_${count}_SPLIT_${Date.now()}`,
-        type: `CUSTOM_${count}_SPLIT`,
-        code: `CUST-${count}S-${size}`,
-        title: note || `Custom ${count}-Split (${state.custom.fileName || "Uploaded Art"})`,
-        meta: `${count}-Split • ${size} • ${state.custom.orientation} • ${state.custom.layout} • ${state.custom.fitMode === "nocut" ? "No-Cut Fit" : "Fill"}`,
-        price,
-        qty: 1
-      });
-
-      saveBag();
-      showToast(`Custom ${count}-Split (${size}) added to bag!`);
-      openBag();
-    });
-
-    window.updateBagQty = function (index, delta) {
-      if (!state.bag[index]) return;
-      state.bag[index].qty += delta;
-      if (state.bag[index].qty <= 0) {
-        state.bag.splice(index, 1);
-      }
-      saveBag();
-    };
-
-    function getFreebieCount(subtotal) {
-      if (subtotal >= 149) return 2;
-      if (subtotal >= 99) return 1;
-      return 0;
+    function switchView(v) {
+      state.view = v;
+      document.querySelectorAll(".view-btn").forEach((b) => b.className = `view-btn brutal-btn border-[2.5px] border-black rounded-xl p-3 text-left ${b.dataset.view === v ? "bg-[#FACC15] shadow-brutal-sm" : "bg-[#fffdf5]"}`);
+      document.getElementById("librarySection").classList.toggle("hidden", v !== "library");
+      document.getElementById("splitStudioSection").classList.toggle("hidden", v === "library");
+      if (v === "library") renderLibrary(); else renderSplitStudio();
     }
 
     function renderBag() {
-      const totalItems = state.bag.reduce((sum, item) => sum + item.qty, 0);
-      const subtotal = state.bag.reduce((sum, item) => sum + item.price * item.qty, 0);
-      const freebies = getFreebieCount(subtotal);
-
-      document.getElementById("bag-count-badge").textContent = totalItems;
-      document.getElementById("bag-total-amount").textContent = `₹${subtotal}`;
-
-      // Freebie progress bar
-      const statusEl = document.getElementById("freebie-status-text");
-      const badgeEl = document.getElementById("freebie-tier-badge");
-      const barEl = document.getElementById("freebie-progress-bar");
-
-      if (subtotal >= 149) {
-        statusEl.textContent = "Max Tier Unlocked: 2 FREE A6 Posters included!";
-        badgeEl.textContent = "2 FREE A6";
-        barEl.style.width = "100%";
-      } else if (subtotal >= 99) {
-        statusEl.textContent = `1 FREE A6 unlocked! Add ₹${149 - subtotal} for 2 FREE A6`;
-        badgeEl.textContent = "1 FREE A6";
-        barEl.style.width = `${Math.min(100, (subtotal / 149) * 100)}%`;
-      } else {
-        statusEl.textContent = `Add ₹${99 - subtotal} more to unlock 1 FREE A6 Poster`;
-        badgeEl.textContent = "0 FREE";
-        barEl.style.width = `${Math.min(100, (subtotal / 149) * 100)}%`;
-      }
-
-      const listEl = document.getElementById("bag-items-list");
-      const formWrap = document.getElementById("checkout-form-wrap");
-      const checkoutBtn = document.getElementById("checkout-whatsapp-btn");
-
-      if (!state.bag.length) {
-        listEl.innerHTML = `
-          <div class="brutal-card p-6 text-center">
-            <p class="font-extrabold text-sm">Your bag is empty.</p>
-            <p class="text-xs font-semibold text-neutral-600 mt-1">
-              Add a Premade 3-Split or design a Custom Split to get started.
-            </p>
-          </div>
-        `;
-        formWrap.classList.add("hidden");
-        checkoutBtn.disabled = true;
-        return;
-      }
-
-      formWrap.classList.remove("hidden");
-      checkoutBtn.disabled = false;
-
-      listEl.innerHTML = state.bag.map((item, idx) => `
-        <div class="brutal-card p-3 flex items-start justify-between gap-3">
-          <div class="min-w-0">
-            <div class="text-sm font-extrabold leading-tight truncate">${escapeHTML(item.title)}</div>
-            <div class="text-[11px] font-semibold text-neutral-600 mt-0.5">${escapeHTML(item.meta)}</div>
-            <div class="text-xs font-extrabold mt-1">₹${item.price} × ${item.qty} = ₹${item.price * item.qty}</div>
-          </div>
-          <div class="flex items-center gap-1 shrink-0">
-            <button type="button" onclick="updateBagQty(${idx}, -1)"
-                    class="w-7 h-7 border-2 border-black bg-white font-extrabold text-xs">−</button>
-            <span class="w-6 text-center text-xs font-extrabold">${item.qty}</span>
-            <button type="button" onclick="updateBagQty(${idx}, 1)"
-                    class="w-7 h-7 border-2 border-black bg-[#FACC15] font-extrabold text-xs">+</button>
-          </div>
-        </div>
-      `).join("");
+      const total = state.bag.reduce((s, i) => s + (i.lineTotal ?? i.unitPrice * i.qty), 0);
+      const count = state.bag.reduce((s, i) => s + i.qty, 0);
+      document.getElementById("bagCountBadge").textContent = String(count);
+      document.getElementById("bagTotalText").textContent = `₹${total}`;
+      document.getElementById("bagItemsList").innerHTML = state.bag.length
+        ? state.bag.map((i, idx) => `<div class="bg-white border-2 border-black rounded-xl p-3 flex justify-between gap-2"><div><p class="text-xs font-extrabold">${escapeHtml(i.title)}</p><p class="text-[10px] text-zinc-600">${escapeHtml(i.details || "")}</p><p class="text-xs font-mono font-bold mt-0.5">Qty ${i.qty} • ₹${i.lineTotal ?? i.unitPrice * i.qty}</p></div><button type="button" data-rm="${idx}" class="text-red-600 font-extrabold text-xs">✕</button></div>`).join("")
+        : `<p class="text-center text-xs font-bold text-zinc-500 py-10">Your bag is empty.</p>`;
+      document.querySelectorAll("[data-rm]").forEach((b) => b.addEventListener("click", () => { state.bag.splice(Number(b.dataset.rm), 1); saveBag(); renderBag(); }));
+      const pct = Math.min(100, Math.round((total / 150) * 100));
+      document.getElementById("freebieProgressFill").style.width = `${pct}%`;
+      document.getElementById("freebiePercentText").textContent = `${pct}%`;
+      document.getElementById("freebieStatusText").textContent = total > 149 ? "MAX UNLOCKED: 3 FREE A6 (IN-STOCK)" : total > 99 ? `2 FREE A6 UNLOCKED! Add ₹${Math.ceil(150 - total)} for 3 FREE A6` : `Add ₹${Math.ceil(100 - total)} more (above ₹99) for 2 FREE A6 prints`;
     }
 
-    function openBag() {
-      document.getElementById("bag-overlay").classList.remove("hidden");
-    }
+    // Bindings
+    document.querySelectorAll(".view-btn").forEach((b) => b.addEventListener("click", () => switchView(b.dataset.view)));
+    document.getElementById("libSearchInput").addEventListener("input", (e) => { state.libSearch = e.target.value; renderLibrary(); });
+    document.getElementById("libWallColorSelect").addEventListener("change", (e) => { state.libWallColor = e.target.value; renderLibrary(); });
+    document.getElementById("pmCloseBtn").addEventListener("click", () => document.getElementById("premadeModal").classList.add("hidden"));
+    document.querySelectorAll(".pm-frame-btn").forEach((b) => b.addEventListener("click", () => { state.pmFrame = b.dataset.pmFrame; renderPremadeModal(); }));
+    document.querySelectorAll(".pm-size-btn").forEach((b) => b.addEventListener("click", () => { state.pmSize = b.dataset.pmSize; renderPremadeModal(); }));
+    document.getElementById("pmAddToBagBtn").addEventListener("click", () => { if (state.pmItem) { addPremadeToBag(state.pmItem, state.pmSize); document.getElementById("premadeModal").classList.add("hidden"); } });
 
-    function closeBag() {
-      document.getElementById("bag-overlay").classList.add("hidden");
-    }
+    document.querySelectorAll("[data-wall]").forEach((b) => b.addEventListener("click", () => { document.getElementById("splitWallStage").style.backgroundColor = b.dataset.wall; }));
+    document.getElementById("togglePanelNumsBtn").addEventListener("click", () => { const c = getActiveSplit(); c.showNumbers = !c.showNumbers; renderSplitStudio(); });
+    document.getElementById("splitQuickCenterBtn").addEventListener("click", () => { const c = getActiveSplit(); c.zoom = 1; c.panX = 0; c.panY = 0; renderSplitStudio(); });
+    document.getElementById("splitCompareOrigBtn").addEventListener("click", () => { const c = getActiveSplit(); c.peekOriginal = !c.peekOriginal; renderSplitStudio(); });
+    document.querySelectorAll(".split-mode-btn").forEach((b) => b.addEventListener("click", () => { getActiveSplit().mode = b.dataset.splitMode; renderSplitStudio(); }));
+    document.querySelectorAll(".split-fit-btn").forEach((b) => b.addEventListener("click", () => { const c = getActiveSplit(); c.fitMode = b.dataset.fitMode; c.zoom = 1; c.panX = 0; c.panY = 0; renderSplitStudio(); }));
+    document.querySelectorAll(".frame-btn").forEach((b) => b.addEventListener("click", () => { getActiveSplit().frameStyle = b.dataset.frame; renderSplitStudio(); }));
+    document.getElementById("splitSetLandBtn").addEventListener("click", () => { const c = getActiveSplit(); if (c.singleImg && c.singleImg.height > c.singleImg.width) rotateActive(90); else showToast("Already landscape or no image"); });
+    document.getElementById("splitSetPortBtn").addEventListener("click", () => { const c = getActiveSplit(); if (c.singleImg && c.singleImg.width > c.singleImg.height) rotateActive(90); else showToast("Already portrait or no image"); });
+    document.getElementById("splitRotate90Btn").addEventListener("click", () => rotateActive(90));
+    document.getElementById("splitSingleUploadBtn").addEventListener("click", () => document.getElementById("splitSingleInput").click());
+    document.getElementById("splitSingleInput").addEventListener("change", (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const im = new Image(); im.onload = () => { const c = getActiveSplit(); c.singleImg = im; c.zoom = 1; c.panX = 0; c.panY = 0; renderSplitStudio(); }; im.src = URL.createObjectURL(f); e.target.value = "";
+    });
+    document.getElementById("splitMultiInput").addEventListener("change", (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const im = new Image(); im.onload = () => { const c = getActiveSplit(); c.multiImgs[c.activeMultiSlot] = im; renderSplitStudio(); }; im.src = URL.createObjectURL(f); e.target.value = "";
+    });
+    document.getElementById("splitZoomSlider").addEventListener("input", (e) => { getActiveSplit().zoom = e.target.value / 100; renderSplitStudio(); });
+    document.getElementById("splitPanXSlider").addEventListener("input", (e) => { getActiveSplit().panX = e.target.value / 100; renderSplitStudio(); });
+    document.getElementById("splitPanYSlider").addEventListener("input", (e) => { getActiveSplit().panY = e.target.value / 100; renderSplitStudio(); });
+    document.getElementById("splitGapSlider").addEventListener("input", (e) => { getActiveSplit().gapPx = Number(e.target.value); renderSplitStudio(); });
+    document.getElementById("splitGapCompCheck").addEventListener("change", (e) => { getActiveSplit().gapOnPrint = e.target.checked; renderSplitStudio(); });
+    document.getElementById("splitLabelInput").addEventListener("input", (e) => { getActiveSplit().label = e.target.value; });
+    document.getElementById("splitResetBtn").addEventListener("click", () => { if (state.view === "split5") state.split5 = makeSplitState(5, "diamond"); else state.split3 = makeSplitState(3, "equal"); renderSplitStudio(); });
+    document.getElementById("downloadAllSplitsBtn").addEventListener("click", () => { const c = getActiveSplit(); for (let i = 0; i < c.count; i++) setTimeout(() => downloadSplitPanel(i), i * 240); });
 
-    document.getElementById("open-bag-btn").addEventListener("click", openBag);
-    document.getElementById("close-bag-btn").addEventListener("click", closeBag);
-    document.getElementById("bag-overlay").addEventListener("click", (e) => {
-      if (e.target.id === "bag-overlay") closeBag();
+    document.getElementById("addSplitToBagBtn").addEventListener("click", () => {
+      const c = getActiveSplit(), key = c.count === 5 ? "split5" : "split3", price = HUB_CONFIG.PRICES[`${key}_${c.size}`];
+      state.bag.push({ id: `${key}_${Date.now()}`, kind: "custom_split", title: `Custom ${c.count}-Split (${c.size}×${c.count})`, details: `${c.layout} • ${c.fitMode}${c.label ? ` • "${c.label}"` : ""}`, qty: 1, unitPrice: price, lineTotal: price, a6Count: 0, a4Count: c.size === "A4" ? c.count : 0, a3Count: c.size === "A3" ? c.count : 0 });
+      saveBag(); renderBag(); showToast(`Added Custom ${c.count}-Split (${c.size})`);
     });
 
-    // Checkout: Log to Master Sheet Webhook + Open WhatsApp
-    document.getElementById("checkout-whatsapp-btn").addEventListener("click", async () => {
-      const name = document.getElementById("cust-name").value.trim();
-      const hostel = document.getElementById("cust-hostel").value.trim();
-      const phone = document.getElementById("cust-phone").value.trim();
-      const notes = document.getElementById("cust-notes").value.trim();
+    (() => {
+      const row = document.getElementById("splitPanelsRow");
+      let drag = false, sx = 0, sy = 0, px = 0, py = 0;
+      row.addEventListener("pointerdown", (e) => { const c = getActiveSplit(); if (c.mode !== "single") return; drag = true; sx = e.clientX; sy = e.clientY; px = c.panX; py = c.panY; row.setPointerCapture?.(e.pointerId); });
+      row.addEventListener("pointermove", (e) => { if (!drag) return; const c = getActiveSplit(); c.panX = Math.max(-1, Math.min(1, px - (e.clientX - sx) / 180)); c.panY = Math.max(-1, Math.min(1, py - (e.clientY - sy) / 180)); renderSplitStudio(); });
+      row.addEventListener("pointerup", () => { drag = false; });
+      row.addEventListener("wheel", (e) => { const c = getActiveSplit(); if (c.mode !== "single") return; e.preventDefault(); c.zoom = Math.max(0.6, Math.min(2.5, c.zoom + (e.deltaY < 0 ? 0.08 : -0.08))); renderSplitStudio(); }, { passive: false });
+    })();
 
-      if (!name || !hostel || !phone) {
-        showToast("Please fill Name, Hostel & Room, and WhatsApp Phone.");
-        return;
+    document.getElementById("openBagBtn").addEventListener("click", () => document.getElementById("bagBackdrop").classList.remove("hidden"));
+    document.getElementById("closeBagBtn").addEventListener("click", () => document.getElementById("bagBackdrop").classList.add("hidden"));
+    document.getElementById("pnpToastBagBtn").addEventListener("click", () => { document.getElementById("pnpToast").classList.add("hidden"); document.getElementById("bagBackdrop").classList.remove("hidden"); });
+
+    document.getElementById("checkoutWhatsAppBtn").addEventListener("click", () => {
+      if (!state.bag.length) { showToast("Your bag is empty"); return; }
+      const name = custName.value.trim(), hostel = custHostel.value.trim(), phone = custPhone.value.trim(), notes = custNotes.value.trim();
+      if (!name || !hostel || !phone) { showToast("Fill Name, Hostel & Room, and Phone"); return; }
+      const total = state.bag.reduce((s, i) => s + (i.lineTotal ?? i.unitPrice * i.qty), 0);
+      const a6Qty = state.bag.reduce((s, i) => s + (i.a6Count || 0), 0);
+      const a4Qty = state.bag.reduce((s, i) => s + (i.a4Count || 0), 0);
+      const a3Qty = state.bag.reduce((s, i) => s + (i.a3Count || 0), 0);
+      const itemsList = state.bag.map((i, idx) => `${idx + 1}. ${i.title} ×${i.qty} - ₹${i.lineTotal ?? i.unitPrice * i.qty}`).join("\n");
+      const freebie = total > 149 ? "3 FREE A6 (In-Stock)" : total > 99 ? "2 FREE A6 (In-Stock)" : "None";
+      if (HUB_CONFIG.ORDER_API_URL.startsWith("http")) {
+        fetch(HUB_CONFIG.ORDER_API_URL, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ type: "splits_hub_order", buyerName: name, hostelRoom: hostel, phone, note: notes, itemsList: `${itemsList}\nFREEBIE: ${freebie}`, a6Qty, a4Qty, a3Qty, totalInr: total }) }).catch(() => {});
       }
+      if (!/^\d{10,15}$/.test(HUB_CONFIG.WHATSAPP_NUMBER)) { showToast("Set WHATSAPP_NUMBER in HUB_CONFIG"); return; }
+      const text = `*NEW PNP SPLITS ORDER*\nName: ${name}\nHostel: ${hostel}\nPhone: ${phone}\n${itemsList}\n*Total: ₹${total}*\nFreebie: ${freebie}`;
+      window.open(`https://wa.me/${HUB_CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, "_blank");
+    });
 
-      const subtotal = state.bag.reduce((sum, i) => sum + i.price * i.qty, 0);
-      const freebies = getFreebieCount(subtotal);
-      const orderId = "PNP-" + Date.now().toString().slice(-6);
-
-      const itemsSummary = state.bag
-        .map((i, idx) => `${idx + 1}. ${i.title} [${i.code}] (${i.meta}) x${i.qty} = ₹${i.price * i.qty}`)
-        .join("\n");
-
-      const payload = {
-        orderId,
-        source: "splits.html",
-        name,
-        hostel,
-        phone,
-        notes,
-        freebies: `${freebies} Free A6 Poster(s)`,
-        total: subtotal,
-        itemsSummary,
-        items: state.bag
-      };
-
-      // Log order to Google Sheets via Apps Script webhook
-      if (CONFIG.APPS_SCRIPT_WEBHOOK_URL) {
-        try {
-          fetch(CONFIG.APPS_SCRIPT_WEBHOOK_URL, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
+    (async function boot() {
+      renderBag();
+      try {
+        if (HUB_CONFIG.DEFAULT_PRICING_CSV_URL.startsWith("http")) {
+          const rows = parseCsv(await (await fetch(HUB_CONFIG.DEFAULT_PRICING_CSV_URL)).text());
+          rows.forEach((r) => {
+            const k = (r.Item_Key || "").trim();
+            if (!k || String(r.Active || "TRUE").toUpperCase() === "FALSE") return;
+            const base = Number(r.Base_Price) || 0, disc = Number(r.Discount_Percent) || 0, fin = Number(r.Final_Price) || Math.round(base * (1 - disc / 100));
+            if (fin > 0) { HUB_CONFIG.PRICES[k] = fin; HUB_CONFIG.PRICING_META[k] = { base, discount: disc, final: fin }; }
           });
-        } catch (err) {
-          console.warn("Apps Script log failed:", err);
         }
+        if (HUB_CONFIG.SPLITS_CATALOG_CSV_URL.startsWith("http")) {
+          const rows = parseCsv(await (await fetch(HUB_CONFIG.SPLITS_CATALOG_CSV_URL)).text());
+          state.catalog = rows
+            .filter((r) => String(r.Active || "").toUpperCase() === "TRUE" && String(r.Split_Type || "3-Split").includes("3") && (r.Image_URLs || "").trim())
+            .map((r) => ({
+              code: (r.Code || "S3-000").trim(), splitType: "3-Split", title: (r.Title || "3-Split Panorama").trim(),
+              category: (r.Category || "Featured").trim(), layout: String(r.Layout_Style || "equal").toLowerCase().includes("stagger") ? "staggered" : "equal",
+              imageMode: String(r.Image_Mode || "PANORAMA").toUpperCase() === "SEPARATE" ? "SEPARATE" : "PANORAMA",
+              images: String(r.Image_URLs || "").split("|").map((u) => u.trim()).filter(Boolean),
+              fitPosition: (r.Fit_Position || "50% 50%").trim(),
+              a4Override: Number(r.A4_Price) > 0 ? Math.round(Number(r.A4_Price)) : null,
+              a3Override: Number(r.A3_Price) > 0 ? Math.round(Number(r.A3_Price)) : null,
+              discount: Math.max(0, Math.min(90, Number(r.Discount) || 0)),
+            }));
+        }
+        document.getElementById("sheetSyncBadge").textContent = "LIVE SHEET";
+      } catch (_) {
+        document.getElementById("sheetSyncBadge").textContent = "OFFLINE";
       }
-
-      // Build WhatsApp message
-      const hasCustom = state.bag.some(i => String(i.type).startsWith("CUSTOM_"));
-      const waText = [
-        `*New pnp Order (${orderId})*`,
-        `Name: ${name}`,
-        `Hostel/Room: ${hostel}`,
-        `Phone: ${phone}`,
-        ``,
-        `*Items:*`,
-        itemsSummary,
-        ``,
-        `Freebies: ${freebies} Free A6 Poster(s)`,
-        `*Total Payable: ₹${subtotal}*`,
-        notes ? `Notes: ${notes}` : "",
-        hasCustom ? `\n(Sending my high-res image for the custom split right below!)` : ""
-      ].filter(Boolean).join("\n");
-
-      const waNum = CONFIG.WHATSAPP_NUMBER.replace(/\D/g, "");
-      if (!waNum) {
-        showToast("Set WHATSAPP_NUMBER inside CONFIG first!");
-        return;
-      }
-
-      window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(waText)}`, "_blank");
-    });
-
-    /* =======================================================
-       8. INITIALIZE PAGE
-       ======================================================= */
-    document.addEventListener("DOMContentLoaded", () => {
-      loadBag();
-      loadSplitsCatalog();   // Immediately renders skeletons -> fetches live Splits_Catalog CSV
-      loadDefaultPricing();  // Syncs live Custom 3-Split & 5-Split prices
-      drawCustomCanvas();    // Prepares interactive custom studio canvas
-    });
+      state.loadedCatalog = true;
+      document.getElementById("pillPriceSplit3").textContent = `FROM ₹${HUB_CONFIG.PRICES.split3_A4}`;
+      document.getElementById("pillPriceSplit5").textContent = `FROM ₹${HUB_CONFIG.PRICES.split5_A4}`;
+      document.getElementById("pillLibCount").textContent = `${state.catalog.length} READY`;
+      renderLibrary();
+    })();
   </script>
 </body>
 </html>
