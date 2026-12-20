@@ -490,12 +490,12 @@
   </div>
 
   <script>
-    const SPOTIFY_CONFIG = {
-      ORDER_API_URL: "https://script.google.com/macros/s/AKfycbyebAbXXpMYhPzo-juTI3SN22uEuVQyfI-q2SdyuLCSYPMjI_SxENbelNYVIU5-fasyFA/exec",
+   const SPOTIFY_CONFIG = {
+      ORDER_API_URL: "https://script.google.com/macros/s/AKfycbymYRFI05U8uD4cMwTqpTj8NnmqJVHPhvjLUAoy5YW60cFZ5b0A04w7nNfCzd5j5cQn/exec",
       WHATSAPP_NUMBER: "918384835221",
-      SPOTIFY_CATALOG_CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTHQnWr7q_o1L3HKboBqqgC7_rVEZaEZGI4RaqpUyF_6x9Q5AZ-yZLiyEuorLFblOsHQnYPxt_Eq1zj/pub?gid=4&single=true&output=csv",
-      DEFAULT_PRICING_CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTHQnWr7q_o1L3HKboBqqgC7_rVEZaEZGI4RaqpUyF_6x9Q5AZ-yZLiyEuorLFblOsHQnYPxt_Eq1zj/pub?gid=1&single=true&output=csv",
-      PRICES: { spotify_1: 35, spotify_2: 65, spotify_3: 105 },
+      SPOTIFY_CATALOG_CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTgb2sWQLvimf7AiYrVNu0ibLbvaSwwtnJaXzNaOcK4exsG5s0Qus-iw-6rrD8TRJLGu93sxeMT8jHV/pub?gid=6&single=true&output=csv",
+      DEFAULT_PRICING_CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTgb2sWQLvimf7AiYrVNu0ibLbvaSwwtnJaXzNaOcK4exsG5s0Qus-iw-6rrD8TRJLGu93sxeMT8jHV/pub?gid=0&single=true&output=csv",
+      PRICES: { spotify_1: 39, spotify_2: 69, spotify_3: 105 },
       PRICING_META: {},
     };
 
@@ -953,24 +953,30 @@
           rows.forEach((r) => {
             const k = (r.Item_Key || "").trim();
             if (!k || String(r.Active || "TRUE").toUpperCase() === "FALSE") return;
-            const base = Number(r.Base_Price) || 0, disc = Number(r.Discount_Percent) || 0, fin = Number(r.Final_Price) || Math.round(base * (1 - disc / 100));
+            const base = Number(r.Base_Price) || 0, disc = Number(r.Discount_Pct || r.Discount_Percent) || 0, fin = Number(r.Final_Price) || Math.round(base * (1 - disc / 100));
             if (fin > 0) { SPOTIFY_CONFIG.PRICES[k] = fin; SPOTIFY_CONFIG.PRICING_META[k] = { base, discount: disc, final: fin }; }
           });
         }
         if (SPOTIFY_CONFIG.SPOTIFY_CATALOG_CSV_URL.startsWith("http")) {
           const rows = parseCsv(await (await fetch(SPOTIFY_CONFIG.SPOTIFY_CATALOG_CSV_URL)).text());
           state.catalog = rows
-            .filter((r) => String(r.Active || "").toUpperCase() === "TRUE" && (r.Title || "").trim())
-            .map((r) => ({
-              code: (r.Code || "SP-001").trim(),
-              title: (r.Title || "").trim(),
-              artist: (r.Artist || "").trim(),
-              category: (r.Category || "Featured").trim(),
-              spotifyUrl: (r.Spotify_URL || "").trim(),
-              coverUrl: (r.Cover_URL || "").trim(),
-              themeHex: (r.Theme_Hex || "#FFFFFF").trim(),
-              price: Number(r.Price) > 0 ? Math.round(Number(r.Price)) : SPOTIFY_CONFIG.PRICES.spotify_1,
-            }));
+            .filter((r) => String(r.Active || "").toUpperCase() === "TRUE" && (r.Song_Title || r.Title || "").trim())
+            .map((r) => {
+              const baseP = Number(r.Price_Override || r.Price) > 0
+                ? Math.round(Number(r.Price_Override || r.Price))
+                : SPOTIFY_CONFIG.PRICES.spotify_1;
+              const disc = Math.max(0, Math.min(90, Number(r.Discount) || 0));
+              return {
+                code: (r.Code || "SP-001").trim(),
+                title: (r.Song_Title || r.Title || "").trim(),
+                artist: (r.Artist || "").trim(),
+                category: (r.Category || "Featured").trim(),
+                spotifyUrl: (r.Spotify_Link || r.Spotify_URL || "").trim(),
+                coverUrl: (r.Image_URL || r.Cover_URL || "").trim(),
+                themeHex: (r.Theme_Hex || "#FFFFFF").trim(),
+                price: disc > 0 ? Math.round(baseP * (1 - disc / 100)) : baseP,
+              };
+            });
         }
         document.getElementById("sheetSyncBadge").textContent = "LIVE SHEET";
       } catch (_) {
