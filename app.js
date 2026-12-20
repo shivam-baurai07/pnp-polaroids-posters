@@ -6,8 +6,8 @@ const CONFIG = {
   BRAND_NAME: "pnp (Posters N Polaroids)",
   WHATSAPP_NUMBER: "918384835221",
   CATALOG_CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTgb2sWQLvimf7AiYrVNu0ibLbvaSwwtnJaXzNaOcK4exsG5s0Qus-iw-6rrD8TRJLGu93sxeMT8jHV/pub?gid=4&single=true&output=csv",
-  CUSTOM_API_URL: "https://script.google.com/macros/s/AKfycbykfksRoqXRW1VzdG0k-9VhC32EmI7BS4DjTJ069HKTpfz0RxPu2MvxCpJRe4SBaQfk/exec",
-  ORDER_API_URL: "https://script.google.com/macros/s/AKfycbykfksRoqXRW1VzdG0k-9VhC32EmI7BS4DjTJ069HKTpfz0RxPu2MvxCpJRe4SBaQfk/exec",
+  CUSTOM_API_URL: "https://script.google.com/macros/s/AKfycbymYRFI05U8uD4cMwTqpTj8NnmqJVHPhvjLUAoy5YW60cFZ5b0A04w7nNfCzd5j5cQn/exec",
+  ORDER_API_URL: "https://script.google.com/macros/s/AKfycbymYRFI05U8uD4cMwTqpTj8NnmqJVHPhvjLUAoy5YW60cFZ5b0A04w7nNfCzd5j5cQn/exec",
 };
 
 // ============================================================
