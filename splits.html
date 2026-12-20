@@ -450,12 +450,12 @@
   </div>
 
   <script>
-    const HUB_CONFIG = {
-      ORDER_API_URL: "https://script.google.com/macros/s/AKfycbyebAbXXpMYhPzo-juTI3SN22uEuVQyfI-q2SdyuLCSYPMjI_SxENbelNYVIU5-fasyFA/exec",
+   const HUB_CONFIG = {
+      ORDER_API_URL: "https://script.google.com/macros/s/AKfycbymYRFI05U8uD4cMwTqpTj8NnmqJVHPhvjLUAoy5YW60cFZ5b0A04w7nNfCzd5j5cQn/exec",
       WHATSAPP_NUMBER: "918384835221",
-      SPLITS_CATALOG_CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTHQnWr7q_o1L3HKboBqqgC7_rVEZaEZGI4RaqpUyF_6x9Q5AZ-yZLiyEuorLFblOsHQnYPxt_Eq1zj/pub?gid=0&single=true&output=csv",
-      DEFAULT_PRICING_CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTHQnWr7q_o1L3HKboBqqgC7_rVEZaEZGI4RaqpUyF_6x9Q5AZ-yZLiyEuorLFblOsHQnYPxt_Eq1zj/pub?gid=1&single=true&output=csvE",
-      PRICES: { split3_A4: 105, split3_A3: 179, split5_A4: 159, split5_A3: 279 },
+      SPLITS_CATALOG_CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTgb2sWQLvimf7AiYrVNu0ibLbvaSwwtnJaXzNaOcK4exsG5s0Qus-iw-6rrD8TRJLGu93sxeMT8jHV/pub?gid=5&single=true&output=csv",
+      DEFAULT_PRICING_CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTgb2sWQLvimf7AiYrVNu0ibLbvaSwwtnJaXzNaOcK4exsG5s0Qus-iw-6rrD8TRJLGu93sxeMT8jHV/pub?gid=0&single=true&output=csv",
+      PRICES: { split3_A4: 109, split3_A3: 179, split5_A4: 189, split5_A3: 319 },
       PRICING_META: {},
       INDIVIDUAL_MRP: { A4: 39, A3: 69 },
     };
@@ -838,7 +838,7 @@
           rows.forEach((r) => {
             const k = (r.Item_Key || "").trim();
             if (!k || String(r.Active || "TRUE").toUpperCase() === "FALSE") return;
-            const base = Number(r.Base_Price) || 0, disc = Number(r.Discount_Percent) || 0, fin = Number(r.Final_Price) || Math.round(base * (1 - disc / 100));
+            const base = Number(r.Base_Price) || 0, disc = Number(r.Discount_Pct || r.Discount_Percent) || 0, fin = Number(r.Final_Price) || Math.round(base * (1 - disc / 100));
             if (fin > 0) { HUB_CONFIG.PRICES[k] = fin; HUB_CONFIG.PRICING_META[k] = { base, discount: disc, final: fin }; }
           });
         }
