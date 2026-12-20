@@ -13,14 +13,7 @@ const CONFIG = {
 // ============================================================
 // FALLBACK SAMPLE CATALOG (Shown only if CSV URL isn't set yet)
 // ============================================================
-const DEMO_CATALOG = [
-  { Code: "MM-001", Title: "Arctic Monkeys", Category: "Music & Minimalist", Tags: "arctic monkeys am band", Image_URL: "../02_Web_Thumbnails/MM-001_Arctic_Monkeys.jpg", A6_Stock: 5, A4_Stock: 0, A3_Stock: 0, A6_Price: 15, A4_Price: 39, A3_Price: 69, Discount: 0, Active: true },
-  { Code: "AN-001", Title: "Berserk 1", Category: "Anime And Manga", Tags: "anime manga berserk guts", Image_URL: "../02_Web_Thumbnails/AN-001_Berserk_1.jpg", A6_Stock: 3, A4_Stock: 0, A3_Stock: 0, A6_Price: 15, A4_Price: 39, A3_Price: 69, Discount: 0, Active: true },
-  { Code: "SF-001", Title: "Spider Man 1", Category: "Sci-Fi & Fantasy", Tags: "spider man marvel comic", Image_URL: "../02_Web_Thumbnails/SF-001_Spider_Man.jpg", A6_Stock: 4, A4_Stock: 0, A3_Stock: 0, A6_Price: 15, A4_Price: 39, A3_Price: 69, Discount: 0, Active: true },
-  { Code: "BW-001", Title: "Jab We Met", Category: "Bollywood & Movies", Tags: "bollywood movie retro", Image_URL: "../02_Web_Thumbnails/BW-001_Jab_We_Met.jpg", A6_Stock: 0, A4_Stock: 0, A3_Stock: 0, A6_Price: 15, A4_Price: 39, A3_Price: 69, Discount: 0, Active: true },
-  { Code: "MH-001", Title: "Mr Madafaka", Category: "Memes & Hostel", Tags: "memes hostel funny", Image_URL: "../02_Web_Thumbnails/MH-001_Mr_Madafaka.jpg", A6_Stock: 0, A4_Stock: 0, A3_Stock: 0, A6_Price: 15, A4_Price: 39, A3_Price: 69, Discount: 0, Active: true },
-  { Code: "SS-001", Title: "Friends 1", Category: "Series & Sitcoms", Tags: "friends sitcom tv show", Image_URL: "../02_Web_Thumbnails/SS-001_Friends_1.jpg", A6_Stock: 0, A4_Stock: 0, A3_Stock: 0, A6_Price: 15, A4_Price: 39, A3_Price: 69, Discount: 0, Active: true },
-];
+
 
 // ============================================================
 // 7 WALL PACK LAYOUT DEFINITIONS (Synced live with Wall_Packs_Pricing)
@@ -362,9 +355,11 @@ async function loadCatalog() {
     !CONFIG.CATALOG_CSV_URL.includes("PASTE_YOUR");
 
   if (!isConfigured) {
-    allPosters = DEMO_CATALOG;
-    modeBadge.textContent = "DEMO MODE";
-    modeBadge.className = "px-2 py-0.5 rounded-md bg-[#FACC15] border-2 border-black text-[10px]";
+    allPosters = [];
+    if (modeBadge) {
+      modeBadge.textContent = "NOT LINKED";
+      modeBadge.className = "px-2 py-0.5 rounded-md bg-[#FACC15] border-2 border-black text-[10px]";
+    }
     finishCatalogInit();
     return;
   }
@@ -374,14 +369,18 @@ async function loadCatalog() {
     if (!res.ok) throw new Error("Failed to fetch catalog CSV");
     const csvText = await res.text();
     const parsed = parseCSV(csvText).filter((p) => p.Code && p.Active);
-    allPosters = parsed.length ? parsed : DEMO_CATALOG;
-    modeBadge.textContent = "🟢 LIVE";
-    modeBadge.className = "px-2 py-0.5 rounded-md bg-[#A3E635] border-2 border-black text-[10px]";
+    allPosters = parsed;
+    if (modeBadge) {
+      modeBadge.textContent = parsed.length ? "🟢 LIVE" : "EMPTY";
+      modeBadge.className = "px-2 py-0.5 rounded-md bg-[#A3E635] border-2 border-black text-[10px]";
+    }
   } catch (err) {
-    console.warn("Catalog fetch failed, falling back to DEMO:", err);
-    allPosters = DEMO_CATALOG;
-    modeBadge.textContent = "OFFLINE DEMO";
-    modeBadge.className = "px-2 py-0.5 rounded-md bg-[#FB923C] border-2 border-black text-[10px]";
+    console.warn("Catalog fetch failed:", err);
+    allPosters = [];
+    if (modeBadge) {
+      modeBadge.textContent = "OFFLINE";
+      modeBadge.className = "px-2 py-0.5 rounded-md bg-[#FB923C] border-2 border-black text-[10px]";
+    }
   }
   finishCatalogInit();
 }
@@ -909,120 +908,139 @@ function addActiveWallPackToBag() {
     title: studioPlacements[s.id]?.Title || "Empty Slot",
   }));
 
-  wallPackCart.push({
+  const counts = design.slots.reduce(
+    (acc, s) => {
+      if (s.size === "A6") acc.a6 += 1;
+      if (s.size === "A4") acc.a4 += 1;
+      if (s.size === "A3") acc.a3 += 1;
+      return acc;
+    },
+    { a6: 0, a4: 0, a3: 0 }
+  );
+
+  window.PnpBag.add({
     uid: "WP-" + Date.now(),
+    kind: "wall_pack",
     packId: design.packId,
-    name: design.name,
-    price: design.price,
-    placedCount,
-    totalSlots: design.slots.length,
+    title: design.name,
+    details: `${placedCount}/${design.slots.length} slots filled`,
+    unitPrice: design.price,
+    lineTotal: design.price,
+    qty: 1,
+    a6Count: counts.a6,
+    a4Count: counts.a4,
+    a3Count: counts.a3,
     placements,
   });
 
-  syncCartUI();
   closeWallBuilder();
   document.getElementById("cartDrawerBackdrop").classList.remove("hidden");
 }
 
-// ============================================================
-// CART & WHATSAPP CHECKOUT
-// ============================================================
 function addPosterToCart(code, size, unitPrice) {
   const poster = allPosters.find((p) => p.Code === code);
   if (!poster) return;
-  const existing = cart.find((item) => item.code === code && item.size === size);
-  if (existing) {
-    existing.qty += 1;
-  } else {
-    cart.push({ code, title: poster.Title, size, unitPrice, qty: 1, image: poster.Image_URL });
-  }
-  syncCartUI();
+  window.PnpBag.add({
+    kind: "poster",
+    mergeKey: `poster_${code}_${size}`,
+    code,
+    title: poster.Title,
+    size,
+    unitPrice,
+    qty: 1,
+    image: poster.Image_URL,
+    a6Count: size === "A6" ? 1 : 0,
+    a4Count: size === "A4" ? 1 : 0,
+    a3Count: size === "A3" ? 1 : 0,
+  });
 }
 
 function updateCartQty(code, size, delta) {
-  const item = cart.find((i) => i.code === code && i.size === size);
-  if (!item) return;
-  item.qty += delta;
-  if (item.qty <= 0) cart = cart.filter((i) => !(i.code === code && i.size === size));
-  syncCartUI();
+  const items = window.PnpBag.read();
+  const idx = items.findIndex((i) => i.kind === "poster" && i.code === code && i.size === size);
+  if (idx === -1) return;
+  const nextQty = (items[idx].qty || 1) + delta;
+  if (nextQty <= 0) {
+    items.splice(idx, 1);
+  } else {
+    const prevQty = items[idx].qty || 1;
+    const ratio = nextQty / prevQty;
+    items[idx].qty = nextQty;
+    items[idx].lineTotal = nextQty * items[idx].unitPrice;
+    items[idx].a6Count = Math.round((items[idx].a6Count || 0) * ratio);
+    items[idx].a4Count = Math.round((items[idx].a4Count || 0) * ratio);
+    items[idx].a3Count = Math.round((items[idx].a3Count || 0) * ratio);
+  }
+  window.PnpBag.write(items);
 }
 
 function removeWallPackFromCart(uid) {
-  wallPackCart = wallPackCart.filter((w) => w.uid !== uid);
-  syncCartUI();
+  const items = window.PnpBag.read().filter((i) => i.uid !== uid);
+  window.PnpBag.write(items);
 }
 
 function syncCartUI() {
-  const totalCount = cart.reduce((sum, i) => sum + i.qty, 0) + wallPackCart.length;
-  const totalPrice =
-    cart.reduce((sum, i) => sum + i.qty * i.unitPrice, 0) +
-    wallPackCart.reduce((sum, w) => sum + w.price, 0);
+  const items = window.PnpBag.read();
+  const { count, total } = window.PnpBag.totals();
 
-  document.getElementById("cartCountBadge").textContent = totalCount;
-  document.getElementById("cartTotalText").textContent = `₹${totalPrice}`;
+  document.getElementById("cartCountBadge").textContent = count;
+  document.getElementById("cartTotalText").textContent = `₹${total}`;
 
   const list = document.getElementById("cartItemsList");
-  if (!totalCount) {
+  if (!items.length) {
     list.innerHTML = `<p class="text-center text-xs font-bold text-zinc-500 py-10">Your bag is empty. Add posters or customize a Wall Pack!</p>`;
     return;
   }
 
-  const posterRows = cart
-    .map(
-      (i) => `
-    <div class="bg-white border-2 border-black rounded-xl p-2.5 flex items-center gap-3 shadow-brutal-sm">
-      <img src="${escapeAttr(i.image)}" class="w-12 h-16 object-cover rounded-md border border-black shrink-0" />
-      <div class="flex-1 min-w-0">
-        <p class="text-[10px] font-mono font-bold text-zinc-500">${escapeHtml(i.code)} • ${i.size}</p>
-        <p class="text-xs font-extrabold truncate">${escapeHtml(i.title)}</p>
-        <p class="text-xs font-mono font-bold">₹${i.unitPrice * i.qty}</p>
-      </div>
-      <div class="flex items-center gap-1.5">
-        <button onclick="updateCartQty('${escapeAttr(i.code)}','${i.size}',-1)" class="w-6 h-6 border-2 border-black rounded font-extrabold text-xs">-</button>
-        <span class="text-xs font-mono font-bold w-4 text-center">${i.qty}</span>
-        <button onclick="updateCartQty('${escapeAttr(i.code)}','${i.size}',1)" class="w-6 h-6 border-2 border-black rounded font-extrabold text-xs">+</button>
-      </div>
-    </div>`
-    )
-    .join("");
-
-  const wallRows = wallPackCart
-    .map(
-      (w) => `
-    <div class="bg-[#FEFCE8] border-2 border-black rounded-xl p-3 space-y-1.5 shadow-brutal-sm">
-      <div class="flex items-start justify-between gap-2">
-        <div>
-          <span class="bg-black text-[#FACC15] px-1.5 py-0.5 rounded text-[9px] font-mono font-bold uppercase">WALL PACK</span>
-          <p class="text-xs font-extrabold mt-0.5">${escapeHtml(w.name)}</p>
-          <p class="text-[10px] font-semibold text-zinc-600">${w.placedCount}/${w.totalSlots} slots filled</p>
+  list.innerHTML = items
+    .map((i, idx) => {
+      if (i.kind === "poster") {
+        return `
+        <div class="bg-white border-2 border-black rounded-xl p-2.5 flex items-center gap-3 shadow-brutal-sm">
+          <img src="${escapeAttr(i.image || "")}" class="w-12 h-16 object-cover rounded-md border border-black shrink-0" />
+          <div class="flex-1 min-w-0">
+            <p class="text-[10px] font-mono font-bold text-zinc-500">${escapeHtml(i.code || "")} • ${escapeHtml(i.size || "")}</p>
+            <p class="text-xs font-extrabold truncate">${escapeHtml(i.title)}</p>
+            <p class="text-xs font-mono font-bold">₹${i.lineTotal ?? i.unitPrice * i.qty}</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="updateCartQty('${escapeAttr(i.code)}','${escapeAttr(i.size)}',-1)" class="w-6 h-6 border-2 border-black rounded font-extrabold text-xs">-</button>
+            <span class="text-xs font-mono font-bold w-4 text-center">${i.qty}</span>
+            <button onclick="updateCartQty('${escapeAttr(i.code)}','${escapeAttr(i.size)}',1)" class="w-6 h-6 border-2 border-black rounded font-extrabold text-xs">+</button>
+          </div>
+        </div>`;
+      }
+      return `
+      <div class="bg-[#FEFCE8] border-2 border-black rounded-xl p-3 flex items-start justify-between gap-2 shadow-brutal-sm">
+        <div class="min-w-0">
+          <span class="bg-black text-[#FACC15] px-1.5 py-0.5 rounded text-[9px] font-mono font-bold uppercase">${escapeHtml(i.kind || "PACK")}</span>
+          <p class="text-xs font-extrabold mt-0.5 truncate">${escapeHtml(i.title)}</p>
+          <p class="text-[10px] font-semibold text-zinc-600">${escapeHtml(i.details || "")}</p>
+          ${i.driveFolderUrl ? `<a href="${escapeAttr(i.driveFolderUrl)}" target="_blank" class="text-[10px] underline font-bold text-[#3B1605]">Drive Photos</a>` : ""}
         </div>
-        <div class="text-right">
-          <p class="text-sm font-mono font-extrabold">₹${w.price}</p>
-          <button onclick="removeWallPackFromCart('${w.uid}')" class="text-[10px] font-bold text-red-600 underline">Remove</button>
+        <div class="text-right shrink-0">
+          <p class="text-sm font-mono font-extrabold">₹${i.lineTotal ?? i.unitPrice * i.qty}</p>
+          <button onclick="window.PnpBag.remove(${idx})" class="text-[10px] font-bold text-red-600 underline">Remove</button>
         </div>
-      </div>
-    </div>`
-    )
+      </div>`;
+    })
     .join("");
-
-  list.innerHTML = wallRows + posterRows;
 }
 
+window.addEventListener("pnp:bag-updated", syncCartUI);
+
 function checkoutOnWhatsApp() {
-  if (!cart.length && !wallPackCart.length) {
-    alert("Your bag is empty.");
-    return;
-  }
   const name = document.getElementById("custName").value.trim();
   const hostel = document.getElementById("custHostel").value.trim();
   const phone = document.getElementById("custPhone").value.trim();
   const notes = document.getElementById("custNotes").value.trim();
-
   if (!name || !hostel || !phone) {
     alert("Please fill in your Name, Hostel & Room No., and Phone Number.");
     return;
   }
-
+  const res = window.PnpBag.checkout({ name, hostel, phone, notes });
+  if (!res.ok && res.reason === "empty") alert("Your bag is empty.");
+}
   const totalPrice =
     cart.reduce((sum, i) => sum + i.qty * i.unitPrice, 0) +
     wallPackCart.reduce((sum, w) => sum + w.price, 0);
