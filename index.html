@@ -95,77 +95,25 @@
         radial-gradient(rgba(0, 0, 0, 0.04) 1px, transparent 0);
       background-size: 100% 100%, 16px 16px;
     }
-    /* =========================================================
-   MOBILE POLISH: SLEEK FILTER BAR + LAPTOP-GRADE VISUALS
-   ========================================================= */
-html, body {
-    overflow-x: hidden;
-}
-
-@media (max-width: 768px) {
-    /* 1. Keep top header/navbar slim instead of bulky */
-    header, .navbar, .sticky-header {
-        padding: 8px 10px !important;
-    }
-
-    /* 2. Turn category pills into a compact, swipeable 1-row strip */
-    .category-filters {
-        display: flex !important;
-        flex-wrap: nowrap !important;
-        overflow-x: auto !important;
-        -webkit-overflow-scrolling: touch;
-        gap: 6px !important;
-        padding: 4px 2px 8px 2px !important;
-        scrollbar-width: none; /* Firefox */
-    }
-    .category-filters::-webkit-scrollbar {
-        display: none; /* Chrome / Safari */
-    }
-
-    /* 3. Smaller pill buttons with crisp Neo-Brutalist shadow */
-    .category-filters .filter-btn,
-    .filter-btn {
-        flex: 0 0 auto !important;
-        white-space: nowrap !important;
-        font-size: 11px !important;
-        line-height: 1.2 !important;
-        padding: 5px 10px !important;
-        border-width: 2px !important;
-        box-shadow: 2px 2px 0px #000000 !important;
-    }
-
-    .category-filters .filter-btn.active,
-    .filter-btn.active {
-        box-shadow: 1px 1px 0px #000000 !important;
-        transform: translate(1px, 1px);
-    }
-
-    /* 4. Compact the category/sort dropdown next to pills */
-    select, .sort-select, #categorySelect {
-        font-size: 11px !important;
-        padding: 5px 10px !important;
-        height: 30px !important;
-        border-width: 2px !important;
-        box-shadow: 2px 2px 0px #000000 !important;
-    }
-
-    /* 5. Keep poster grid crisp (2 balanced columns like laptop cards) */
-    #poster-grid, .poster-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        gap: 10px !important;
-        padding: 10px !important;
-    }
-
-    .poster-card {
-        border-width: 2px !important;
-        box-shadow: 3px 3px 0px #000000 !important;
-    }
-
-    .poster-card img {
-        width: 100%;
-        height: auto;
-        display: block;
-    }
+   @media (max-width: 768px) {
+  #categoryFilters {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    gap: 6px !important;
+    padding: 4px 2px 8px 2px !important;
+    scrollbar-width: none;
+  }
+  #categoryFilters::-webkit-scrollbar {
+    display: none;
+  }
+  #categoryFilters .brutal-btn {
+    flex: 0 0 auto !important;
+    font-size: 11px !important;
+    padding: 4px 10px !important;
+    border-width: 2px !important;
+  }
 }
   </style>
 </head>
