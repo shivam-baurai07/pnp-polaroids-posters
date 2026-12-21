@@ -9,6 +9,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
   <style>
+    html, body {
+      overflow-x: hidden;
+    }
     body {
       font-family: "Plus Jakarta Sans", system-ui, sans-serif;
       background-color: #fffdf5;
@@ -26,6 +29,16 @@
     .wall-plaster {
       background-image: radial-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 0);
       background-size: 16px 16px;
+    }
+
+    /* Hide scrollbar cleanly for mobile horizontal strips */
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
     }
 
     /* Dedicated Neo-Brutalist Scrollbar for the Poster Box */
@@ -95,120 +108,123 @@
         radial-gradient(rgba(0, 0, 0, 0.04) 1px, transparent 0);
       background-size: 100% 100%, 16px 16px;
     }
-   @media (max-width: 768px) {
-  #categoryFilters {
-    display: flex !important;
-    flex-wrap: nowrap !important;
-    overflow-x: auto !important;
-    -webkit-overflow-scrolling: touch;
-    gap: 6px !important;
-    padding: 4px 2px 8px 2px !important;
-    scrollbar-width: none;
-  }
-  #categoryFilters::-webkit-scrollbar {
-    display: none;
-  }
-  #categoryFilters .brutal-btn {
-    flex: 0 0 auto !important;
-    font-size: 11px !important;
-    padding: 4px 10px !important;
-    border-width: 2px !important;
-  }
-}
+
+    /* Compact Mobile Visual Polish (Keeps Laptop Aesthetic Without Bulk) */
+    @media (max-width: 767px) {
+      #categoryFilters {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        gap: 6px !important;
+        padding: 2px 2px 6px 2px !important;
+      }
+      #categoryFilters .brutal-btn {
+        flex: 0 0 auto !important;
+        font-size: 11px !important;
+        line-height: 1.2 !important;
+        padding: 4px 10px !important;
+        border-width: 2px !important;
+        box-shadow: 2px 2px 0px #000000 !important;
+      }
+      #posterGrid article {
+        border-width: 2px;
+        box-shadow: 3px 3px 0px #000000;
+      }
+    }
   </style>
 </head>
 <body class="text-black min-h-screen flex flex-col">
 
   <!-- Top Announcement Bar -->
-  <div class="bg-[#3B1605] text-[#F7CFA0] border-b-2 border-black text-[11px] sm:text-xs font-extrabold tracking-wider uppercase py-1.5 px-4 text-center">
+  <div class="bg-[#3B1605] text-[#F7CFA0] border-b-2 border-black text-[10px] sm:text-xs font-extrabold tracking-wider uppercase py-1 sm:py-1.5 px-2.5 sm:px-4 text-center leading-snug">
     ⚡ HOSTEL ROOM DELIVERIES • ORDERS ABOVE ₹99: 2 FREE A6 • ABOVE ₹149: 3 FREE A6 (IN-STOCK) ⚡
   </div>
 
   <!-- Sticky Header -->
   <header class="relative md:sticky md:top-0 z-40 bg-[#fffdf5]/95 backdrop-blur border-b-[3px] border-black">
-    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-3 space-y-3">
+    <div class="max-w-7xl mx-auto px-2.5 sm:px-5 py-2 sm:py-3 space-y-2 sm:space-y-3">
 
       <!-- Top Row: Mocha Ember Logo + Navigation + Search + Bag -->
-      <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
 
-        <!-- Finalized Mocha Ember Tilt Logo -->
-        <a href="./index.html" class="brutal-btn flex w-full justify-center sm:inline-flex sm:w-auto sm:justify-start items-center gap-3 bg-[#3B1605] text-[#F7CFA0] px-3.5 py-2.5 rounded-xl border-2 border-black shadow-brutal-sm select-none shrink-0">
-          <div class="w-8 h-9 bg-[#F7CFA0] rounded-[2px] p-[3px] pb-[8px] -rotate-6 shrink-0 flex items-center justify-center">
-            <div class="w-full h-full bg-[#3B1605] p-[3px] flex items-center justify-center">
+        <!-- Finalized Mocha Ember Tilt Logo (Compact on Mobile, Full on Desktop) -->
+        <a href="./index.html" class="brutal-btn inline-flex items-center gap-2 sm:gap-3 bg-[#3B1605] text-[#F7CFA0] px-2.5 py-1.5 sm:px-3.5 sm:py-2.5 rounded-xl border-2 border-black shadow-brutal-sm select-none shrink-0">
+          <div class="w-6 h-7 sm:w-8 sm:h-9 bg-[#F7CFA0] rounded-[2px] p-[2px] pb-[6px] sm:p-[3px] sm:pb-[8px] -rotate-6 shrink-0 flex items-center justify-center">
+            <div class="w-full h-full bg-[#3B1605] p-[2px] sm:p-[3px] flex items-center justify-center">
               <div class="w-full h-full bg-[#6E3F24]"></div>
             </div>
           </div>
-          <span class="font-serif-brand text-2xl sm:text-3xl font-black tracking-tight leading-none -mt-0.5">pnp</span>
-          <div class="w-[3px] h-7 sm:h-8 bg-[#EA580C] shrink-0"></div>
-          <div class="flex flex-col text-[8.5px] sm:text-[9.5px] font-bold tracking-[0.14em] leading-[1.2] uppercase">
+          <span class="font-serif-brand text-xl sm:text-3xl font-black tracking-tight leading-none -mt-0.5">pnp</span>
+          <div class="w-[2.5px] sm:w-[3px] h-6 sm:h-8 bg-[#EA580C] shrink-0"></div>
+          <div class="flex flex-col text-[7.5px] sm:text-[9.5px] font-bold tracking-[0.12em] sm:tracking-[0.14em] leading-[1.15] uppercase">
             <span>POSTERS</span>
             <span>N</span>
             <span>POLAROIDS</span>
           </div>
         </a>
 
-        <!-- Top Navigation (Posters, Wall Packs, Polaroids & Photo Strips) -->
-        <nav class="flex flex-wrap items-center gap-2">
+        <!-- Search + Cart Button (Right beside Logo on Mobile via flex order, Right side on Desktop) -->
+        <div class="order-2 md:order-3 flex items-center gap-1.5 sm:gap-2 flex-1 sm:flex-initial justify-end min-w-[160px]">
+          <div class="relative flex-1 sm:w-56 lg:w-60">
+            <input id="searchInput" type="text" placeholder="Search posters, code..."
+              class="w-full bg-white border-2 border-black rounded-xl px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm font-semibold shadow-brutal-sm focus:outline-none focus:ring-2 focus:ring-[#EA580C]" />
+          </div>
+          <button id="openCartBtn" type="button"
+            class="relative brutal-btn inline-flex items-center gap-1.5 sm:gap-2 bg-[#A3E635] border-2 border-black rounded-xl px-2.5 sm:px-3.5 py-1 sm:py-1.5 text-xs sm:text-sm font-extrabold shadow-brutal-sm shrink-0">
+            <span>🛍 <span class="hidden xs:inline sm:inline">BAG</span></span>
+            <span id="cartCountBadge" class="bg-black text-white px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-mono">0</span>
+          </button>
+        </div>
+
+        <!-- Top Navigation (Sleek Single-Row Swipeable Strip on Mobile, Wrapped on Desktop) -->
+        <nav class="order-3 md:order-2 w-full md:w-auto flex flex-nowrap md:flex-wrap items-center gap-1.5 sm:gap-2 overflow-x-auto md:overflow-visible no-scrollbar py-0.5">
           <a href="#postersSection"
-            class="brutal-btn px-3 py-1.5 rounded-lg border-2 border-black shadow-brutal-sm text-xs font-extrabold uppercase bg-[#FACC15] text-black">
+            class="brutal-btn whitespace-nowrap shrink-0 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg border-2 border-black shadow-brutal-sm text-[11px] sm:text-xs font-extrabold uppercase bg-[#FACC15] text-black">
             Posters
           </a>
           <a href="#wallPacksSection"
-            class="brutal-btn px-3 py-1.5 rounded-lg border-2 border-black shadow-brutal-sm text-xs font-extrabold uppercase bg-white hover:bg-[#38BDF8]">
+            class="brutal-btn whitespace-nowrap shrink-0 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg border-2 border-black shadow-brutal-sm text-[11px] sm:text-xs font-extrabold uppercase bg-white hover:bg-[#38BDF8]">
             Wall Packs
           </a>
           <a href="./polaroids.html"
-            class="brutal-btn px-3 py-1.5 rounded-lg border-2 border-black shadow-brutal-sm text-xs font-extrabold uppercase bg-white hover:bg-[#FF4DA6] hover:text-white">
-            Polaroids (3.5×4.2")
+            class="brutal-btn whitespace-nowrap shrink-0 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg border-2 border-black shadow-brutal-sm text-[11px] sm:text-xs font-extrabold uppercase bg-white hover:bg-[#FF4DA6] hover:text-white">
+            Polaroids
           </a>
-         <a href="./photostrips.html"
-            class="brutal-btn px-3 py-1.5 rounded-lg border-2 border-black shadow-brutal-sm text-xs font-extrabold uppercase bg-white hover:bg-[#A3E635]">
+          <a href="./photostrips.html"
+            class="brutal-btn whitespace-nowrap shrink-0 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg border-2 border-black shadow-brutal-sm text-[11px] sm:text-xs font-extrabold uppercase bg-white hover:bg-[#A3E635]">
             Photo Strips
           </a>
-         <a href="./splits.html"
-            class="brutal-btn px-3 py-1.5 rounded-lg border-2 border-black shadow-brutal-sm text-xs font-extrabold uppercase bg-white hover:bg-[#38BDF8]">
+          <a href="./splits.html"
+            class="brutal-btn whitespace-nowrap shrink-0 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg border-2 border-black shadow-brutal-sm text-[11px] sm:text-xs font-extrabold uppercase bg-white hover:bg-[#38BDF8]">
             Splits
           </a>
           <a href="./spotify.html"
-            class="brutal-btn px-3 py-1.5 rounded-lg border-2 border-black shadow-brutal-sm text-xs font-extrabold uppercase bg-white hover:bg-[#1DB954]">
+            class="brutal-btn whitespace-nowrap shrink-0 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg border-2 border-black shadow-brutal-sm text-[11px] sm:text-xs font-extrabold uppercase bg-white hover:bg-[#1DB954]">
             Spotify Cards
           </a>
         </nav>
-
-        <!-- Search + Cart Button -->
-        <div class="flex items-center gap-2 w-full sm:w-auto flex-1 sm:flex-initial justify-end">
-          <div class="relative flex-1 sm:w-60">
-            <input id="searchInput" type="text" placeholder="Search anime, bands, code..."
-              class="w-full bg-white border-2 border-black rounded-xl px-3 py-1.5 text-xs sm:text-sm font-semibold shadow-brutal-sm focus:outline-none focus:ring-2 focus:ring-[#EA580C]" />
-          </div>
-          <button id="openCartBtn" type="button"
-            class="relative brutal-btn inline-flex items-center gap-2 bg-[#A3E635] border-2 border-black rounded-xl px-3.5 py-1.5 text-xs sm:text-sm font-extrabold shadow-brutal-sm shrink-0">
-            <span>🛍 BAG</span>
-            <span id="cartCountBadge" class="bg-black text-white px-2 py-0.5 rounded-full text-[11px] font-mono">0</span>
-          </button>
-        </div>
       </div>
 
       <!-- Status Row -->
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-black/15">
-        <p class="text-xs font-extrabold uppercase tracking-wider text-black flex items-center gap-1.5">
-          UPGRADE YOUR HOSTEL WALLS <span>⭐</span><span>🎟️</span><span>⚡</span><span>🔥</span>
+      <div class="flex items-center justify-between gap-2 pt-1 border-t border-black/15">
+        <p class="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-black flex items-center gap-1 truncate">
+          UPGRADE YOUR HOSTEL WALLS <span>⭐</span><span>⚡</span><span>🔥</span>
         </p>
-        <div class="flex items-center gap-2 text-[11px] font-mono font-bold">
-          <span id="resultCount" class="text-zinc-700">Loading catalog...</span>
-          <span id="dataModeBadge" class="px-2 py-0.5 rounded-md bg-white border-2 border-black text-[10px]">SYNCING</span>
+        <div class="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] font-mono font-bold shrink-0">
+          <span id="resultCount" class="text-zinc-700">Loading...</span>
+          <span id="dataModeBadge" class="px-1.5 sm:px-2 py-0.5 rounded-md bg-white border-2 border-black text-[9px] sm:text-[10px]">SYNCING</span>
         </div>
       </div>
 
-      <!-- Wrapping Category Pills + Synced Dropdown (No Clipping) -->
-      <div class="flex flex-wrap items-center gap-2 pb-1">
-        <div id="categoryFilters" class="hidden md:flex flex-wrap items-center gap-2 flex-1">
+      <!-- Sleek Single-Row Category Pills on Mobile, Wrapping Pills + Dropdown on Desktop -->
+      <div class="flex items-center gap-2 pb-0.5">
+        <div id="categoryFilters" class="flex flex-nowrap md:flex-wrap items-center gap-1.5 md:gap-2 flex-1 overflow-x-auto md:overflow-visible no-scrollbar">
           <!-- Populated dynamically by app.js -->
         </div>
 
         <select id="categoryDropdown"
           aria-label="Filter by category"
-          class="w-full md:w-auto bg-white border-2 border-black rounded-full px-4 py-2 md:py-1.5 text-xs font-extrabold uppercase shadow-brutal-sm cursor-pointer shrink-0">
+          class="hidden md:block bg-white border-2 border-black rounded-full px-4 py-1.5 text-xs font-extrabold uppercase shadow-brutal-sm cursor-pointer shrink-0">
           <option value="All">ALL CATEGORIES</option>
         </select>
       </div>
@@ -217,7 +233,7 @@
   </header>
 
   <!-- Main Content: 1. Posters (Own Scrollbar) -> 2. Curated Wall Packs -> 3. Polaroids & Photo Strips -->
-  <main class="max-w-7xl mx-auto w-full px-3 sm:px-5 py-6 space-y-12 flex-1">
+  <main class="max-w-7xl mx-auto w-full px-2.5 sm:px-5 py-4 sm:py-6 space-y-8 sm:space-y-12 flex-1">
 
     <!-- ================= 1. INDIVIDUAL POSTERS (DEDICATED SCROLL BOX) ================= -->
     <section id="postersSection" class="space-y-3 scroll-mt-44">
@@ -226,7 +242,7 @@
           <span class="inline-block bg-[#3B1605] text-[#F7CFA0] border-2 border-black px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase">
             300 GSM MATTE / GLOSSY PRINTS
           </span>
-          <h1 class="text-2xl sm:text-3xl font-extrabold mt-1">Browse Posters</h1>
+          <h1 class="text-xl sm:text-3xl font-extrabold mt-1">Browse Posters</h1>
           <p class="text-xs sm:text-sm font-semibold text-zinc-700">
             Tap any poster to preview it full-size on a wall, or tap A6 (₹15), A4 (₹39), or A3 (₹69) to add directly.
           </p>
@@ -234,21 +250,21 @@
 
         <div class="flex flex-wrap items-center gap-2">
           <button id="togglePosterBoxBtn" onclick="togglePosterScrollBox()" type="button"
-            class="brutal-btn bg-[#FACC15] border-2 border-black rounded-lg px-3 py-1.5 text-xs font-extrabold uppercase shadow-brutal-sm">
+            class="brutal-btn bg-[#FACC15] border-2 border-black rounded-lg px-2.5 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-extrabold uppercase shadow-brutal-sm">
             ⤢ Expand Full Grid
           </button>
           <button onclick="resetFilters()" type="button"
-            class="brutal-btn bg-white border-2 border-black rounded-lg px-3 py-1.5 text-xs font-extrabold uppercase shadow-brutal-sm">
+            class="brutal-btn bg-white border-2 border-black rounded-lg px-2.5 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-extrabold uppercase shadow-brutal-sm">
             Reset Filters
           </button>
         </div>
       </div>
 
       <!-- Bounded Scrollable Poster Container -->
-      <div class="bg-[#fffdf5] border-[3px] border-black rounded-2xl shadow-brutal overflow-hidden">
+      <div class="bg-[#fffdf5] border-[2.5px] sm:border-[3px] border-black rounded-2xl shadow-brutal overflow-hidden">
         <div id="posterScrollContainer"
-          class="poster-scroll-box max-h-[68vh] sm:max-h-[74vh] overflow-y-auto p-3 sm:p-4">
-          <div id="posterGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+          class="poster-scroll-box max-h-[68vh] sm:max-h-[74vh] overflow-y-auto p-2.5 sm:p-4">
+          <div id="posterGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4">
             <!-- Neo-Brutalist Skeleton Cards (auto-replaced when app.js loads) -->
             <div class="animate-pulse bg-white border-2 border-black rounded-xl p-2 shadow-brutal-sm space-y-2">
               <div class="aspect-[2/3] bg-zinc-200 border-2 border-black rounded-lg"></div>
@@ -274,8 +290,8 @@
         </div>
 
         <!-- Bottom Hint Strip -->
-        <div class="bg-[#F5EFE6] border-t-2 border-black px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold">
-          <span class="text-zinc-700">↕ Scroll inside the box above • Tap any poster to preview on wall</span>
+        <div class="bg-[#F5EFE6] border-t-2 border-black px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-[10px] sm:text-[11px] font-bold">
+          <span class="text-zinc-700">↕ Scroll inside the box • Tap any poster to preview on wall</span>
           <a href="#wallPacksSection" class="text-[#3B1605] hover:text-[#EA580C] underline uppercase font-extrabold">
             Skip to 7 Curated Wall Packs ↓
           </a>
@@ -287,20 +303,20 @@
     <section id="wallPacksSection" class="space-y-4 scroll-mt-44">
       <div class="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <span class="inline-block bg-[#FACC15] border-2 border-black px-2.5 py-0.5 rounded-md text-[11px] font-mono font-bold uppercase">
+          <span class="inline-block bg-[#FACC15] border-2 border-black px-2.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-mono font-bold uppercase">
             INTERACTIVE WALL STUDIO
           </span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">7 Curated Wall Designs</h2>
+          <h2 class="text-xl sm:text-3xl font-extrabold mt-1">7 Curated Wall Designs</h2>
           <p class="text-xs sm:text-sm font-semibold text-zinc-700">
-            Pick a ready hostel wall layout, place any posters from the catalog onto the wall, and save up to ₹400.
+            Pick a ready hostel wall layout, search &amp; auto-fill your favorite theme, and save up to ₹400.
           </p>
         </div>
-        <span id="wallPricingBadge" class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-lg bg-white border-2 border-black">
+        <span id="wallPricingBadge" class="text-[10px] sm:text-[11px] font-mono font-bold px-2.5 py-1 rounded-lg bg-white border-2 border-black">
           LIVE WALL PRICES
         </span>
       </div>
 
-      <div id="wallPacksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div id="wallPacksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
         <!-- Populated dynamically by app.js -->
       </div>
     </section>
@@ -308,96 +324,97 @@
     <!-- ================= 3. POLAROIDS & PHOTO STRIPS SHOWCASE ================= -->
     <section id="polaroidsStripsSection" class="space-y-4 scroll-mt-44">
       <div>
-        <span class="inline-block bg-[#FF4DA6] text-white border-2 border-black px-2.5 py-0.5 rounded-md text-[11px] font-mono font-bold uppercase">
+        <span class="inline-block bg-[#FF4DA6] text-white border-2 border-black px-2.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-mono font-bold uppercase">
           PRINT YOUR OWN MEMORIES
         </span>
-        <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">Custom Polaroids &amp; Photobooth Strips</h2>
+        <h2 class="text-xl sm:text-3xl font-extrabold mt-1">Custom Polaroids &amp; Photobooth Strips</h2>
         <p class="text-xs sm:text-sm font-semibold text-zinc-700">
           Upload photos straight from your phone or laptop — preview your wall layout live and order via WhatsApp.
         </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         <!-- Polaroids Card -->
         <a href="./polaroids.html"
-          class="brutal-btn flex flex-col justify-between gap-4 bg-[#FFF0F6] border-[3px] border-black rounded-2xl p-5 shadow-brutal hover:-translate-y-0.5">
+          class="brutal-btn flex flex-col justify-between gap-4 bg-[#FFF0F6] border-[2.5px] sm:border-[3px] border-black rounded-2xl p-4 sm:p-5 shadow-brutal hover:-translate-y-0.5">
           <div class="space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <span class="inline-block bg-[#FF4DA6] text-white border-2 border-black px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase">
+              <span class="inline-block bg-[#FF4DA6] text-white border-2 border-black px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase">
                 3.5 × 4.2" (8.9 × 10.7 CM)
               </span>
               <span class="text-xs font-mono font-extrabold text-[#3B1605]">FROM ₹109</span>
             </div>
-            <h3 class="text-xl font-extrabold">Custom Polaroid Packs</h3>
+            <h3 class="text-lg sm:text-xl font-extrabold">Custom Polaroid Packs</h3>
             <p class="text-xs sm:text-sm font-semibold text-zinc-700">
               Vintage white-border prints in 3 hostel layouts: <strong>String Wall (10 for ₹109)</strong>, <strong>Heart Wall (20 for ₹199)</strong>, and <strong>Mega Collage (50 for ₹419)</strong>.
             </p>
           </div>
           <div class="flex items-center justify-between pt-3 border-t-2 border-black/15">
             <span class="text-[11px] font-mono font-bold text-zinc-600">Bulk upload all photos at once</span>
-            <span class="bg-black text-[#FACC15] px-4 py-2 rounded-xl text-xs font-extrabold uppercase">Build Polaroids →</span>
+            <span class="bg-black text-[#FACC15] px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs font-extrabold uppercase shrink-0">Build Polaroids →</span>
           </div>
         </a>
 
         <!-- Photo Strips Card -->
         <a href="./photostrips.html"
-          class="brutal-btn flex flex-col justify-between gap-4 bg-[#F4FCE3] border-[3px] border-black rounded-2xl p-5 shadow-brutal hover:-translate-y-0.5">
+          class="brutal-btn flex flex-col justify-between gap-4 bg-[#F4FCE3] border-[2.5px] sm:border-[3px] border-black rounded-2xl p-4 sm:p-5 shadow-brutal hover:-translate-y-0.5">
           <div class="space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <span class="inline-block bg-[#A3E635] text-black border-2 border-black px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase">
+              <span class="inline-block bg-[#A3E635] text-black border-2 border-black px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase">
                 4.9 × 18.9 CM • 3 PHOTOS/STRIP
               </span>
               <span class="text-xs font-mono font-extrabold text-[#3B1605]">FROM ₹75</span>
             </div>
-            <h3 class="text-xl font-extrabold">Custom Photobooth Strips</h3>
+            <h3 class="text-lg sm:text-xl font-extrabold">Custom Photobooth Strips</h3>
             <p class="text-xs sm:text-sm font-semibold text-zinc-700">
               Classic vertical strips for mirrors, bookmarks, and gifting: <strong>3 Strips (₹75)</strong>, <strong>6 Strips (₹130)</strong>, and <strong>12 Strips (₹219)</strong>.
             </p>
           </div>
           <div class="flex items-center justify-between pt-3 border-t-2 border-black/15">
             <span class="text-[11px] font-mono font-bold text-zinc-600">Auto-fills 3 photos per strip</span>
-            <span class="bg-black text-[#A3E635] px-4 py-2 rounded-xl text-xs font-extrabold uppercase">Build Strips →</span>
+            <span class="bg-black text-[#A3E635] px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs font-extrabold uppercase shrink-0">Build Strips →</span>
           </div>
         </a>
+
         <!-- Splits Card -->
         <a href="./splits.html"
-          class="brutal-btn flex flex-col justify-between gap-4 bg-[#E0F2FE] border-[3px] border-black rounded-2xl p-5 shadow-brutal hover:-translate-y-0.5">
+          class="brutal-btn flex flex-col justify-between gap-4 bg-[#E0F2FE] border-[2.5px] sm:border-[3px] border-black rounded-2xl p-4 sm:p-5 shadow-brutal hover:-translate-y-0.5">
           <div class="space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <span class="inline-block bg-[#38BDF8] text-black border-2 border-black px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase">
+              <span class="inline-block bg-[#38BDF8] text-black border-2 border-black px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase">
                 3-SPLIT • 5-SPLIT
               </span>
               <span class="text-xs font-mono font-extrabold text-[#3B1605]">FROM ₹105</span>
             </div>
-            <h3 class="text-xl font-extrabold">Split Wall Posters</h3>
+            <h3 class="text-lg sm:text-xl font-extrabold">Split Wall Posters</h3>
             <p class="text-xs sm:text-sm font-semibold text-zinc-700">
               Premade <strong>3-Split panoramas</strong> plus custom <strong>3-Split &amp; 5-Split</strong> wall sets with No-Cut Fit.
             </p>
           </div>
           <div class="flex items-center justify-between pt-3 border-t-2 border-black/15">
             <span class="text-[11px] font-mono font-bold text-zinc-600">Live wall preview</span>
-            <span class="bg-black text-[#38BDF8] px-4 py-2 rounded-xl text-xs font-extrabold uppercase">Open Splits →</span>
+            <span class="bg-black text-[#38BDF8] px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs font-extrabold uppercase shrink-0">Open Splits →</span>
           </div>
         </a>
 
         <!-- Spotify Cards Card -->
         <a href="./spotify.html"
-          class="brutal-btn flex flex-col justify-between gap-4 bg-[#ECFCCB] border-[3px] border-black rounded-2xl p-5 shadow-brutal hover:-translate-y-0.5">
+          class="brutal-btn flex flex-col justify-between gap-4 bg-[#ECFCCB] border-[2.5px] sm:border-[3px] border-black rounded-2xl p-4 sm:p-5 shadow-brutal hover:-translate-y-0.5">
           <div class="space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <span class="inline-block bg-[#1DB954] text-black border-2 border-black px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase">
+              <span class="inline-block bg-[#1DB954] text-black border-2 border-black px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase">
                 A6 LAMINATED
               </span>
               <span class="text-xs font-mono font-extrabold text-[#3B1605]">FROM ₹35</span>
             </div>
-            <h3 class="text-xl font-extrabold">Laminated Spotify Cards</h3>
+            <h3 class="text-lg sm:text-xl font-extrabold">Laminated Spotify Cards</h3>
             <p class="text-xs sm:text-sm font-semibold text-zinc-700">
               Waterproof heat-laminated <strong>A6 song cards</strong> — pick a premade track or build your own scannable code.
             </p>
           </div>
           <div class="flex items-center justify-between pt-3 border-t-2 border-black/15">
             <span class="text-[11px] font-mono font-bold text-zinc-600">3D gloss preview</span>
-            <span class="bg-black text-[#1DB954] px-4 py-2 rounded-xl text-xs font-extrabold uppercase">Open Spotify →</span>
+            <span class="bg-black text-[#1DB954] px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs font-extrabold uppercase shrink-0">Open Spotify →</span>
           </div>
         </a>
       </div>
@@ -409,7 +426,7 @@
   <footer class="border-t-[3px] border-black bg-[#3B1605] text-[#F7CFA0] py-5 px-4 mt-10">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs font-bold">
       <span>pnp — Posters N Polaroids • Campus Wall Studio</span>
-      <div class="flex items-center gap-4">
+      <div class="flex flex-wrap items-center gap-4">
         <a href="./index.html" class="hover:underline">Posters</a>
         <a href="./polaroids.html" class="hover:underline">Polaroids</a>
         <a href="./photostrips.html" class="hover:underline">Photo Strips</a>
@@ -439,7 +456,7 @@
 
       <!-- Wall Preview Stage (Zero Cropping — Full Natural Fit) -->
       <div id="pwWallStage"
-        class="pnp-wall-stage relative w-full min-h-[300px] sm:min-h-[390px] flex flex-col items-center justify-center px-5 pt-12 pb-6 sm:p-8 border-b-[3px] border-black transition-colors duration-200"
+        class="pnp-wall-stage relative w-full min-h-[280px] sm:min-h-[390px] flex flex-col items-center justify-center px-5 pt-12 pb-6 sm:p-8 border-b-[3px] border-black transition-colors duration-200"
         style="background-color: #d8cfc2;">
 
         <!-- Wall Color Swatches -->
@@ -476,31 +493,31 @@
   </div>
 
   <!-- ================= WALL STUDIO MODAL ================= -->
-  <div id="wallStudioModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm p-2 sm:p-4 flex items-center justify-center">
-    <div class="bg-[#fffdf5] border-[3px] border-black rounded-2xl shadow-brutal w-full max-w-[1380px] h-[94vh] flex flex-col overflow-hidden">
+  <div id="wallStudioModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm p-1.5 sm:p-4 flex items-center justify-center">
+    <div class="bg-[#fffdf5] border-[3px] border-black rounded-2xl shadow-brutal w-full max-w-[1380px] h-[95vh] sm:h-[94vh] flex flex-col overflow-hidden">
 
       <!-- Modal Header -->
-      <div class="bg-[#FACC15] border-b-[3px] border-black px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="bg-black text-[#FACC15] px-2 py-0.5 rounded-md text-[11px] font-mono font-bold uppercase">WALL STUDIO</span>
-          <h3 id="studioTitle" class="text-sm sm:text-lg font-extrabold uppercase">Wall Pack</h3>
-          <span id="studioSpecBadge" class="bg-white border-2 border-black px-2 py-0.5 rounded-md text-[11px] font-mono font-bold"></span>
+      <div class="bg-[#FACC15] border-b-[3px] border-black px-3 sm:px-4 py-2 sm:py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
+          <span class="bg-black text-[#FACC15] px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-mono font-bold uppercase">WALL STUDIO</span>
+          <h3 id="studioTitle" class="text-sm sm:text-lg font-extrabold uppercase truncate">Wall Pack</h3>
+          <span id="studioSpecBadge" class="hidden sm:inline-block bg-white border-2 border-black px-2 py-0.5 rounded-md text-[11px] font-mono font-bold"></span>
         </div>
-        <div class="flex items-center gap-2">
-          <span id="studioSaveBadge" class="bg-[#A3E635] border-2 border-black px-2.5 py-0.5 rounded-md text-xs font-mono font-extrabold"></span>
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <span id="studioSaveBadge" class="bg-[#A3E635] border-2 border-black px-2 py-0.5 rounded-md text-[10px] sm:text-xs font-mono font-extrabold"></span>
           <button onclick="closeWallBuilder()" type="button"
-            class="brutal-btn bg-white border-2 border-black rounded-lg px-3 py-1 text-xs font-extrabold uppercase">
+            class="brutal-btn bg-white border-2 border-black rounded-lg px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-extrabold uppercase">
             ✕ CLOSE
           </button>
         </div>
       </div>
 
       <!-- Pack Switcher + Controls Toolbar -->
-      <div class="bg-white border-b-2 border-black px-3 py-2 space-y-1.5 shrink-0">
-        <div id="studioPackTabs" class="flex flex-nowrap overflow-x-auto md:flex-wrap md:overflow-visible items-center gap-1.5 pb-1"></div>
+      <div class="bg-white border-b-2 border-black px-2.5 sm:px-3 py-1.5 sm:py-2 space-y-1.5 shrink-0">
+        <div id="studioPackTabs" class="flex flex-nowrap overflow-x-auto md:flex-wrap md:overflow-visible no-scrollbar items-center gap-1.5 pb-0.5"></div>
         <div class="flex flex-col md:flex-row md:flex-wrap md:items-center justify-between gap-1.5">
-          <div id="studioAutofillBar" class="flex flex-nowrap overflow-x-auto md:flex-wrap md:overflow-visible items-center gap-1.5 pb-1"></div>
-          <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+          <div id="studioAutofillBar" class="flex flex-nowrap overflow-x-auto md:flex-wrap md:overflow-visible no-scrollbar items-center gap-1.5 pb-0.5"></div>
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] font-bold">
             <div class="flex items-center gap-1 bg-zinc-100 border-2 border-black rounded-full px-2 py-0.5">
               <span>WALL:</span>
               <button onclick="setWallBg('#cfc6b9')" class="w-4 h-4 rounded-full border border-black bg-[#cfc6b9]" title="Plaster"></button>
@@ -508,6 +525,10 @@
               <button onclick="setWallBg('#f3e8ff')" class="w-4 h-4 rounded-full border border-black bg-[#f3e8ff]" title="Soft Lavender"></button>
               <button onclick="setWallBg('#1f2937')" class="w-4 h-4 rounded-full border border-black bg-[#1f2937]" title="Dark Wall"></button>
             </div>
+            <button onclick="shuffleStudioWall()" type="button"
+              class="border-2 border-black rounded-full px-2.5 py-0.5 bg-[#FEFCE8] hover:bg-[#FACC15]">
+              🔀 SHUFFLE
+            </button>
             <button id="toggleLabelsBtn" onclick="toggleStudioLabels()" type="button"
               class="border-2 border-black rounded-full px-2.5 py-0.5 bg-white hover:bg-black hover:text-white">
               LABELS: ON
@@ -524,7 +545,7 @@
       <div class="flex-1 min-h-0 flex flex-col md:flex-row overflow-y-auto md:overflow-hidden">
 
         <!-- Left: Interactive Wall Canvas -->
-        <div id="studioCanvasWrap" class="w-full md:flex-1 min-w-0 min-h-[220px] md:min-h-[260px] wall-plaster bg-[#cfc6b9] p-3 md:p-4 flex items-center justify-center shrink-0 md:shrink overflow-auto">
+        <div id="studioCanvasWrap" class="w-full md:flex-1 min-w-0 min-h-[210px] sm:min-h-[260px] wall-plaster bg-[#cfc6b9] p-2.5 sm:p-4 flex items-center justify-center shrink-0 md:shrink overflow-auto">
           <div id="studioCanvas" class="relative w-full max-w-[720px] max-h-full"></div>
         </div>
 
@@ -533,14 +554,29 @@
           class="w-full md:w-[360px] lg:w-[400px] min-h-[380px] md:min-h-0 md:h-auto shrink-0 flex flex-col border-t-[3px] md:border-t-0 md:border-l-[3px] border-black bg-white transition-all duration-150">
           <!-- Active Slot Banner -->
           <div class="bg-black text-white px-3 py-2 shrink-0">
-            <p class="text-[10px] font-mono uppercase text-[#FACC15] font-bold">Tap a poster to place</p>
+            <p class="text-[10px] font-mono uppercase text-[#FACC15] font-bold">Tap a poster or search to auto-fill</p>
             <p id="studioActiveSlotLabel" class="text-xs font-extrabold truncate">Select any spot on the wall</p>
           </div>
 
-          <!-- Search + Category Dropdown + Expand Button -->
+          <!-- Search + 1-Tap Search Auto-Fill + Category Dropdown -->
           <div class="p-2.5 border-b-2 border-black space-y-2 shrink-0 bg-[#fffdf5]">
-            <input id="studioSearchInput" type="text" placeholder="Search listed posters..."
-              class="w-full bg-white border-2 border-black rounded-lg px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#EA580C]" />
+            <div class="flex items-center gap-1.5">
+              <input id="studioSearchInput" type="text" placeholder="Search name (Dexter, Virat, Anime, F1...)"
+                class="flex-1 min-w-0 bg-white border-2 border-black rounded-lg px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#EA580C]" />
+              <button id="studioClearSearchBtn" type="button" onclick="clearStudioSearch()"
+                class="hidden brutal-btn border-2 border-black rounded-lg px-2 py-1.5 text-xs font-extrabold bg-zinc-100 hover:bg-black hover:text-white shrink-0" title="Clear search">
+                ✕
+              </button>
+            </div>
+
+            <!-- Live Match Count + Auto-Fill Wall with Search Button -->
+            <div class="flex items-center justify-between gap-2">
+              <span id="studioMatchCount" class="text-[10px] font-mono font-bold text-zinc-600 truncate">Showing all posters</span>
+              <button id="studioAutoFillSearchBtn" type="button" onclick="autoFillStudioFromSearch()"
+                class="brutal-btn border-2 border-black rounded-lg px-2.5 py-1 text-[10px] font-extrabold uppercase bg-[#A3E635] hover:bg-[#FACC15] text-black shadow-brutal-sm shrink-0 disabled:opacity-40 disabled:cursor-not-allowed">
+                ⚡ Auto-Fill Wall
+              </button>
+            </div>
 
             <div class="flex items-center gap-2">
               <select id="studioCategoryFilter"
@@ -548,7 +584,7 @@
                 <option value="All">ALL CATEGORIES</option>
               </select>
               <button id="toggleStudioPickerWidth" type="button"
-                class="brutal-btn border-2 border-black rounded-lg px-2.5 py-1 text-[11px] font-extrabold bg-[#FACC15] hover:bg-black hover:text-white shrink-0">
+                class="hidden md:inline-block brutal-btn border-2 border-black rounded-lg px-2.5 py-1 text-[11px] font-extrabold bg-[#FACC15] hover:bg-black hover:text-white shrink-0">
                 ⤢ Expand
               </button>
             </div>
@@ -556,25 +592,25 @@
 
           <!-- Scrollable Poster Grid (overflow-x-hidden + min-w-0 prevents clipping) -->
           <div id="studioPosterGrid"
-            class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-3 grid grid-cols-2 gap-3 content-start">
+            class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-2.5 sm:p-3 grid grid-cols-2 gap-2.5 sm:gap-3 content-start">
           </div>
         </aside>
       </div>
 
       <!-- Modal Footer -->
-      <div class="bg-white border-t-[3px] border-black px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
-        <div>
-          <p id="studioProgressText" class="text-xs sm:text-sm font-extrabold">0 / 18 POSTERS PLACED</p>
-          <p class="text-[11px] text-zinc-600 font-semibold">Click any slot on the wall to select, or click ✕ on a placed poster to clear it.</p>
+      <div class="bg-white border-t-[3px] border-black px-3 sm:px-4 py-2 sm:py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <p id="studioProgressText" class="text-xs sm:text-sm font-extrabold truncate">0 / 18 POSTERS PLACED</p>
+          <p class="hidden sm:block text-[11px] text-zinc-600 font-semibold">Click any slot on the wall to select, or search a name to auto-fill the entire wall.</p>
         </div>
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2.5 sm:gap-3 ml-auto">
           <div class="text-right">
-            <span id="studioMrpText" class="text-xs line-through text-zinc-500 font-mono block"></span>
-            <span id="studioPriceText" class="text-xl font-extrabold font-mono">₹499</span>
+            <span id="studioMrpText" class="text-[11px] sm:text-xs line-through text-zinc-500 font-mono block"></span>
+            <span id="studioPriceText" class="text-lg sm:text-xl font-extrabold font-mono">₹499</span>
           </div>
           <button onclick="addActiveWallPackToBag()" type="button"
-            class="brutal-btn bg-[#22C55E] text-black border-2 border-black rounded-xl px-4 py-2 text-xs sm:text-sm font-extrabold uppercase shadow-brutal-sm">
-            ADD WALL PACK TO BAG →
+            class="brutal-btn bg-[#22C55E] text-black border-2 border-black rounded-xl px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-extrabold uppercase shadow-brutal-sm">
+            ADD WALL PACK →
           </button>
         </div>
       </div>
@@ -664,7 +700,7 @@
   </script>
 
   <script src="./pnp-bag.js"></script>
-<script src="./app.js"></script>
+  <script src="./app.js"></script>
 
   <!-- ================= PNP UPGRADES: CART ANIMATION + WALL PREVIEW + FREEBIE TIERS ================= -->
   <script>
@@ -719,9 +755,9 @@
       if (typeof window.addActiveWallPackToBag === "function") {
         const origAddWallPack = window.addActiveWallPackToBag;
         window.addActiveWallPackToBag = function () {
-          const before = typeof wallPackCart !== "undefined" ? wallPackCart.length : 0;
+          const before = window.PnpBag ? window.PnpBag.read().length : 0;
           origAddWallPack();
-          const after = typeof wallPackCart !== "undefined" ? wallPackCart.length : 0;
+          const after = window.PnpBag ? window.PnpBag.read().length : 0;
           if (after > before) triggerCartTransition("Custom Wall Pack");
         };
       }
