@@ -11,11 +11,6 @@ const CONFIG = {
 };
 
 // ============================================================
-// FALLBACK SAMPLE CATALOG (Shown only if CSV URL isn't set yet)
-// ============================================================
-
-
-// ============================================================
 // 7 WALL PACK LAYOUT DEFINITIONS (Synced live with Wall_Packs_Pricing)
 // ============================================================
 function makeGridSlots(cols, rows, size, padX = 4, padY = 4, gap = 2.5) {
@@ -226,8 +221,8 @@ const WALL_DESIGNS = [
 let allPosters = [];
 let activeCategory = "All";
 let searchQuery = "";
-let cart = []; // Individual posters: { code, title, size, unitPrice, qty, image }
-let wallPackCart = []; // Custom wall packs: { uid, packId, name, price, placements: [{slotId, size, code, title}] }
+let cart = [];
+let wallPackCart = [];
 
 // Wall Studio Modal State
 let activeWallDesignId = 1;
@@ -237,6 +232,7 @@ let studioShowLabels = true;
 let studioPickerExpanded = false;
 let studioSearchQuery = "";
 let studioCategory = "All";
+let studioFillNote = "";
 
 // ============================================================
 // INITIALIZATION
@@ -270,11 +266,13 @@ function wireStaticEvents() {
   document.getElementById("studioSearchInput")?.addEventListener("input", (e) => {
     studioSearchQuery = e.target.value.trim().toLowerCase();
     renderStudioPosterGrid();
+    renderStudioAutofillBar();
   });
 
   document.getElementById("studioCategoryFilter")?.addEventListener("change", (e) => {
     studioCategory = e.target.value;
     renderStudioPosterGrid();
+    renderStudioAutofillBar();
   });
 
   document.getElementById("toggleStudioPickerWidth")?.addEventListener("click", () => {
@@ -428,7 +426,7 @@ async function loadLiveWallPackPrices() {
 
     if (badge) {
       badge.textContent = "🟢 LIVE SHEET PRICES";
-      badge.className = "text-[11px] font-mono font-bold px-2.5 py-1 rounded-lg bg-[#A3E635] border-2 border-black";
+      badge.className = "text-[10px] sm:text-[11px] font-mono font-bold px-2.5 py-1 rounded-lg bg-[#A3E635] border-2 border-black";
     }
     renderWallPackCards();
   } catch (err) {
@@ -437,7 +435,7 @@ async function loadLiveWallPackPrices() {
 }
 
 // ============================================================
-// CATEGORY PILLS + SYNCED DROPDOWN (NO CLIPPING)
+// CATEGORY PILLS + SYNCED DROPDOWN (NO MISSING ICONS)
 // ============================================================
 function getCategoryStyle(cat, idx = 0) {
   const key = String(cat || "").toLowerCase().trim();
@@ -476,9 +474,9 @@ function renderCategoryPills() {
 
       return `
         <button onclick="setCategory('${cat.replace(/'/g, "\\'")}')" type="button"
-          class="brutal-btn whitespace-nowrap px-3.5 py-1.5 rounded-full border-[2.5px] border-black text-xs font-extrabold uppercase tracking-wide ${stateClasses}">
+          class="brutal-btn whitespace-nowrap shrink-0 inline-flex items-center gap-1 px-2.5 py-1 md:px-3.5 md:py-1.5 rounded-full border-2 md:border-[2.5px] border-black text-[11px] md:text-xs font-extrabold uppercase tracking-wide ${stateClasses}">
           <span>${icon}</span>
-          <span>${cat}</span>
+          <span>${escapeHtml(cat)}</span>
         </button>`;
     })
     .join("");
@@ -555,23 +553,23 @@ function renderPosterGrid() {
       const ready = hasReadyStock(p);
 
       return `
-      <article class="bg-white border-[2.5px] border-black rounded-2xl shadow-brutal overflow-hidden flex flex-col">
+      <article class="bg-white border-2 sm:border-[2.5px] border-black rounded-xl sm:rounded-2xl shadow-brutal overflow-hidden flex flex-col">
         <div class="relative aspect-[3/4] bg-zinc-100 border-b-2 border-black overflow-hidden">
           <img src="${escapeAttr(p.Image_URL)}" alt="${escapeAttr(p.Title)}" loading="lazy"
             onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22533%22><rect width=%22100%25%22 height=%22100%25%22 fill=%22%23f4f4f5%22/><text x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 fill=%22%2371717a%22 font-family=%22sans-serif%22 font-size=%2218%22>${encodeURIComponent(p.Code)}</text></svg>'"
             class="w-full h-full object-cover hover:scale-105 transition-transform duration-200" />
-          <span class="absolute top-2 left-2 bg-black text-white px-2 py-0.5 rounded-md text-[10px] font-mono font-bold">${escapeHtml(p.Code)}</span>
-          ${ready ? `<span class="absolute top-2 right-2 bg-[#A3E635] text-black border border-black px-2 py-0.5 rounded-md text-[10px] font-extrabold">⚡ READY</span>` : ""}
-          ${p.Discount > 0 ? `<span class="absolute bottom-2 left-2 bg-[#EA580C] text-white border border-black px-2 py-0.5 rounded-md text-[10px] font-extrabold">-${p.Discount}% OFF</span>` : ""}
+          <span class="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 bg-black text-white px-1.5 sm:px-2 py-0.5 rounded-md text-[9px] sm:text-[10px] font-mono font-bold">${escapeHtml(p.Code)}</span>
+          ${ready ? `<span class="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 bg-[#A3E635] text-black border border-black px-1.5 sm:px-2 py-0.5 rounded-md text-[9px] sm:text-[10px] font-extrabold">⚡ READY</span>` : ""}
+          ${p.Discount > 0 ? `<span class="absolute bottom-1.5 left-1.5 sm:bottom-2 sm:left-2 bg-[#EA580C] text-white border border-black px-1.5 sm:px-2 py-0.5 rounded-md text-[9px] sm:text-[10px] font-extrabold">-${p.Discount}% OFF</span>` : ""}
         </div>
 
-        <div class="p-3 flex-1 flex flex-col justify-between gap-2.5">
+        <div class="p-2 sm:p-3 flex-1 flex flex-col justify-between gap-2">
           <div>
-            <p class="text-[10px] font-bold uppercase text-zinc-500 truncate">${escapeHtml(p.Category)}</p>
-            <h3 class="text-sm font-extrabold leading-tight line-clamp-2">${escapeHtml(p.Title)}</h3>
+            <p class="text-[9px] sm:text-[10px] font-bold uppercase text-zinc-500 truncate">${escapeHtml(p.Category)}</p>
+            <h3 class="text-xs sm:text-sm font-extrabold leading-tight line-clamp-2">${escapeHtml(p.Title)}</h3>
           </div>
 
-          <div class="grid grid-cols-3 gap-1.5">
+          <div class="grid grid-cols-3 gap-1 sm:gap-1.5">
             ${renderSizeBtn(p, "A6", pA6, p.A6_Stock)}
             ${renderSizeBtn(p, "A4", pA4, p.A4_Stock)}
             ${renderSizeBtn(p, "A3", pA3, p.A3_Stock)}
@@ -586,9 +584,9 @@ function renderSizeBtn(poster, size, price, stock) {
   const readyDot = stock > 0 ? "⚡" : "";
   return `
     <button onclick="addPosterToCart('${escapeAttr(poster.Code)}','${size}',${price})" type="button"
-      class="brutal-btn flex flex-col items-center justify-center bg-[#fffdf5] hover:bg-[#FACC15] border-2 border-black rounded-lg py-1 px-1 text-center">
-      <span class="text-[10px] font-extrabold">${size}${readyDot}</span>
-      <span class="text-[11px] font-mono font-bold">₹${price}</span>
+      class="brutal-btn flex flex-col items-center justify-center bg-[#fffdf5] hover:bg-[#FACC15] border-2 border-black rounded-lg py-1 px-0.5 sm:px-1 text-center">
+      <span class="text-[9px] sm:text-[10px] font-extrabold leading-tight">${size}${readyDot}</span>
+      <span class="text-[10px] sm:text-[11px] font-mono font-bold leading-tight">₹${price}</span>
     </button>`;
 }
 
@@ -622,7 +620,7 @@ function renderWallPackCards() {
       const save = Math.max(0, d.mrp - d.price);
       const discTag = d.discountPct > 0 ? `-${d.discountPct}% EXTRA` : `SAVE ₹${save}`;
       return `
-      <div class="${d.cardBg} border-[3px] border-black rounded-2xl p-3.5 shadow-brutal flex flex-col justify-between gap-3">
+      <div class="${d.cardBg} border-[2.5px] sm:border-[3px] border-black rounded-2xl p-3.5 shadow-brutal flex flex-col justify-between gap-3">
         <div class="space-y-2.5">
           <div class="flex items-center justify-between gap-1.5">
             <span class="${d.badgeBg} text-black border-2 border-black px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase">#${d.id} • ${d.tag}</span>
@@ -657,6 +655,7 @@ function openWallBuilder(designId) {
   studioSearchQuery = "";
   studioCategory = "All";
   studioPickerExpanded = false;
+  studioFillNote = "";
 
   const sInput = document.getElementById("studioSearchInput");
   if (sInput) sInput.value = "";
@@ -680,6 +679,22 @@ function closeWallBuilder() {
 
 function getActiveDesign() {
   return WALL_DESIGNS.find((d) => d.id === activeWallDesignId) || WALL_DESIGNS[0];
+}
+
+function getFilteredStudioPosters(ignoreCategory = false) {
+  return allPosters.filter((p) => {
+    if (!ignoreCategory) {
+      if (studioCategory === "Ready Stock (Instant)" && !hasReadyStock(p)) return false;
+      if (studioCategory !== "All" && studioCategory !== "Ready Stock (Instant)" && p.Category !== studioCategory) {
+        return false;
+      }
+    }
+    if (studioSearchQuery) {
+      const hay = `${p.Code} ${p.Title} ${p.Category} ${p.Tags}`.toLowerCase();
+      if (!hay.includes(studioSearchQuery)) return false;
+    }
+    return true;
+  });
 }
 
 function applyStudioPickerWidth() {
@@ -720,43 +735,137 @@ function renderStudioPackTabs() {
       const active = d.id === activeWallDesignId;
       return `
       <button onclick="openWallBuilder(${d.id})" type="button"
-        class="px-2.5 py-1 rounded-full border-2 border-black text-[11px] font-extrabold uppercase ${active ? "bg-[#FF4DA6] text-white" : "bg-white hover:bg-zinc-100"}">
+        class="whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full border-2 border-black text-[10px] sm:text-[11px] font-extrabold uppercase ${active ? "bg-[#FF4DA6] text-white" : "bg-white hover:bg-zinc-100"}">
         #${d.id} ${d.tag} • ₹${d.price}
       </button>`;
     })
     .join("");
 }
 
+function focusStudioSearch() {
+  const input = document.getElementById("studioSearchInput");
+  if (!input) return;
+  input.scrollIntoView({ behavior: "smooth", block: "center" });
+  input.focus();
+}
+
+function clearStudioSearch() {
+  studioSearchQuery = "";
+  const input = document.getElementById("studioSearchInput");
+  if (input) input.value = "";
+  renderStudioPosterGrid();
+  renderStudioAutofillBar();
+}
+
+function searchStudioInAllCategories() {
+  studioCategory = "All";
+  const select = document.getElementById("studioCategoryFilter");
+  if (select) select.value = "All";
+  renderStudioPosterGrid();
+  renderStudioAutofillBar();
+}
+
 function renderStudioAutofillBar() {
   const wrap = document.getElementById("studioAutofillBar");
+  if (!wrap) return;
   const cats = getAllCategoryNames();
+  const matches = getFilteredStudioPosters();
+
+  let searchPill = "";
+  if (studioSearchQuery) {
+    const shortQ = studioSearchQuery.length > 14 ? studioSearchQuery.slice(0, 14) + "…" : studioSearchQuery;
+    searchPill = `
+      <button onclick="autoFillStudioFromSearch()" type="button" ${matches.length ? "" : "disabled"}
+        class="whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full border-2 border-black bg-[#FACC15] hover:bg-[#A3E635] text-[10px] font-extrabold uppercase disabled:opacity-40">
+        ⚡ FILL "${escapeHtml(shortQ)}" (${matches.length})
+      </button>`;
+  } else {
+    searchPill = `
+      <button onclick="focusStudioSearch()" type="button"
+        class="whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full border-2 border-black bg-[#FACC15] hover:bg-[#FF4DA6] hover:text-white text-[10px] font-extrabold uppercase">
+        🔍 FILL BY NAME
+      </button>`;
+  }
+
   wrap.innerHTML =
-    `<button onclick="autoFillStudio('All')" type="button" class="px-2.5 py-1 rounded-full border-2 border-black bg-[#A3E635] text-[10px] font-extrabold uppercase">⚡ AUTO-FILL ALL</button>` +
+    searchPill +
+    `<button onclick="autoFillStudio('All')" type="button" class="whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full border-2 border-black bg-[#A3E635] text-[10px] font-extrabold uppercase">⚡ AUTO-FILL ALL</button>` +
     cats
       .map(
         (c) => `
       <button onclick="autoFillStudio('${c.replace(/'/g, "\\'")}')" type="button"
-        class="px-2.5 py-1 rounded-full border-2 border-black bg-white hover:bg-[#FACC15] text-[10px] font-extrabold uppercase">
+        class="whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full border-2 border-black bg-white hover:bg-[#FACC15] text-[10px] font-extrabold uppercase">
         FILL: ${escapeHtml(c)}
       </button>`
       )
       .join("");
 }
 
-function autoFillStudio(cat) {
+function fillWallWithPool(pool, label, shuffle = false) {
   const design = getActiveDesign();
-  const pool = cat === "All" ? allPosters : allPosters.filter((p) => p.Category === cat);
   if (!pool.length) return;
+
+  const working = [...pool];
+  if (shuffle) {
+    for (let i = working.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [working[i], working[j]] = [working[j], working[i]];
+    }
+  }
+
   design.slots.forEach((slot, idx) => {
-    studioPlacements[slot.id] = pool[idx % pool.length];
+    studioPlacements[slot.id] = working[idx % working.length];
   });
+
+  const uniqueUsed = Math.min(working.length, design.slots.length);
+  studioFillNote = label ? `• Filled with ${label} (${uniqueUsed} unique)` : "";
   renderStudioCanvas();
   updateStudioHeaderAndFooter();
+}
+
+function autoFillStudio(cat) {
+  const pool = cat === "All" ? allPosters : allPosters.filter((p) => p.Category === cat);
+  fillWallWithPool(pool, cat === "All" ? "All Posters" : cat, false);
+}
+
+function autoFillStudioFromSearch() {
+  let pool = getFilteredStudioPosters();
+  // If user typed a search while another category was active and got 0, fall back to searching all categories
+  if (!pool.length && studioSearchQuery && studioCategory !== "All") {
+    const globalMatches = getFilteredStudioPosters(true);
+    if (globalMatches.length) {
+      studioCategory = "All";
+      const select = document.getElementById("studioCategoryFilter");
+      if (select) select.value = "All";
+      pool = globalMatches;
+      renderStudioPosterGrid();
+      renderStudioAutofillBar();
+    }
+  }
+  if (!pool.length) return;
+  const label = studioSearchQuery
+    ? `"${studioSearchQuery}"`
+    : studioCategory === "All"
+      ? "All Posters"
+      : studioCategory;
+  fillWallWithPool(pool, label, false);
+}
+
+function shuffleStudioWall() {
+  const pool = getFilteredStudioPosters();
+  const activePool = pool.length ? pool : allPosters;
+  const label = studioSearchQuery
+    ? `"${studioSearchQuery}"`
+    : studioCategory === "All"
+      ? "All Posters"
+      : studioCategory;
+  fillWallWithPool(activePool, label, true);
 }
 
 function clearStudioWall() {
   studioPlacements = {};
   studioSelectedSlot = 1;
+  studioFillNote = "";
   renderStudioCanvas();
   updateStudioHeaderAndFooter();
 }
@@ -794,12 +903,12 @@ function renderStudioCanvas() {
             ? `
           <img src="${escapeAttr(placed.Image_URL)}" alt="${escapeAttr(placed.Title)}" class="w-full h-full object-cover" />
           <button onclick="event.stopPropagation(); clearStudioSlot(${s.id})" type="button"
-            class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/80 text-white text-[10px] font-bold flex items-center justify-center opacity-0 group-hover:opacity-100">✕</button>
+            class="absolute top-0.5 right-0.5 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-black/80 text-white text-[9px] sm:text-[10px] font-bold flex items-center justify-center opacity-85 md:opacity-0 md:group-hover:opacity-100">✕</button>
         `
             : `
-          <div class="flex flex-col items-center justify-center gap-1 p-1 text-center">
-            <span class="w-6 h-6 rounded-full border-2 border-black ${isSelected ? "bg-[#FF4DA6] text-white" : "bg-white"} flex items-center justify-center text-xs font-extrabold">+</span>
-            ${studioShowLabels ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold border border-black ${badgeColor}">${s.size}</span>` : ""}
+          <div class="flex flex-col items-center justify-center gap-0.5 sm:gap-1 p-0.5 sm:p-1 text-center">
+            <span class="w-5 h-5 sm:w-6 sm:h-6 rounded-full border-2 border-black ${isSelected ? "bg-[#FF4DA6] text-white" : "bg-white"} flex items-center justify-center text-[10px] sm:text-xs font-extrabold">+</span>
+            ${studioShowLabels ? `<span class="px-1 sm:px-1.5 py-0.5 rounded text-[8px] sm:text-[9px] font-mono font-bold border border-black ${badgeColor}">${s.size}</span>` : ""}
           </div>
         `
         }
@@ -822,6 +931,7 @@ function selectStudioSlot(slotId) {
 function clearStudioSlot(slotId) {
   delete studioPlacements[slotId];
   studioSelectedSlot = slotId;
+  studioFillNote = "";
   renderStudioCanvas();
   updateStudioHeaderAndFooter();
 }
@@ -831,6 +941,7 @@ function placePosterInActiveSlot(code) {
   if (!poster) return;
   const design = getActiveDesign();
   studioPlacements[studioSelectedSlot] = poster;
+  studioFillNote = "";
 
   // Automatically advance to next empty slot
   const nextEmpty = design.slots.find((s) => !studioPlacements[s.id]);
@@ -840,34 +951,73 @@ function placePosterInActiveSlot(code) {
   updateStudioHeaderAndFooter();
 }
 
+function updateStudioSearchUI(matchCount) {
+  const clearBtn = document.getElementById("studioClearSearchBtn");
+  const countEl = document.getElementById("studioMatchCount");
+  const fillBtn = document.getElementById("studioAutoFillSearchBtn");
+
+  if (clearBtn) {
+    clearBtn.classList.toggle("hidden", !studioSearchQuery);
+  }
+
+  if (countEl) {
+    if (studioSearchQuery) {
+      countEl.textContent = `${matchCount} match${matchCount === 1 ? "" : "es"} for "${studioSearchQuery}"`;
+    } else if (studioCategory !== "All") {
+      countEl.textContent = `${matchCount} in ${studioCategory}`;
+    } else {
+      countEl.textContent = `${matchCount} posters ready`;
+    }
+  }
+
+  if (fillBtn) {
+    fillBtn.disabled = matchCount === 0;
+    if (matchCount === 0) {
+      fillBtn.textContent = "No Matches";
+      fillBtn.className = "brutal-btn border-2 border-black rounded-lg px-2.5 py-1 text-[10px] font-extrabold uppercase bg-zinc-200 text-zinc-500 shrink-0 disabled:opacity-60 disabled:cursor-not-allowed";
+    } else if (studioSearchQuery) {
+      const shortQ = studioSearchQuery.length > 12 ? studioSearchQuery.slice(0, 12) + "…" : studioSearchQuery;
+      fillBtn.textContent = `⚡ Fill "${shortQ}" (${matchCount})`;
+      fillBtn.className = "brutal-btn border-2 border-black rounded-lg px-2.5 py-1 text-[10px] font-extrabold uppercase bg-[#FACC15] hover:bg-[#A3E635] text-black shadow-brutal-sm shrink-0";
+    } else {
+      fillBtn.textContent = `⚡ Auto-Fill Wall (${matchCount})`;
+      fillBtn.className = "brutal-btn border-2 border-black rounded-lg px-2.5 py-1 text-[10px] font-extrabold uppercase bg-[#A3E635] hover:bg-[#FACC15] text-black shadow-brutal-sm shrink-0";
+    }
+  }
+}
+
 function renderStudioPosterGrid() {
   const grid = document.getElementById("studioPosterGrid");
-  const list = allPosters.filter((p) => {
-    if (studioCategory === "Ready Stock (Instant)" && !hasReadyStock(p)) return false;
-    if (studioCategory !== "All" && studioCategory !== "Ready Stock (Instant)" && p.Category !== studioCategory) {
-      return false;
-    }
-    if (studioSearchQuery) {
-      const hay = `${p.Code} ${p.Title} ${p.Category} ${p.Tags}`.toLowerCase();
-      if (!hay.includes(studioSearchQuery)) return false;
-    }
-    return true;
-  });
+  const list = getFilteredStudioPosters();
+
+  updateStudioSearchUI(list.length);
 
   if (!list.length) {
-    grid.innerHTML = `<p class="col-span-full text-center text-xs font-bold text-zinc-500 py-8">No matching posters.</p>`;
+    const globalMatches = studioSearchQuery && studioCategory !== "All" ? getFilteredStudioPosters(true) : [];
+    if (globalMatches.length > 0) {
+      grid.innerHTML = `
+        <div class="col-span-full text-center py-6 px-3 space-y-2.5">
+          <p class="text-xs font-bold text-zinc-600">No matches in <strong>${escapeHtml(studioCategory)}</strong>, but found <strong>${globalMatches.length}</strong> in other categories.</p>
+          <button onclick="searchStudioInAllCategories()" type="button"
+            class="brutal-btn bg-[#FACC15] border-2 border-black rounded-lg px-3 py-1.5 text-[11px] font-extrabold uppercase shadow-brutal-sm">
+            Show All ${globalMatches.length} Matches →
+          </button>
+        </div>`;
+    } else {
+      grid.innerHTML = `<p class="col-span-full text-center text-xs font-bold text-zinc-500 py-8">No matching posters.</p>`;
+    }
     return;
   }
 
- grid.innerHTML = list
+  grid.innerHTML = list
     .map((p) => {
       const fallbackSvg = `data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22400%22><rect width=%22100%25%22 height=%22100%25%22 fill=%22%23f4f4f5%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%2318181b%22 font-family=%22monospace%22 font-size=%2224%22 font-weight=%22bold%22>${encodeURIComponent(p.Code)}</text></svg>`;
       return `
     <button onclick="placePosterInActiveSlot('${escapeAttr(p.Code)}')" type="button"
-      style="min-height: 176px;"
+      style="min-height: 170px;"
       class="min-w-0 w-full text-left bg-white border-2 border-black rounded-xl overflow-hidden shadow-brutal-sm hover:bg-[#FEFCE8] transition-colors flex flex-col">
-      <div style="height: 128px; min-height: 128px;" class="w-full bg-zinc-100 border-b-2 border-black overflow-hidden shrink-0">
-        <img src="${escapeAttr(p.Image_URL)}" alt="${escapeAttr(p.Title)}" loading="eager"
+      <div style="height: 122px; min-height: 122px;" class="w-full bg-zinc-100 border-b-2 border-black overflow-hidden shrink-0">
+        <img src="${escapeAttr(p.Image_URL)}" alt="${escapeAttr(p.Title)}" loading="lazy"
           onerror="this.onerror=null;this.src='${fallbackSvg}';"
           class="w-full h-full object-cover block" />
       </div>
@@ -890,7 +1040,8 @@ function updateStudioHeaderAndFooter() {
   document.getElementById("studioSpecBadge").textContent = design.spec;
   document.getElementById("studioSaveBadge").textContent =
     design.discountPct > 0 ? `-${design.discountPct}% OFF • SAVE ₹${save}` : `SAVE ₹${save}`;
-  document.getElementById("studioProgressText").textContent = `${placedCount} / ${totalSlots} POSTERS PLACED`;
+  document.getElementById("studioProgressText").textContent =
+    `${placedCount} / ${totalSlots} POSTERS PLACED ${studioFillNote}`.trim();
   document.getElementById("studioMrpText").textContent = `₹${design.mrp}`;
   document.getElementById("studioPriceText").textContent = `₹${design.price}`;
 }
@@ -899,7 +1050,7 @@ function addActiveWallPackToBag() {
   const design = getActiveDesign();
   const placedCount = Object.keys(studioPlacements).length;
   if (placedCount === 0) {
-    alert("Place at least 1 poster (or click AUTO-FILL ALL) before adding this Wall Pack to your bag.");
+    alert("Place at least 1 poster (or click AUTO-FILL) before adding this Wall Pack to your bag.");
     return;
   }
 
