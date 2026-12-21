@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Merriweather:wght@700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
   <style>
     body {
       font-family: "Plus Jakarta Sans", system-ui, sans-serif;
@@ -19,10 +19,59 @@
     }
     .font-serif-brand { font-family: "Merriweather", Georgia, serif; }
     .font-mono { font-family: "JetBrains Mono", monospace; }
+    .font-handwritten { font-family: "Caveat", cursive, sans-serif; }
     .shadow-brutal { box-shadow: 4px 4px 0px #000000; }
     .shadow-brutal-sm { box-shadow: 2.5px 2.5px 0px #000000; }
     .brutal-btn { transition: transform 0.12s ease, box-shadow 0.12s ease; }
     .brutal-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0px #000000; }
+
+    /* Per-Photo Bottom Caption Styling */
+    .pnp-strip-caption {
+      width: 100%;
+      text-align: center;
+      color: #18181b;
+      padding: 3px 4px 1px;
+      line-height: 1.15;
+      word-break: break-word;
+      pointer-events: none;
+    }
+    .pnp-strip-caption.font-handwritten { font-size: 0.95rem; font-weight: 700; }
+    .pnp-strip-caption.font-mono { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+    .pnp-strip-caption.font-clean { font-family: "Plus Jakarta Sans", sans-serif; font-size: 0.66rem; font-weight: 800; }
+
+    /* Larger caption inside Zoomed Editor */
+    .pnp-zoom-caption.font-handwritten { font-size: 1.55rem; font-weight: 700; }
+    .pnp-zoom-caption.font-mono { font-size: 0.9rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+    .pnp-zoom-caption.font-clean { font-family: "Plus Jakarta Sans", sans-serif; font-size: 1rem; font-weight: 800; }
+
+    /* Floating Edit Badge on each uploaded photo frame */
+    .pnp-slot-edit-btn {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      z-index: 20;
+      background: #FACC15;
+      color: #000000;
+      border: 2px solid #000000;
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      box-shadow: 2px 2px 0px #000000;
+      cursor: pointer;
+      line-height: 1.25;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    .pnp-slot-edit-btn:hover {
+      background: #A3E635;
+      color: #000000;
+      transform: scale(1.05);
+    }
+
+    /* Zoom viewport drag cursor */
+    .pnp-zoom-stage-can-pan { cursor: grab; }
+    .pnp-zoom-stage-can-pan:active { cursor: grabbing; }
   </style>
 </head>
 <body data-product="Photostrip" class="text-black min-h-screen flex flex-col pb-28">
@@ -47,7 +96,7 @@
         </div>
       </a>
 
-      <!-- 3-Page Nav -->
+      <!-- Navigation -->
       <nav class="flex flex-wrap items-center gap-2">
         <a href="./index.html" class="brutal-btn px-3 py-1.5 rounded-lg border-2 border-black shadow-brutal-sm text-xs font-extrabold uppercase bg-white hover:bg-[#FACC15]">Posters &amp; Wall Packs</a>
         <a href="./polaroids.html" class="brutal-btn px-3 py-1.5 rounded-lg border-2 border-black shadow-brutal-sm text-xs font-extrabold uppercase bg-white hover:bg-[#FF4DA6] hover:text-white">Polaroids (3.5×4.2")</a>
@@ -67,7 +116,7 @@
       <div>
         <span class="inline-block bg-[#A3E635] text-black border-2 border-black px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase">CUSTOM PHOTOBOOTH STUDIO</span>
         <h1 class="text-2xl sm:text-3xl font-extrabold mt-1">Custom Photobooth Strips</h1>
-        <p class="text-xs sm:text-sm font-semibold text-zinc-700 mt-0.5">3 photos per strip • Retro photobooth layout • Great for bookmarks, lockers, mirrors, and gifting.</p>
+        <p class="text-xs sm:text-sm font-semibold text-zinc-700 mt-0.5">3 photos per strip • Individual filter &amp; caption per photo • Great for bookmarks, lockers, mirrors, and gifting.</p>
       </div>
       <div class="bg-[#F4FCE3] border-2 border-black rounded-xl px-4 py-2.5 text-center shrink-0">
         <p class="text-[10px] font-mono font-bold uppercase text-zinc-600">Each Strip Size</p>
@@ -85,14 +134,14 @@
       <div id="packCardsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
     </section>
 
-    <!-- STEP 2: Upload Local Photos + Strip Preview -->
+    <!-- STEP 2: Upload Local Photos + Per-Photo Zoom Editor Bar + Strip Preview -->
     <section class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
           <span class="w-7 h-7 rounded-full bg-black text-white font-mono text-xs font-bold flex items-center justify-center">2</span>
           <div>
-            <h2 class="text-lg sm:text-xl font-extrabold">Add your photos</h2>
-            <p id="uploadSubtitle" class="text-xs font-semibold text-zinc-600">3 photos per strip — select many at once and we place them into each strip automatically.</p>
+            <h2 class="text-lg sm:text-xl font-extrabold">Add your photos &amp; customize each frame</h2>
+            <p id="uploadSubtitle" class="text-xs font-semibold text-zinc-600">Upload photos first, then tap <strong>✎ Edit</strong> on any photo to zoom in, pick its own filter, and add text.</p>
           </div>
         </div>
         <button id="clearAllPhotosBtn" type="button"
@@ -117,6 +166,29 @@
         </div>
         <span class="hidden sm:inline-block bg-[#FACC15] text-black px-3 py-1.5 rounded-lg text-xs font-extrabold uppercase shrink-0">Choose Files</span>
       </button>
+
+      <!-- Per-Photo Quick Editor Strip -->
+      <div class="bg-white border-[3px] border-black rounded-2xl p-3.5 sm:p-4 shadow-brutal space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="inline-block bg-[#A3E635] border-2 border-black px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase">
+              INDIVIDUAL FILTER &amp; TEXT STUDIO
+            </span>
+            <p id="pnpEditorStripHint" class="text-xs font-semibold text-zinc-600 mt-1">
+              Upload at least 1 photo below to unlock the zoomed photo strip editor.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="pnpOpenZoomEditorBtn" type="button" disabled
+              class="brutal-btn bg-[#A3E635] disabled:bg-zinc-200 disabled:text-zinc-500 disabled:cursor-not-allowed text-black border-2 border-black rounded-xl px-3.5 py-2 text-xs font-extrabold uppercase shadow-brutal-sm">
+              🔍 Open Zoomed Editor
+            </button>
+          </div>
+        </div>
+
+        <!-- Clickable Thumbnail Chips for Each Uploaded Photo -->
+        <div id="pnpUploadedStrip" class="hidden flex items-center gap-2 overflow-x-auto pb-1"></div>
+      </div>
 
       <!-- Progress Bar -->
       <div class="flex items-center gap-3">
@@ -151,6 +223,137 @@
     </div>
   </div>
 
+  <!-- ================= ZOOMED-IN PER-PHOTO STRIP EDITOR MODAL ================= -->
+  <div id="pnpZoomEditorModal" class="fixed inset-0 z-[70] hidden bg-black/80 backdrop-blur-sm p-2 sm:p-4 flex items-center justify-center">
+    <div class="bg-[#fffdf5] border-[3px] border-black rounded-2xl shadow-[6px_6px_0px_#000] w-full max-w-4xl max-h-[94vh] flex flex-col overflow-hidden">
+
+      <!-- Modal Header -->
+      <div class="bg-[#A3E635] border-b-[3px] border-black px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2">
+          <span id="zeSlotBadge" class="bg-black text-[#A3E635] px-2.5 py-0.5 rounded-md text-xs font-mono font-extrabold">STRIP 1 • PHOTO #1</span>
+          <span id="zeCountText" class="text-xs font-mono font-bold text-black/80">1 of 1 uploaded</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="zePrevBtn" type="button" class="brutal-btn bg-white border-2 border-black rounded-lg px-2.5 py-1 text-xs font-extrabold uppercase">← Prev</button>
+          <button id="zeNextBtn" type="button" class="brutal-btn bg-white border-2 border-black rounded-lg px-2.5 py-1 text-xs font-extrabold uppercase">Next →</button>
+          <button id="zeCloseBtn" type="button" class="brutal-btn bg-black text-white border-2 border-black rounded-lg px-3 py-1 text-xs font-extrabold uppercase">Done ✕</button>
+        </div>
+      </div>
+
+      <!-- Modal Body: Left Zoomed Photo Stage + Right Individual Controls -->
+      <div class="flex-1 min-h-0 flex flex-col md:flex-row overflow-y-auto md:overflow-hidden">
+
+        <!-- Left: Large Zoomable Photo Frame Preview -->
+        <div class="md:w-[54%] bg-[#1c1917] p-4 sm:p-6 flex flex-col items-center justify-between gap-3 border-b-[3px] md:border-b-0 md:border-r-[3px] border-black shrink-0">
+
+          <!-- Top Stage Bar: Zoom Controls + Compare Original -->
+          <div class="w-full flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 bg-black/70 border border-zinc-700 rounded-full px-2 py-1">
+              <button type="button" data-zoom="1" class="ze-zoom-preset px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#A3E635] text-black">1×</button>
+              <button type="button" data-zoom="1.5" class="ze-zoom-preset px-2 py-0.5 rounded-full text-[10px] font-mono font-bold text-white hover:bg-zinc-700">1.5×</button>
+              <button type="button" data-zoom="2.2" class="ze-zoom-preset px-2 py-0.5 rounded-full text-[10px] font-mono font-bold text-white hover:bg-zinc-700">2.2×</button>
+              <input id="zeZoomSlider" type="range" min="100" max="250" step="10" value="100"
+                aria-label="Zoom level"
+                class="w-16 sm:w-20 accent-[#A3E635] cursor-pointer ml-1" />
+              <span id="zeZoomPct" class="text-[10px] font-mono font-bold text-zinc-200 w-9 text-right">100%</span>
+            </div>
+
+            <button id="zeCompareBtn" type="button"
+              class="brutal-btn bg-white text-black border-2 border-black rounded-full px-3 py-1 text-[10px] font-extrabold uppercase select-none">
+              👁 Compare Original
+            </button>
+          </div>
+
+          <!-- Large Strip-Frame Preview -->
+          <div class="w-full flex items-center justify-center py-1">
+            <div class="relative bg-white border-[3px] border-black p-3 pb-4 shadow-[0_18px_40px_rgba(0,0,0,0.55)] w-full max-w-[330px] sm:max-w-[360px]">
+              <!-- Active Filter Pill Overlay -->
+              <span id="zeActiveFilterTag"
+                class="absolute top-5 right-5 z-10 bg-black/80 text-[#A3E635] px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase pointer-events-none">
+                Original
+              </span>
+
+              <!-- Zoomable Image Frame -->
+              <div id="zeImgViewport"
+                class="relative w-full aspect-[4/3.6] overflow-hidden bg-zinc-900 border border-black/20 select-none">
+                <img id="zePreviewImg" src="" alt="Zoomed Strip Photo Preview" draggable="false"
+                  class="w-full h-full object-cover transition-transform duration-150 origin-center will-change-transform" />
+              </div>
+
+              <!-- Live Bottom Caption Area -->
+              <div id="zePreviewCaption"
+                class="pnp-strip-caption pnp-zoom-caption font-handwritten min-h-[42px] flex items-center justify-center text-zinc-400 mt-1">
+                No bottom text
+              </div>
+            </div>
+          </div>
+
+          <p id="zePanHint" class="text-[10px] font-mono text-zinc-400 text-center">
+            Tip: Zoom in (1.5×–2.5×) and drag photo to inspect filter sharpness &amp; skin tones.
+          </p>
+        </div>
+
+        <!-- Right: Per-Photo Controls -->
+        <div class="flex-1 p-4 sm:p-5 space-y-5 overflow-y-auto bg-[#fffdf5]">
+
+          <!-- Individual Filter Picker -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="text-xs font-extrabold uppercase tracking-wide">Filter for This Photo</h4>
+              <button id="zeApplyFilterAllBtn" type="button"
+                class="text-[10px] font-mono font-bold underline text-[#3B1605] hover:text-[#EA580C]">
+                Apply filter to all photos
+              </button>
+            </div>
+            <div id="zeFilterGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+          </div>
+
+          <!-- Individual Bottom Text Picker -->
+          <div class="space-y-2 pt-3 border-t-2 border-black/15">
+            <div class="flex items-center justify-between gap-2">
+              <label for="zeCaptionInput" class="text-xs font-extrabold uppercase tracking-wide">Caption / Date (This Photo)</label>
+              <button id="zeApplyTextAllBtn" type="button"
+                class="text-[10px] font-mono font-bold underline text-[#3B1605] hover:text-[#EA580C]">
+                Apply text to all
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="zeCaptionInput" type="text" maxlength="32"
+                placeholder="Write a caption or date..."
+                class="flex-1 min-w-0 bg-white border-2 border-black rounded-xl px-3 py-2 text-sm font-semibold focus:outline-none focus:bg-[#F4FCE3]" />
+              <button id="zeClearCaptionBtn" type="button"
+                class="brutal-btn bg-white hover:bg-zinc-100 border-2 border-black rounded-xl px-3 py-2 text-xs font-extrabold uppercase shrink-0">
+                Clear
+              </button>
+            </div>
+
+            <!-- Font Picker -->
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <span class="text-[10px] font-mono font-bold uppercase text-zinc-600">Font:</span>
+              <div id="zeFontRow" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+
+          <!-- Quick Switcher Strip Inside Modal -->
+          <div class="space-y-2 pt-3 border-t-2 border-black/15">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold uppercase text-zinc-700">Switch Photo</span>
+              <button id="zeResetSlotBtn" type="button"
+                class="text-[10px] font-mono font-bold text-red-600 hover:underline">
+                Reset this photo
+              </button>
+            </div>
+            <div id="zeThumbStrip" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+          </div>
+
+          <!-- Status Feedback Pill -->
+          <p id="zeFeedbackMsg" class="hidden text-xs font-mono font-bold bg-[#F4FCE3] border-2 border-black rounded-xl px-3 py-2 text-black"></p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
   <!-- Checkout & Upload Progress Modal -->
   <div id="checkoutModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm p-4 flex items-center justify-center">
     <div class="bg-[#fffdf5] border-[3px] border-black rounded-2xl shadow-brutal w-full max-w-md overflow-hidden">
@@ -161,10 +364,12 @@
 
       <div id="checkoutFormView" class="p-4 space-y-3">
         <div id="checkoutPackSummary" class="bg-[#F4FCE3] border-2 border-black rounded-xl p-3 text-xs font-bold"></div>
+        <div id="checkoutStyleSummary" class="hidden bg-[#FEFCE8] border-2 border-black rounded-xl px-3 py-2 text-[11px] font-mono font-bold text-[#3B1605] max-h-24 overflow-y-auto"></div>
+
         <input id="orderName" type="text" placeholder="Your Full Name *" class="w-full bg-white border-2 border-black rounded-xl px-3 py-2 text-sm font-semibold" />
         <input id="orderHostel" type="text" placeholder="Hostel & Room No. *" class="w-full bg-white border-2 border-black rounded-xl px-3 py-2 text-sm font-semibold" />
         <input id="orderPhone" type="tel" placeholder="WhatsApp / Phone Number *" class="w-full bg-white border-2 border-black rounded-xl px-3 py-2 text-sm font-semibold" />
-        <textarea id="orderNotes" rows="2" placeholder="Optional notes (e.g., border color, dates)..." class="w-full bg-white border-2 border-black rounded-xl px-3 py-2 text-xs font-semibold"></textarea>
+        <textarea id="orderNotes" rows="3" placeholder="Optional notes (e.g., border color, dates)..." class="w-full bg-white border-2 border-black rounded-xl px-3 py-2 text-xs font-semibold"></textarea>
 
         <button id="submitCustomOrderBtn" type="button"
           class="brutal-btn w-full bg-[#22C55E] text-black border-2 border-black rounded-xl py-3 text-sm font-extrabold uppercase shadow-brutal-sm">
@@ -183,16 +388,650 @@
             class="brutal-btn block w-full bg-[#22C55E] text-black border-2 border-black rounded-xl py-2.5 text-sm font-extrabold uppercase">
             Open WhatsApp Order Chat →
           </a>
-        <button id="addCustomPackToBagBtn" type="button"
-          class="brutal-btn block w-full bg-[#FACC15] text-black border-2 border-black rounded-xl py-2.5 text-sm font-extrabold uppercase">
-          + Add Pack to Unified Bag
-        </button>
-        <a id="manualDriveLink" href="#" target="_blank" class="block text-xs font-bold underline text-[#3B1605]">View Uploaded Photos Folder</a>
+          <button id="addCustomPackToBagBtn" type="button"
+            class="brutal-btn block w-full bg-[#FACC15] text-black border-2 border-black rounded-xl py-2.5 text-sm font-extrabold uppercase">
+            + Add Pack to Unified Bag
+          </button>
+          <a id="manualDriveLink" href="#" target="_blank" class="block text-xs font-bold underline text-[#3B1605]">View Uploaded Photos Folder</a>
+        </div>
       </div>
     </div>
   </div>
 
   <script src="./pnp-bag.js"></script>
   <script src="./custom-studio.js"></script>
+
+  <!-- ================= PER-PHOTO STRIP FILTER, TEXT & ZOOM EDITOR ENGINE ================= -->
+  <script>
+    (function initPerStripPhotoStudio() {
+      const FILTERS = [
+        { id: "none", label: "Original", css: "none" },
+        { id: "vintage", label: "Vintage Warm", css: "sepia(0.35) contrast(1.08) saturate(1.22) brightness(1.02)" },
+        { id: "bw", label: "B&W Film", css: "grayscale(1) contrast(1.26) brightness(1.03)" },
+        { id: "fade", label: "Retro Fade", css: "contrast(0.86) brightness(1.1) sepia(0.22) saturate(0.82)" },
+        { id: "vivid", label: "Crisp Pop", css: "contrast(1.12) saturate(1.32) brightness(1.03)" },
+      ];
+
+      const FONTS = [
+        { id: "handwritten", label: "Handwritten", cls: "font-handwritten" },
+        { id: "mono", label: "Typewriter", cls: "font-mono" },
+        { id: "clean", label: "Clean Bold", cls: "font-clean" },
+      ];
+
+      // Per-slot settings map: { [slotNum]: { filterId, caption, fontId } }
+      const slotStyles = {};
+      let uploadedSlots = []; // [{ slotNum, src, img, card }]
+      let activeSlotNum = null;
+      let zoomLevel = 1;
+      let panX = 0;
+      let panY = 0;
+      let isComparingOriginal = false;
+      let observer = null;
+      let rafId = null;
+      let feedbackTimer = null;
+
+      // DOM refs
+      const previewContainer = document.getElementById("visualPreviewContainer");
+      const uploadedStrip = document.getElementById("pnpUploadedStrip");
+      const editorStripHint = document.getElementById("pnpEditorStripHint");
+      const openZoomEditorBtn = document.getElementById("pnpOpenZoomEditorBtn");
+
+      const modal = document.getElementById("pnpZoomEditorModal");
+      const zeSlotBadge = document.getElementById("zeSlotBadge");
+      const zeCountText = document.getElementById("zeCountText");
+      const zePrevBtn = document.getElementById("zePrevBtn");
+      const zeNextBtn = document.getElementById("zeNextBtn");
+      const zeCloseBtn = document.getElementById("zeCloseBtn");
+
+      const zeImgViewport = document.getElementById("zeImgViewport");
+      const zePreviewImg = document.getElementById("zePreviewImg");
+      const zePreviewCaption = document.getElementById("zePreviewCaption");
+      const zeActiveFilterTag = document.getElementById("zeActiveFilterTag");
+      const zeZoomSlider = document.getElementById("zeZoomSlider");
+      const zeZoomPct = document.getElementById("zeZoomPct");
+      const zeCompareBtn = document.getElementById("zeCompareBtn");
+
+      const zeFilterGrid = document.getElementById("zeFilterGrid");
+      const zeCaptionInput = document.getElementById("zeCaptionInput");
+      const zeClearCaptionBtn = document.getElementById("zeClearCaptionBtn");
+      const zeFontRow = document.getElementById("zeFontRow");
+      const zeThumbStrip = document.getElementById("zeThumbStrip");
+      const zeApplyFilterAllBtn = document.getElementById("zeApplyFilterAllBtn");
+      const zeApplyTextAllBtn = document.getElementById("zeApplyTextAllBtn");
+      const zeResetSlotBtn = document.getElementById("zeResetSlotBtn");
+      const zeFeedbackMsg = document.getElementById("zeFeedbackMsg");
+
+      function getStyle(slotNum) {
+        if (!slotStyles[slotNum]) {
+          slotStyles[slotNum] = { filterId: "none", caption: "", fontId: "handwritten" };
+        }
+        return slotStyles[slotNum];
+      }
+
+      function getFilterObj(filterId) {
+        return FILTERS.find((f) => f.id === filterId) || FILTERS[0];
+      }
+
+      function getFontObj(fontId) {
+        return FONTS.find((f) => f.id === fontId) || FONTS[0];
+      }
+
+      function formatStripSlotLabel(slotNum) {
+        const stripNo = Math.ceil(slotNum / 3);
+        const frameNo = ((slotNum - 1) % 3) + 1;
+        return `STRIP ${stripNo} • PHOTO ${frameNo} (#${slotNum})`;
+      }
+
+      function showFeedback(msg) {
+        if (!zeFeedbackMsg) return;
+        zeFeedbackMsg.textContent = msg;
+        zeFeedbackMsg.classList.remove("hidden");
+        clearTimeout(feedbackTimer);
+        feedbackTimer = setTimeout(() => zeFeedbackMsg.classList.add("hidden"), 2200);
+      }
+
+      // Find the individual photo frame wrapper inside a 3-photo strip
+      function findPhotoFrame(img) {
+        let cur = img.parentElement;
+        let best = img.parentElement;
+        while (cur && cur !== previewContainer) {
+          if (cur.querySelectorAll("img").length > 1) break;
+          best = cur;
+          if (cur.dataset?.slot !== undefined || cur.dataset?.index !== undefined) break;
+          cur = cur.parentElement;
+        }
+        return best || img.parentElement;
+      }
+
+      // Read slot number (#1, #2, ...) from dataset or sequential strip order
+      function extractSlotNumber(frame, fallbackNum) {
+        if (!frame) return fallbackNum;
+        if (frame.dataset?.slot) return Number(frame.dataset.slot) || fallbackNum;
+        if (frame.dataset?.index) return Number(frame.dataset.index) + 1;
+
+        const walker = document.createTreeWalker(frame, NodeFilter.SHOW_TEXT);
+        let node;
+        while ((node = walker.nextNode())) {
+          const text = (node.nodeValue || "").trim();
+          const match = text.match(/^#(\d+)$/);
+          if (match) return parseInt(match[1], 10);
+        }
+        return fallbackNum;
+      }
+
+      function scheduleSync() {
+        if (rafId) return;
+        rafId = requestAnimationFrame(() => {
+          rafId = null;
+          syncStripPreview();
+        });
+      }
+
+      function syncStripPreview() {
+        if (observer) observer.disconnect();
+
+        try {
+          const found = [];
+          if (previewContainer) {
+            const imgs = previewContainer.querySelectorAll("img");
+            let fallbackIdx = 1;
+
+            imgs.forEach((img) => {
+              const src = img.getAttribute("src") || "";
+              if (!src.startsWith("data:image") && !src.startsWith("blob:")) return;
+
+              const frame = findPhotoFrame(img);
+              const slotNum = extractSlotNumber(frame, fallbackIdx++);
+              const style = getStyle(slotNum);
+              const filterObj = getFilterObj(style.filterId);
+              const fontObj = getFontObj(style.fontId);
+
+              found.push({ slotNum, src, img, card: frame });
+
+              // 1. Apply individual filter to this strip photo
+              if (img.style.filter !== filterObj.css) {
+                img.style.filter = filterObj.css;
+              }
+
+              // 2. Anchor floating Edit button on this photo frame
+              if (frame) {
+                if (getComputedStyle(frame).position === "static") {
+                  frame.style.position = "relative";
+                }
+
+                let editBtn = frame.querySelector(":scope > .pnp-slot-edit-btn");
+                if (!editBtn) {
+                  editBtn = document.createElement("button");
+                  editBtn.type = "button";
+                  editBtn.className = "pnp-slot-edit-btn";
+                  editBtn.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    openZoomEditor(Number(editBtn.dataset.slotNum));
+                  });
+                  frame.appendChild(editBtn);
+                }
+                editBtn.dataset.slotNum = String(slotNum);
+                const hasCustom = style.filterId !== "none" || Boolean(style.caption);
+                const btnLabel = hasCustom ? "✎ Edited" : "✎ Edit";
+                if (editBtn.textContent !== btnLabel) editBtn.textContent = btnLabel;
+
+                // 3. Render individual caption right below this photo frame
+                const holder = frame.parentElement;
+                if (holder) {
+                  let capEl = frame.nextElementSibling;
+                  if (!capEl || !capEl.classList.contains("pnp-strip-caption")) {
+                    capEl = document.createElement("div");
+                    frame.insertAdjacentElement("afterend", capEl);
+                  }
+                  const nextClass = `pnp-strip-caption ${fontObj.cls}`;
+                  const nextDisplay = style.caption ? "block" : "none";
+                  if (capEl.className !== nextClass) capEl.className = nextClass;
+                  if (capEl.textContent !== style.caption) capEl.textContent = style.caption;
+                  if (capEl.style.display !== nextDisplay) capEl.style.display = nextDisplay;
+                }
+              }
+            });
+          }
+
+          found.sort((a, b) => a.slotNum - b.slotNum);
+          uploadedSlots = found;
+
+          renderQuickEditorStrip();
+
+          if (modal && !modal.classList.contains("hidden")) {
+            if (!uploadedSlots.length) {
+              closeZoomEditor();
+            } else if (!uploadedSlots.some((s) => s.slotNum === activeSlotNum)) {
+              activeSlotNum = uploadedSlots[0].slotNum;
+              renderZoomEditor();
+            } else {
+              renderZoomEditorThumbStrip();
+            }
+          }
+
+          window.PNP_STRIP_STYLES = { ...slotStyles };
+        } finally {
+          if (observer && previewContainer) {
+            observer.observe(previewContainer, { childList: true, subtree: true });
+          }
+        }
+      }
+
+      // Render thumbnail chips in Step 2 bar above strip preview
+      function renderQuickEditorStrip() {
+        if (!uploadedStrip || !editorStripHint || !openZoomEditorBtn) return;
+
+        if (!uploadedSlots.length) {
+          openZoomEditorBtn.disabled = true;
+          uploadedStrip.classList.add("hidden");
+          uploadedStrip.innerHTML = "";
+          editorStripHint.textContent = "Upload at least 1 photo below to unlock the zoomed photo strip editor.";
+          return;
+        }
+
+        openZoomEditorBtn.disabled = false;
+        const editedCount = uploadedSlots.filter((s) => {
+          const st = getStyle(s.slotNum);
+          return st.filterId !== "none" || Boolean(st.caption);
+        }).length;
+
+        editorStripHint.textContent = `${uploadedSlots.length} photo${uploadedSlots.length > 1 ? "s" : ""} ready • ${editedCount} customized. Click any photo below to zoom in & edit.`;
+        uploadedStrip.classList.remove("hidden");
+
+        uploadedStrip.innerHTML = uploadedSlots.map((s) => {
+          const st = getStyle(s.slotNum);
+          const fObj = getFilterObj(st.filterId);
+          const isCustomized = st.filterId !== "none" || Boolean(st.caption);
+          const stripNo = Math.ceil(s.slotNum / 3);
+          const frameNo = ((s.slotNum - 1) % 3) + 1;
+          return `
+            <button type="button" data-open-slot="${s.slotNum}"
+              class="brutal-btn flex items-center gap-2 px-2 py-1.5 rounded-xl border-2 border-black shrink-0 ${isCustomized ? "bg-[#F4FCE3]" : "bg-[#fffdf5] hover:bg-zinc-100"}">
+              <img src="${s.src}" alt="Strip ${stripNo} Photo ${frameNo}"
+                class="w-9 h-9 object-cover rounded-md border border-black"
+                style="filter:${fObj.css};" />
+              <div class="text-left leading-tight pr-1">
+                <div class="text-[11px] font-mono font-extrabold">S${stripNo} • #${s.slotNum}</div>
+                <div class="text-[10px] font-bold text-zinc-600 max-w-[90px] truncate">
+                  ${st.caption || fObj.label}
+                </div>
+              </div>
+            </button>`;
+        }).join("");
+
+        uploadedStrip.querySelectorAll("button[data-open-slot]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            openZoomEditor(Number(btn.dataset.openSlot));
+          });
+        });
+      }
+
+      // ================= ZOOMED EDITOR LOGIC =================
+      function setZoom(level) {
+        zoomLevel = Math.max(1, Math.min(2.5, level));
+        if (zoomLevel <= 1.01) {
+          panX = 0;
+          panY = 0;
+        }
+        applyZoomTransform();
+      }
+
+      function applyZoomTransform() {
+        if (!zePreviewImg) return;
+        zePreviewImg.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomLevel})`;
+
+        const pct = Math.round(zoomLevel * 100);
+        if (zeZoomSlider) zeZoomSlider.value = String(pct);
+        if (zeZoomPct) zeZoomPct.textContent = `${pct}%`;
+
+        if (zeImgViewport) {
+          zeImgViewport.classList.toggle("pnp-zoom-stage-can-pan", zoomLevel > 1.01);
+        }
+
+        document.querySelectorAll(".ze-zoom-preset").forEach((btn) => {
+          const z = parseFloat(btn.dataset.zoom);
+          const active = Math.abs(z - zoomLevel) < 0.08;
+          btn.className = `ze-zoom-preset px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${active ? "bg-[#A3E635] text-black" : "text-white hover:bg-zinc-700"}`;
+        });
+      }
+
+      function openZoomEditor(slotNum) {
+        if (!uploadedSlots.length || !modal) return;
+        const target = uploadedSlots.find((s) => s.slotNum === slotNum) || uploadedSlots[0];
+        activeSlotNum = target.slotNum;
+        isComparingOriginal = false;
+        setZoom(1);
+        renderZoomEditor();
+        modal.classList.remove("hidden");
+        document.body.classList.add("overflow-hidden");
+      }
+
+      function closeZoomEditor() {
+        if (!modal) return;
+        modal.classList.add("hidden");
+        document.body.classList.remove("overflow-hidden");
+      }
+
+      function updateZoomPreviewVisuals() {
+        const slot = uploadedSlots.find((s) => s.slotNum === activeSlotNum);
+        if (!slot) return;
+        const style = getStyle(slot.slotNum);
+        const filterObj = getFilterObj(style.filterId);
+        const fontObj = getFontObj(style.fontId);
+
+        if (zePreviewImg) {
+          if (zePreviewImg.getAttribute("src") !== slot.src) {
+            zePreviewImg.setAttribute("src", slot.src);
+          }
+          zePreviewImg.style.filter = isComparingOriginal ? "none" : filterObj.css;
+        }
+
+        if (zeActiveFilterTag) {
+          zeActiveFilterTag.textContent = isComparingOriginal
+            ? "ORIGINAL (COMPARING)"
+            : filterObj.label.toUpperCase();
+        }
+
+        if (zePreviewCaption) {
+          zePreviewCaption.className = `pnp-strip-caption pnp-zoom-caption ${fontObj.cls} min-h-[42px] flex items-center justify-center mt-1 ${style.caption ? "text-black" : "text-zinc-400"}`;
+          zePreviewCaption.textContent = style.caption || "No bottom text";
+        }
+
+        if (zeCompareBtn) {
+          zeCompareBtn.className = `brutal-btn border-2 border-black rounded-full px-3 py-1 text-[10px] font-extrabold uppercase select-none ${isComparingOriginal ? "bg-[#A3E635] text-black" : "bg-white text-black"}`;
+          zeCompareBtn.textContent = isComparingOriginal ? "👁 Showing Original" : "👁 Compare Original";
+        }
+      }
+
+      function renderZoomEditorThumbStrip() {
+        if (!zeThumbStrip) return;
+        zeThumbStrip.innerHTML = uploadedSlots.map((s) => {
+          const st = getStyle(s.slotNum);
+          const fObj = getFilterObj(st.filterId);
+          const isActive = s.slotNum === activeSlotNum;
+          return `
+            <button type="button" data-ze-slot="${s.slotNum}"
+              class="relative shrink-0 rounded-lg border-2 p-0.5 transition-transform ${isActive ? "border-[#A3E635] bg-[#A3E635] scale-105" : "border-black bg-white opacity-80 hover:opacity-100"}">
+              <img src="${s.src}" alt="#${s.slotNum}" class="w-11 h-11 object-cover rounded-md" style="filter:${fObj.css};" />
+              <span class="absolute bottom-1 right-1 bg-black/85 text-white text-[9px] font-mono font-bold px-1 rounded">#${s.slotNum}</span>
+            </button>`;
+        }).join("");
+
+        zeThumbStrip.querySelectorAll("button[data-ze-slot]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeSlotNum = Number(btn.dataset.zeSlot);
+            isComparingOriginal = false;
+            setZoom(1);
+            renderZoomEditor();
+          });
+        });
+      }
+
+      function renderZoomEditor() {
+        const idx = uploadedSlots.findIndex((s) => s.slotNum === activeSlotNum);
+        if (idx === -1) return;
+
+        const slot = uploadedSlots[idx];
+        const style = getStyle(slot.slotNum);
+
+        if (zeSlotBadge) zeSlotBadge.textContent = formatStripSlotLabel(slot.slotNum);
+        if (zeCountText) zeCountText.textContent = `${idx + 1} of ${uploadedSlots.length} uploaded`;
+
+        if (zeCaptionInput && zeCaptionInput.value !== style.caption) {
+          zeCaptionInput.value = style.caption;
+        }
+
+        // Render Filter Buttons with live mini-preview of THIS photo
+        if (zeFilterGrid) {
+          zeFilterGrid.innerHTML = FILTERS.map((f) => {
+            const active = f.id === style.filterId;
+            return `
+              <button type="button" data-ze-filter="${f.id}"
+                class="brutal-btn flex flex-col items-center gap-1 p-1.5 rounded-xl border-2 border-black text-center ${active ? "bg-[#A3E635] text-black shadow-brutal-sm" : "bg-white hover:bg-[#F4FCE3] text-black"}">
+                <img src="${slot.src}" alt="${f.label}"
+                  class="w-full h-12 object-cover rounded-md border border-black/30"
+                  style="filter:${f.css};" />
+                <span class="text-[10px] font-extrabold uppercase leading-tight">${f.label}</span>
+              </button>`;
+          }).join("");
+
+          zeFilterGrid.querySelectorAll("button[data-ze-filter]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const st = getStyle(activeSlotNum);
+              st.filterId = btn.dataset.zeFilter;
+              isComparingOriginal = false;
+              renderZoomEditor();
+              scheduleSync();
+            });
+          });
+        }
+
+        // Render Font Picker
+        if (zeFontRow) {
+          zeFontRow.innerHTML = FONTS.map((fn) => {
+            const active = fn.id === style.fontId;
+            return `
+              <button type="button" data-ze-font="${fn.id}"
+                class="px-2.5 py-1 rounded-lg border-2 border-black text-[10px] font-extrabold uppercase ${active ? "bg-black text-[#A3E635]" : "bg-white hover:bg-zinc-100"}">
+                ${fn.label}
+              </button>`;
+          }).join("");
+
+          zeFontRow.querySelectorAll("button[data-ze-font]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const st = getStyle(activeSlotNum);
+              st.fontId = btn.dataset.zeFont;
+              renderZoomEditor();
+              scheduleSync();
+            });
+          });
+        }
+
+        updateZoomPreviewVisuals();
+        renderZoomEditorThumbStrip();
+      }
+
+      // ================= DRAG-TO-PAN WHEN ZOOMED IN =================
+      let dragging = false;
+      let startX = 0;
+      let startY = 0;
+      let startPanX = 0;
+      let startPanY = 0;
+
+      function clampPan(x, y) {
+        if (!zeImgViewport || zoomLevel <= 1.01) return { x: 0, y: 0 };
+        const maxX = ((zeImgViewport.clientWidth * (zoomLevel - 1)) / 2) + 12;
+        const maxY = ((zeImgViewport.clientHeight * (zoomLevel - 1)) / 2) + 12;
+        return {
+          x: Math.max(-maxX, Math.min(maxX, x)),
+          y: Math.max(-maxY, Math.min(maxY, y)),
+        };
+      }
+
+      zeImgViewport?.addEventListener("pointerdown", (e) => {
+        if (zoomLevel <= 1.01) return;
+        dragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        startPanX = panX;
+        startPanY = panY;
+        zeImgViewport.setPointerCapture?.(e.pointerId);
+      });
+
+      zeImgViewport?.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const next = clampPan(startPanX + (e.clientX - startX), startPanY + (e.clientY - startY));
+        panX = next.x;
+        panY = next.y;
+        applyZoomTransform();
+      });
+
+      zeImgViewport?.addEventListener("pointerup", () => { dragging = false; });
+      zeImgViewport?.addEventListener("pointercancel", () => { dragging = false; });
+
+      // Double-click / double-tap image to toggle 1x <-> 1.8x zoom
+      zeImgViewport?.addEventListener("dblclick", () => {
+        setZoom(zoomLevel > 1.1 ? 1 : 1.8);
+      });
+
+      // ================= MODAL CONTROLS EVENTS =================
+      openZoomEditorBtn?.addEventListener("click", () => {
+        if (uploadedSlots.length) openZoomEditor(uploadedSlots[0].slotNum);
+      });
+
+      zeCloseBtn?.addEventListener("click", closeZoomEditor);
+      modal?.addEventListener("click", (e) => {
+        if (e.target === modal) closeZoomEditor();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modal && !modal.classList.contains("hidden")) closeZoomEditor();
+      });
+
+      zePrevBtn?.addEventListener("click", () => {
+        if (!uploadedSlots.length) return;
+        const idx = uploadedSlots.findIndex((s) => s.slotNum === activeSlotNum);
+        const prevIdx = (idx - 1 + uploadedSlots.length) % uploadedSlots.length;
+        activeSlotNum = uploadedSlots[prevIdx].slotNum;
+        isComparingOriginal = false;
+        setZoom(1);
+        renderZoomEditor();
+      });
+
+      zeNextBtn?.addEventListener("click", () => {
+        if (!uploadedSlots.length) return;
+        const idx = uploadedSlots.findIndex((s) => s.slotNum === activeSlotNum);
+        const nextIdx = (idx + 1) % uploadedSlots.length;
+        activeSlotNum = uploadedSlots[nextIdx].slotNum;
+        isComparingOriginal = false;
+        setZoom(1);
+        renderZoomEditor();
+      });
+
+      document.querySelectorAll(".ze-zoom-preset").forEach((btn) => {
+        btn.addEventListener("click", () => setZoom(parseFloat(btn.dataset.zoom)));
+      });
+
+      zeZoomSlider?.addEventListener("input", (e) => {
+        setZoom(parseInt(e.target.value, 10) / 100);
+      });
+
+      zeCompareBtn?.addEventListener("click", () => {
+        isComparingOriginal = !isComparingOriginal;
+        updateZoomPreviewVisuals();
+      });
+
+      zeCaptionInput?.addEventListener("input", (e) => {
+        if (activeSlotNum === null) return;
+        const st = getStyle(activeSlotNum);
+        st.caption = e.target.value;
+        updateZoomPreviewVisuals();
+        scheduleSync();
+      });
+
+      zeClearCaptionBtn?.addEventListener("click", () => {
+        if (activeSlotNum === null) return;
+        const st = getStyle(activeSlotNum);
+        st.caption = "";
+        if (zeCaptionInput) zeCaptionInput.value = "";
+        updateZoomPreviewVisuals();
+        scheduleSync();
+      });
+
+      zeApplyFilterAllBtn?.addEventListener("click", () => {
+        if (activeSlotNum === null) return;
+        const currentFilter = getStyle(activeSlotNum).filterId;
+        uploadedSlots.forEach((s) => {
+          getStyle(s.slotNum).filterId = currentFilter;
+        });
+        renderZoomEditor();
+        scheduleSync();
+        showFeedback(`Applied "${getFilterObj(currentFilter).label}" filter to all ${uploadedSlots.length} photos.`);
+      });
+
+      zeApplyTextAllBtn?.addEventListener("click", () => {
+        if (activeSlotNum === null) return;
+        const cur = getStyle(activeSlotNum);
+        uploadedSlots.forEach((s) => {
+          const st = getStyle(s.slotNum);
+          st.caption = cur.caption;
+          st.fontId = cur.fontId;
+        });
+        renderZoomEditor();
+        scheduleSync();
+        showFeedback(cur.caption ? `Applied text "${cur.caption.trim()}" to all ${uploadedSlots.length} photos.` : "Cleared text on all photos.");
+      });
+
+      zeResetSlotBtn?.addEventListener("click", () => {
+        if (activeSlotNum === null) return;
+        slotStyles[activeSlotNum] = { filterId: "none", caption: "", fontId: "handwritten" };
+        isComparingOriginal = false;
+        setZoom(1);
+        renderZoomEditor();
+        scheduleSync();
+        showFeedback(`Reset Photo #${activeSlotNum} back to Original.`);
+      });
+
+      document.getElementById("clearAllPhotosBtn")?.addEventListener("click", () => {
+        setTimeout(() => {
+          if (!uploadedSlots.length) {
+            Object.keys(slotStyles).forEach((k) => delete slotStyles[k]);
+          }
+        }, 150);
+      });
+
+      // ================= CHECKOUT NOTES SYNC =================
+      function buildCheckoutStyleSummary() {
+        const entries = [];
+        uploadedSlots.forEach((s) => {
+          const st = getStyle(s.slotNum);
+          const parts = [];
+          if (st.filterId !== "none") parts.push(getFilterObj(st.filterId).label);
+          const txt = (st.caption || "").trim();
+          if (txt) parts.push(`Text "${txt}" (${getFontObj(st.fontId).label})`);
+          if (parts.length) entries.push(`#${s.slotNum}: ${parts.join(", ")}`);
+        });
+        return entries.length ? `[Photostrip Customizations: ${entries.join(" | ")}]` : "";
+      }
+
+      function syncStyleIntoCheckout() {
+        const summaryTag = buildCheckoutStyleSummary();
+        const badge = document.getElementById("checkoutStyleSummary");
+        if (badge) {
+          if (summaryTag) {
+            badge.textContent = summaryTag.replace(/^\[|\]$/g, "");
+            badge.classList.remove("hidden");
+          } else {
+            badge.classList.add("hidden");
+          }
+        }
+
+        const notesEl = document.getElementById("orderNotes");
+        if (notesEl) {
+          const cleaned = notesEl.value
+            .replace(/\[Photostrip (?:Style|Customizations):[^\]]*\]\s*/g, "")
+            .trim();
+          notesEl.value = summaryTag ? (cleaned ? `${summaryTag}\n${cleaned}` : summaryTag) : cleaned;
+        }
+      }
+
+      document.getElementById("openCheckoutModalBtn")?.addEventListener("click", syncStyleIntoCheckout);
+      document.getElementById("submitCustomOrderBtn")?.addEventListener("click", syncStyleIntoCheckout, true);
+
+      // ================= SAFE OBSERVER (NO INFINITE LOOPS) =================
+      if (previewContainer) {
+        observer = new MutationObserver((mutations) => {
+          const hasExternalChange = mutations.some((m) => {
+            const cls = m.target?.classList;
+            return !(cls?.contains("pnp-strip-caption") || cls?.contains("pnp-slot-edit-btn"));
+          });
+          if (hasExternalChange) scheduleSync();
+        });
+        observer.observe(previewContainer, { childList: true, subtree: true });
+      }
+
+      syncStripPreview();
+    })();
+  </script>
 </body>
 </html>
