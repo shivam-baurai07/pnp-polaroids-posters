@@ -439,48 +439,23 @@ async function loadLiveWallPackPrices() {
 // ============================================================
 // CATEGORY PILLS + SYNCED DROPDOWN (NO CLIPPING)
 // ============================================================
-function getCategoryStyle(category) {
-    const key = String(category || "").toLowerCase().trim();
+function getCategoryStyle(cat, idx = 0) {
+  const key = String(cat || "").toLowerCase().trim();
 
-    if (key === "all") {
-        return { icon: "⭐", bg: "#FFD60A", color: "#000000" };
-    }
-    if (key.includes("ready") || key.includes("instant")) {
-        return { icon: "⚡", bg: "#A3E635", color: "#000000" };
-    }
-    if (key.includes("music") || key.includes("minimal")) {
-        return { icon: "🎵", bg: "#38BDF8", color: "#000000" };
-    }
-    if (key.includes("sci-fi") || key.includes("scifi") || key.includes("fantasy")) {
-        return { icon: "🚀", bg: "#F472B6", color: "#000000" };
-    }
-    if (key.includes("anime") || key.includes("manga")) {
-        return { icon: "⛩️", bg: "#C084FC", color: "#000000" };
-    }
-    if (key.includes("bollywood")) {
-        return { icon: "🎬", bg: "#38BDF8", color: "#000000" };
-    }
-    if (key.includes("meme") || key.includes("hostel")) {
-        return { icon: "🔥", bg: "#2DD4BF", color: "#000000" };
-    }
-    if (key.includes("series") || key.includes("sitcom")) {
-        return { icon: "📺", bg: "#FDE047", color: "#000000" };
-    }
-    if (key.includes("gaming") || key.includes("game")) {
-        return { icon: "🎮", bg: "#818CF8", color: "#000000" };
-    }
-    if (key.includes("sport")) {
-        return { icon: "🏆", bg: "#2DD4BF", color: "#000000" };
-    }
-    if (key.includes("hollywood")) {
-        return { icon: "🎥", bg: "#38BDF8", color: "#000000" };
-    }
+  if (key === "all") return { icon: "⭐", color: "bg-[#FFD60A]" };
+  if (key.includes("ready") || key.includes("instant")) return { icon: "⚡", color: "bg-[#A3E635]" };
+  if (key.includes("music") || key.includes("minimal")) return { icon: "🎵", color: "bg-[#38BDF8]" };
+  if (key.includes("sci-fi") || key.includes("scifi") || key.includes("fantasy")) return { icon: "🚀", color: "bg-[#F472B6]" };
+  if (key.includes("anime") || key.includes("manga")) return { icon: "⛩️", color: "bg-[#C084FC]" };
+  if (key.includes("bollywood")) return { icon: "🎬", color: "bg-[#FB923C]" };
+  if (key.includes("meme") || key.includes("hostel")) return { icon: "🔥", color: "bg-[#2DD4BF]" };
+  if (key.includes("series") || key.includes("sitcom")) return { icon: "📺", color: "bg-[#FDE047]" };
+  if (key.includes("gaming") || key.includes("game")) return { icon: "🎮", color: "bg-[#818CF8]" };
+  if (key.includes("sport")) return { icon: "🏆", color: "bg-[#2DD4BF]" };
+  if (key.includes("hollywood")) return { icon: "🎥", color: "bg-[#38BDF8]" };
 
-    return { icon: "✨", bg: "#E5E7EB", color: "#000000" };
-};
-  if (map[cat]) return map[cat];
   const palette = ["bg-[#38BDF8]", "bg-[#FF4DA6]", "bg-[#C084FC]", "bg-[#FB923C]", "bg-[#2DD4BF]"];
-  return { icon: "🎨", color: palette[idx % palette.length] };
+  return { icon: "✨", color: palette[idx % palette.length] };
 }
 
 function getAllCategoryNames() {
