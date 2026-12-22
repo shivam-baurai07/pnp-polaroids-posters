@@ -897,19 +897,59 @@
     document.getElementById("spQtyPlus").addEventListener("click", () => { state.sp.qty = Math.min(25, state.sp.qty + 1); renderCustom(); });
     document.querySelectorAll(".sp-qty-preset").forEach((b) => b.addEventListener("click", () => { state.sp.qty = Number(b.dataset.spQty); renderCustom(); }));
 
-    document.getElementById("downloadSpotifyPngBtn").addEventListener("click", () => {
-      const sp = state.sp, W = 1240, H = 1748;
-      const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-      const ctx = cv.getContext("2d"), light = isLightHex(sp.bgHex), fgHex = light ? "#18181B" : "#FFFFFF";
-      ctx.fillStyle = sp.bgHex; ctx.fillRect(0, 0, W, H);
-      drawCoverToCtx(ctx, 90, 90, W - 180, 1040, 48);
-      ctx.fillStyle = fgHex; ctx.font = '800 58px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText((sp.title.trim() || "Your Song Title").slice(0, 28), 90, 1215);
-      ctx.globalAlpha = 0.72; ctx.font = '600 40px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText((sp.artist.trim() || "Artist Name").slice(0, 34), 90, 1272); ctx.globalAlpha = 1;
-      if (sp.caption.trim()) { ctx.textAlign = "center"; ctx.font = '700 32px "Plus Jakarta Sans", sans-serif'; ctx.fillText(sp.caption.trim(), W / 2, 1695); }
-      const a = document.createElement("a"); a.download = `pnp-spotify-a6-${(sp.title.trim() || "custom").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`;
-      a.href = cv.toDataURL("image/png"); a.click(); showToast("Downloaded A6 PNG");
+    document.getElementById("downloadSpotifyPngBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("downloadSpotifyPngBtn");
+      const card = document.getElementById("spCardEl");
+      const sheen = document.getElementById("spLaminateSheen");
+      const fitPill = document.getElementById("spPhotoFitPill");
+      if (!card || typeof html2canvas !== "function") {
+        showToast("Export library still loading — try again");
+        return;
+      }
+
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "⏳ Rendering Print PNG...";
+
+      const prevTransform = card.style.transform;
+      const prevTransition = card.style.transition;
+      const prevRadius = card.style.borderRadius;
+      const prevSheen = sheen ? sheen.style.display : "";
+      const prevPill = fitPill ? fitPill.style.display : "";
+
+      try {
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        card.style.transition = "none";
+        card.style.transform = "none";
+        card.style.borderRadius = "0px";
+        if (sheen) sheen.style.display = "none";
+        if (fitPill) fitPill.style.display = "none";
+
+        const canvas = await html2canvas(card, {
+          scale: 4,
+          useCORS: true,
+          backgroundColor: state.sp.bgHex || "#FFFFFF",
+          logging: false,
+        });
+
+        const slug = (state.sp.title.trim() || "custom").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+        const a = document.createElement("a");
+        a.download = `pnp-spotify-a6-${slug}.png`;
+        a.href = canvas.toDataURL("image/png");
+        a.click();
+        showToast("Downloaded Exact A6 Print PNG");
+      } catch (err) {
+        console.error("Spotify card export error:", err);
+        showToast("Export failed — upload cover/code PNG directly");
+      } finally {
+        card.style.transform = prevTransform;
+        card.style.transition = prevTransition;
+        card.style.borderRadius = prevRadius;
+        if (sheen) sheen.style.display = prevSheen;
+        if (fitPill) fitPill.style.display = prevPill;
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
     });
 
     document.getElementById("addSpotifyToBagBtn").addEventListener("click", () => {
