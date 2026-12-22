@@ -1085,6 +1085,119 @@
     });
     observer.observe(previewContainer, { childList: true, subtree: true });
   }
+// ================= PRINT-READY CANVAS BAKER (FOR GOOGLE DRIVE UPLOAD) =================
+  function loadImageAsync(src) {
+    return new Promise((resolve, reject) => {
+      const im = new Image();
+      im.crossOrigin = "anonymous";
+      im.onload = () => resolve(im);
+      im.onerror = reject;
+      im.src = src;
+    });
+  }
 
+  window.pnpBakeSlotToDataURL = async function (slotNum, fallbackSrc = "") {
+    const slot = uploadedSlots.find((s) => s.slotNum === Number(slotNum));
+    const src = slot?.src || fallbackSrc;
+    if (!src) return null;
+
+    if (document.fonts && document.fonts.ready) {
+      await document.fonts.ready;
+    }
+
+    const img = await loadImageAsync(src);
+    const st = getStyle(Number(slotNum));
+    const filterCss = getFilterObj(st.filterId).css || "none";
+    const caption = (st.caption || "").trim();
+
+    // 300 DPI print-ready canvas sizing (matches preview aspect ratio exactly)
+    const canvas = document.createElement("canvas");
+    let boxX, boxY, boxW, boxH;
+
+    if (isStrip) {
+      boxW = 1000;
+      boxH = 900; // exact 4 : 3.6 ratio
+      boxX = 0;
+      boxY = 0;
+      canvas.width = boxW;
+      canvas.height = caption ? boxH + 140 : boxH;
+    } else {
+      // Polaroid 3.5 x 4.2 inch @ 300 DPI = 1050 x 1260 px (with white border + caption chin)
+      canvas.width = 1050;
+      canvas.height = 1260;
+      boxX = 65;
+      boxY = 65;
+      boxW = 920;
+      boxH = Math.round(boxW * (4.3 / 4)); // exact 4 : 4.3 ratio (989 px)
+    }
+
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Compute base Fit Full (contain) vs Fill & Pan (cover) rect
+    const imgW = img.naturalWidth || img.width;
+    const imgH = img.naturalHeight || img.height;
+    let drawW, drawH, drawX, drawY;
+
+    if (st.fitMode === "contain") {
+      const scale = Math.min(boxW / imgW, boxH / imgH);
+      drawW = imgW * scale;
+      drawH = imgH * scale;
+      drawX = (boxW - drawW) / 2;
+      drawY = (boxH - drawH) / 2;
+    } else {
+      const scale = Math.max(boxW / imgW, boxH / imgH);
+      drawW = imgW * scale;
+      drawH = imgH * scale;
+      drawX = (boxW - drawW) * ((st.posX ?? 50) / 100);
+      drawY = (boxH - drawH) * ((st.posY ?? 50) / 100);
+    }
+
+    // Clip to photo frame and apply exact Pan + Zoom + Filter
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(boxX, boxY, boxW, boxH);
+    ctx.clip();
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(boxX, boxY, boxW, boxH);
+
+    if ("filter" in ctx) ctx.filter = filterCss;
+    const cx = boxX + boxW / 2;
+    const cy = boxY + boxH / 2;
+    const tx = ((st.panPctX || 0) / 100) * boxW;
+    const ty = ((st.panPctY || 0) / 100) * boxH;
+    const z = st.zoom || 1;
+
+    ctx.translate(cx + tx, cy + ty);
+    ctx.scale(z, z);
+    ctx.translate(-boxW / 2, -boxH / 2);
+    ctx.drawImage(img, drawX, drawY, drawW, drawH);
+    ctx.restore();
+
+    // Draw bottom text / caption if present
+    if (caption) {
+      ctx.filter = "none";
+      ctx.fillStyle = "#18181b";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      let textToDraw = caption;
+      if (st.fontId === "mono") {
+        ctx.font = '700 34px "JetBrains Mono", monospace';
+        textToDraw = caption.toUpperCase();
+      } else if (st.fontId === "clean") {
+        ctx.font = '800 38px "Plus Jakarta Sans", sans-serif';
+      } else {
+        ctx.font = '700 66px "Caveat", cursive, sans-serif';
+      }
+
+      const chinTop = boxY + boxH;
+      const chinCenterY = chinTop + (canvas.height - chinTop) / 2;
+      ctx.fillText(textToDraw, canvas.width / 2, chinCenterY, canvas.width - 110);
+    }
+
+    return canvas.toDataURL("image/jpeg", 0.92);
+  };
   syncPreview();
 })();
