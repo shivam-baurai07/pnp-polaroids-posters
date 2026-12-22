@@ -479,15 +479,36 @@ async function submitCustomOrder() {
     return;
   }
 
-  const photosToUpload = slotPhotos
-    .map((item, idx) => (item ? { slotNum: idx + 1, file: item.file } : null))
-    .filter(Boolean);
+ const rawSlots = slotPhotos
+      .map((item, idx) => (item ? { slotNum: idx + 1, item } : null))
+      .filter(Boolean);
 
-  document.getElementById("checkoutFormView").classList.add("hidden");
-  document.getElementById("checkoutProgressView").classList.remove("hidden");
-  const headline = document.getElementById("uploadStatusHeadline");
-  const detail = document.getElementById("uploadStatusDetail");
-  const bar = document.getElementById("uploadModalProgressBar");
+    document.getElementById("checkoutFormView").classList.add("hidden");
+    document.getElementById("checkoutProgressView").classList.remove("hidden");
+    const headline = document.getElementById("uploadStatusHeadline");
+    const detail = document.getElementById("uploadStatusDetail");
+    const bar = document.getElementById("uploadModalProgressBar");
+
+    if (headline) headline.textContent = "Preparing cropped & edited photos...";
+
+    const photosToUpload = [];
+    for (const entry of rawSlots) {
+      let finalFile = entry.item.file;
+      if (typeof window.pnpBakeSlotToDataURL === "function") {
+        try {
+          const fallbackUrl = entry.item.previewUrl || entry.item.dataUrl || "";
+          const bakedDataUrl = await window.pnpBakeSlotToDataURL(entry.slotNum, fallbackUrl);
+          if (bakedDataUrl) {
+            const blob = await (await fetch(bakedDataUrl)).blob();
+            const baseName = (entry.item.file?.name || `photo_${entry.slotNum}`).replace(/\.[^.]+$/, "");
+            finalFile = new File([blob], `${baseName}_edited.jpg`, { type: "image/jpeg" });
+          }
+        } catch (err) {
+          console.warn(`Bake failed for slot #${entry.slotNum}, using original file:`, err);
+        }
+      }
+      photosToUpload.push({ slotNum: entry.slotNum, file: finalFile });
+    }
 
   const apiReady =
     CUSTOM_CONFIG.CUSTOM_API_URL &&
