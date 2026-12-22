@@ -1108,21 +1108,21 @@ function addPosterToCart(code, size, unitPrice) {
   });
 }
 
-function updateCartQty(code, size, delta) {
+function updateCartQty(index, delta) {
   const items = window.PnpBag.read();
-  const idx = items.findIndex((i) => i.kind === "poster" && i.code === code && i.size === size);
-  if (idx === -1) return;
-  const nextQty = (items[idx].qty || 1) + delta;
+  const item = items[index];
+  if (!item) return;
+  const nextQty = (item.qty || 1) + delta;
   if (nextQty <= 0) {
-    items.splice(idx, 1);
+    items.splice(index, 1);
   } else {
-    const prevQty = items[idx].qty || 1;
+    const prevQty = item.qty || 1;
     const ratio = nextQty / prevQty;
-    items[idx].qty = nextQty;
-    items[idx].lineTotal = nextQty * items[idx].unitPrice;
-    items[idx].a6Count = Math.round((items[idx].a6Count || 0) * ratio);
-    items[idx].a4Count = Math.round((items[idx].a4Count || 0) * ratio);
-    items[idx].a3Count = Math.round((items[idx].a3Count || 0) * ratio);
+    item.qty = nextQty;
+    item.lineTotal = nextQty * item.unitPrice;
+    item.a6Count = Math.round((item.a6Count || 0) * ratio);
+    item.a4Count = Math.round((item.a4Count || 0) * ratio);
+    item.a3Count = Math.round((item.a3Count || 0) * ratio);
   }
   window.PnpBag.write(items);
 }
@@ -1148,18 +1148,21 @@ function syncCartUI() {
   list.innerHTML = items
     .map((i, idx) => {
       if (i.kind === "poster") {
+        const parts = String(i.mergeKey || "").split("_");
+        const displayCode = i.code || (parts[0] === "poster" ? parts[1] : "");
+        const displaySize = i.size || (parts[0] === "poster" ? parts[2] : "");
         return `
         <div class="bg-white border-2 border-black rounded-xl p-2.5 flex items-center gap-3 shadow-brutal-sm">
           <img src="${escapeAttr(i.image || "")}" class="w-12 h-16 object-cover rounded-md border border-black shrink-0" />
           <div class="flex-1 min-w-0">
-            <p class="text-[10px] font-mono font-bold text-zinc-500">${escapeHtml(i.code || "")} • ${escapeHtml(i.size || "")}</p>
+            <p class="text-[10px] font-mono font-bold text-zinc-500">${escapeHtml(displayCode)} • ${escapeHtml(displaySize)}</p>
             <p class="text-xs font-extrabold truncate">${escapeHtml(i.title)}</p>
             <p class="text-xs font-mono font-bold">₹${i.lineTotal ?? i.unitPrice * i.qty}</p>
           </div>
           <div class="flex items-center gap-1.5">
-            <button onclick="updateCartQty('${escapeAttr(i.code)}','${escapeAttr(i.size)}',-1)" class="w-6 h-6 border-2 border-black rounded font-extrabold text-xs">-</button>
+            <button onclick="updateCartQty(${idx},-1)" class="w-6 h-6 border-2 border-black rounded font-extrabold text-xs">-</button>
             <span class="text-xs font-mono font-bold w-4 text-center">${i.qty}</span>
-            <button onclick="updateCartQty('${escapeAttr(i.code)}','${escapeAttr(i.size)}',1)" class="w-6 h-6 border-2 border-black rounded font-extrabold text-xs">+</button>
+            <button onclick="updateCartQty(${idx},1)" class="w-6 h-6 border-2 border-black rounded font-extrabold text-xs">+</button>
           </div>
         </div>`;
       }
