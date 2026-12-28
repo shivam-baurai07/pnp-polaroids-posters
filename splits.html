@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://docs.google.com data: blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me;" />
   <title>3-Split &amp; 5-Split Posters — pnp Posters N Polaroids</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -531,6 +533,7 @@
 
     const getActiveSplit = () => (state.view === "split5" ? state.split5 : state.split3);
     const escapeHtml = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    const safeHttpUrl = (raw) => { const s = String(raw || "").trim(); return /^https?:\/\//i.test(s) ? s : ""; };
 
     function parseCsv(text) {
       const rows = []; let row = [], field = "", q = false;
@@ -796,7 +799,7 @@
             <div class="min-w-0">
               <p class="text-xs font-extrabold truncate">${escapeHtml(i.title)}</p>
               <p class="text-[10px] text-zinc-600">${escapeHtml(i.details || (i.code && i.size ? `${i.code} • ${i.size}` : ""))}</p>
-              ${i.driveFolderUrl ? `<a href="${escapeHtml(i.driveFolderUrl)}" target="_blank" class="text-[10px] underline font-bold text-[#3B1605]">Drive Photos</a>` : ""}
+              ${safeHttpUrl(i.driveFolderUrl) ? `<a href="${escapeHtml(safeHttpUrl(i.driveFolderUrl))}" target="_blank" rel="noopener noreferrer" class="text-[10px] underline font-bold text-[#3B1605]">Drive Photos</a>` : ""}
               <p class="text-xs font-mono font-bold mt-0.5">Qty ${i.qty || 1} • ₹${i.lineTotal ?? i.unitPrice * (i.qty || 1)}</p>
             </div>
             <button type="button" data-rm="${idx}" class="text-red-600 font-extrabold text-xs shrink-0">✕</button>
@@ -926,7 +929,7 @@
       }
       if (!/^\d{10,15}$/.test(HUB_CONFIG.WHATSAPP_NUMBER)) { showToast("Set WHATSAPP_NUMBER in HUB_CONFIG"); return; }
       const text = `*NEW PNP SPLITS ORDER*\nName: ${name}\nHostel: ${hostel}\nPhone: ${phone}\n${itemsList}\n*Total: ₹${total}*\nFreebie: ${freebie}`;
-      window.open(`https://wa.me/${HUB_CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, "_blank");
+      window.open(`https://wa.me/${HUB_CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
     });
 
     (async function boot() {

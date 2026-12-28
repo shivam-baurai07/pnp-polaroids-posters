@@ -1172,7 +1172,7 @@ function syncCartUI() {
           <span class="bg-black text-[#FACC15] px-1.5 py-0.5 rounded text-[9px] font-mono font-bold uppercase">${escapeHtml(i.kind || "PACK")}</span>
           <p class="text-xs font-extrabold mt-0.5 truncate">${escapeHtml(i.title)}</p>
           <p class="text-[10px] font-semibold text-zinc-600">${escapeHtml(i.details || "")}</p>
-          ${i.driveFolderUrl ? `<a href="${escapeAttr(i.driveFolderUrl)}" target="_blank" class="text-[10px] underline font-bold text-[#3B1605]">Drive Photos</a>` : ""}
+          ${safeHttpUrl(i.driveFolderUrl) ? `<a href="${escapeAttr(safeHttpUrl(i.driveFolderUrl))}" target="_blank" rel="noopener noreferrer" class="text-[10px] underline font-bold text-[#3B1605]">Drive Photos</a>` : ""}
         </div>
         <div class="text-right shrink-0">
           <p class="text-sm font-mono font-extrabold">₹${i.lineTotal ?? i.unitPrice * i.qty}</p>
@@ -1209,4 +1209,8 @@ function escapeHtml(str) {
 }
 function escapeAttr(str) {
   return escapeHtml(str).replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function safeHttpUrl(raw) {
+  const s = String(raw || "").trim();
+  return /^https?:\/\//i.test(s) ? s : "";
 }

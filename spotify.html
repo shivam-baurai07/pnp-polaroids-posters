@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://docs.google.com data: blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me;" />
   <title>Laminated A6 Spotify Cards — pnp Posters N Polaroids</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -672,13 +674,16 @@
       grid.querySelectorAll("[data-add-sp]").forEach((b) => b.addEventListener("click", () => {
         const item = state.catalog.find((x) => x.code === b.dataset.addSp);
         if (!item) return;
-        state.bag.push({
+        const entry = {
           id: `sp_pre_${item.code}_${Date.now()}`, kind: "premade_spotify",
+          mergeKey: `sp_pre_${item.code}`,
           title: `${item.code} — Laminated Spotify A6 (${item.title})`,
           details: `Premade Laminated A6 • ${item.title} — ${item.artist}`,
           qty: 1, unitPrice: item.price, lineTotal: item.price, a6Count: 1, a4Count: 0, a3Count: 0,
-        });
-        saveBag(); renderBag(); showToast(`Added ${item.code} Spotify Card`);
+        };
+        if (window.PnpBag) { state.bag = window.PnpBag.add(entry); }
+        else { state.bag.push(entry); saveBag(); renderBag(); }
+        showToast(`Added ${item.code} Spotify Card`);
       }));
 
       grid.querySelectorAll("[data-edit-sp]").forEach((b) => b.addEventListener("click", () => {
@@ -965,13 +970,15 @@
       const sp = state.sp;
       if (!sp.title.trim() || !sp.artist.trim()) { showToast("Enter Song Title & Artist Name first"); return; }
       const lineTotal = getPackPrice(sp.qty);
-      state.bag.push({
+      const entry = {
         id: `sp_cus_${Date.now()}`, kind: "custom_spotify",
         title: `Laminated Spotify Card (A6 — ${sp.title.trim()})`,
         details: `Custom Laminated A6 • ${sp.title.trim()} — ${sp.artist.trim()}${sp.parsed ? ` • ${sp.parsed.uri}` : ""} • Theme ${sp.bgHex}`,
         qty: sp.qty, unitPrice: Math.round(lineTotal / sp.qty), lineTotal, a6Count: sp.qty, a4Count: 0, a3Count: 0,
-      });
-      saveBag(); renderBag(); showToast(`Added ${sp.qty}× Laminated A6 Spotify Card`);
+      };
+      if (window.PnpBag) { state.bag = window.PnpBag.add(entry); }
+      else { state.bag.push(entry); saveBag(); renderBag(); }
+      showToast(`Added ${sp.qty}× Laminated A6 Spotify Card`);
     });
 
     document.getElementById("openBagBtn").addEventListener("click", () => document.getElementById("bagBackdrop").classList.remove("hidden"));

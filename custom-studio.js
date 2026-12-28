@@ -621,7 +621,7 @@ async function submitCustomOrder() {
       };
     }
 
-    window.open(waUrl, "_blank");
+    window.open(waUrl, "_blank", "noopener,noreferrer");
   } catch (err) {
     console.error(err);
     headline.textContent = "❌ Upload Interrupted";

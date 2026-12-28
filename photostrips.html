@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://docs.google.com data: blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me;" />
   <title>Custom Photobooth Strips (4.9 × 18.9 cm) — pnp Posters N Polaroids</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -181,7 +183,7 @@
         </div>
         <p id="uploadStatusDetail" class="text-xs font-mono text-zinc-600">Please keep this tab open while your print-ready photos upload.</p>
         <div id="uploadCompleteActions" class="hidden space-y-2 pt-2">
-          <a id="manualWhatsAppLink" href="#" target="_blank"
+          <a id="manualWhatsAppLink" href="#" target="_blank" rel="noopener noreferrer"
             class="brutal-btn block w-full bg-[#22C55E] text-black border-2 border-black rounded-xl py-2.5 text-sm font-extrabold uppercase">
             Open WhatsApp Order Chat →
           </a>
@@ -189,7 +191,7 @@
             class="brutal-btn block w-full bg-[#FACC15] text-black border-2 border-black rounded-xl py-2.5 text-sm font-extrabold uppercase">
             + Add Pack to Unified Bag
           </button>
-          <a id="manualDriveLink" href="#" target="_blank" class="block text-xs font-bold underline text-[#3B1605]">View Uploaded Photos Folder</a>
+          <a id="manualDriveLink" href="#" target="_blank" rel="noopener noreferrer" class="block text-xs font-bold underline text-[#3B1605]">View Uploaded Photos Folder</a>
         </div>
       </div>
     </div>
