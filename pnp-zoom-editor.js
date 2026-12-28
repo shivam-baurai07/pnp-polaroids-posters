@@ -14,6 +14,15 @@
   const NOTE_PREFIX = isStrip ? "Photostrip" : "Polaroid";
   const ITEM_WORD = isStrip ? "Photo" : "Polaroid";
 
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
   const FILTERS = [
     { id: "none", label: "Original", css: "none" },
     { id: "vintage", label: "Vintage Warm", css: "sepia(0.35) contrast(1.08) saturate(1.22) brightness(1.02)" },
@@ -509,12 +518,12 @@
       return `
         <button type="button" data-open-slot="${s.slotNum}"
           class="brutal-btn flex items-center gap-2 px-2 py-1.5 rounded-xl border-2 border-black shrink-0 ${isStyleCustomized(st) ? "bg-[#FEFCE8]" : "bg-[#fffdf5] hover:bg-zinc-100"}">
-          <img src="${s.src}" alt="${tag}"
+          <img src="${escapeHtml(s.src)}" alt="${escapeHtml(tag)}"
             class="w-9 h-9 rounded-md border border-black bg-white"
             style="object-fit:${st.fitMode};object-position:${st.posX}% ${st.posY}%;filter:${fObj.css};" />
           <div class="text-left leading-tight pr-1">
-            <div class="text-[11px] font-mono font-extrabold">${tag}</div>
-            <div class="text-[10px] font-bold text-zinc-600 max-w-[92px] truncate">${sub}</div>
+            <div class="text-[11px] font-mono font-extrabold">${escapeHtml(tag)}</div>
+            <div class="text-[10px] font-bold text-zinc-600 max-w-[92px] truncate">${escapeHtml(sub)}</div>
           </div>
         </button>`;
     }).join("");

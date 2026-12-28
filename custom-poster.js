@@ -101,6 +101,11 @@
     return s;
   }
 
+  function safeHttpUrl(raw) {
+    const s = String(raw || "").trim();
+    return /^https?:\/\//i.test(s) ? s : "";
+  }
+
   function hasValidRefLink() {
     const link = normalizeRefLink(cpState.refLink);
     return /^https?:\/\/.+\..+/i.test(link);
@@ -1343,8 +1348,10 @@
     items.forEach((item, idx) => {
       if (item.kind !== "custom_poster" || !cards[idx]) return;
       const canReEdit = !!window.__pnpCustomPosterDrafts[item.id];
-      const isLinkOnly = !item.image && !!(item.referenceLink || item.driveFolderUrl);
-      const primaryUrl = item.driveFolderUrl || item.referenceLink || "";
+      const safeDrive = safeHttpUrl(item.driveFolderUrl);
+      const safeRef = safeHttpUrl(item.referenceLink);
+      const isLinkOnly = !item.image && !!(safeRef || safeDrive);
+      const primaryUrl = safeDrive || safeRef;
 
       cards[idx].className =
         "bg-[#FFF0F6] border-2 border-black rounded-xl p-2.5 flex items-center gap-2.5 shadow-brutal-sm";
@@ -1359,12 +1366,12 @@
             <span class="bg-[#FF4DA6] text-white px-1.5 py-0.5 rounded text-[8px] font-mono font-extrabold uppercase">CUSTOM ${escHtml(item.size || "")}</span>
             ${
               primaryUrl
-                ? `<a href="${escHtml(primaryUrl)}" target="_blank" rel="noopener" class="text-[9px] underline font-extrabold text-[#3B1605]">${isLinkOnly ? "Ref Link ↗" : "Drive Link ↗"}</a>`
+                ? `<a href="${escHtml(primaryUrl)}" target="_blank" rel="noopener noreferrer" class="text-[9px] underline font-extrabold text-[#3B1605]">${isLinkOnly ? "Ref Link ↗" : "Drive Link ↗"}</a>`
                 : ""
             }
             ${
-              !isLinkOnly && item.referenceLink && item.driveFolderUrl && item.referenceLink !== item.driveFolderUrl
-                ? `<a href="${escHtml(item.referenceLink)}" target="_blank" rel="noopener" class="text-[9px] underline font-extrabold text-[#14532D]">Ref ↗</a>`
+              !isLinkOnly && safeRef && safeDrive && safeRef !== safeDrive
+                ? `<a href="${escHtml(safeRef)}" target="_blank" rel="noopener noreferrer" class="text-[9px] underline font-extrabold text-[#14532D]">Ref ↗</a>`
                 : ""
             }
             ${

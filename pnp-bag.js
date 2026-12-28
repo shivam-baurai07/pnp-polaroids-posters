@@ -104,7 +104,9 @@ window.PnpBag = {
           a3Qty,
           totalInr: total,
         }),
-      }).catch(() => {});
+      }).catch((err) => {
+        console.warn("Order API logging failed:", err);
+      });
     }
 
     const msg = [
@@ -118,7 +120,7 @@ window.PnpBag = {
       `Freebie: ${freebie}`,
     ].filter(Boolean).join("\n");
 
-    window.open(`https://wa.me/${PNP_BAG_API.WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
+    window.open(`https://wa.me/${PNP_BAG_API.WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
     return { ok: true };
   },
 };
